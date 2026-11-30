@@ -1,6 +1,11 @@
 <p align="center"><img src="UpdateChecker/Assets/updatechecker-mark.svg" width="112" alt="UpdateChecker-Logo"></p>
 
 # UpdateChecker
+
+![Version 1.0](https://img.shields.io/badge/Version-1.0-512BD4)
+
+[Zurück zur Übersicht aller Windows-Programme](../../README.md)
+
 ![Windows](https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows&logoColor=white) ![C# / .NET 10](https://img.shields.io/badge/C%23%20%2F%20.NET%2010-512BD4?logo=dotnet&logoColor=white) ![WPF](https://img.shields.io/badge/UI-WPF-512BD4?logo=windows&logoColor=white)
 
 
@@ -18,7 +23,7 @@ Voraussetzung ist **Windows 10 ab 22H2 oder Windows 11, jeweils x64**. Die .NET-
 2. Das Setup installiert fest nach `%LOCALAPPDATA%\Programs\UpdateChecker` und erstellt einen Startmenüeintrag. Administratorrechte sind nicht nötig.
 3. **UpdateChecker** aus dem Startmenü öffnen. Die Deinstallation erfolgt über **Windows-Einstellungen → Apps → Installierte Apps → UpdateChecker**; persönliche Einstellungen bleiben erhalten.
 
-Version 1.0 findest du mit Repositoryzugriff in den [GitHub-Releases](https://github.com/PolaroidK/Windows-UpdateChecker/releases). Lokal liegt die Setup-Datei unter `Dokumente\Releases\Windows\UpdateChecker`.
+Version 1.0 lässt sich lokal bauen. Für das neue Monorepository ist noch kein Release veröffentlicht; die [bisherigen GitHub-Releases des Einzelrepositories](https://github.com/PolaroidK/Windows-UpdateChecker/releases) sind getrennt davon zu betrachten. Die persönliche Releaseablage wurde für neue Veröffentlichungen bereinigt.
 
 ## Erste Schritte
 
@@ -43,9 +48,9 @@ Das Passwort wird nicht gespeichert. Eine gemerkte Anmeldung liegt separat als m
 
 ## Hilfe und Mitwirkung
 
-Bei Problemen zuerst Ordner, Versionsinformationen und Solvex-Anmeldung prüfen. Weitere Hinweise stehen in der [Bedienungs- und Entwicklungsanleitung](docs/DEVELOPMENT.md). Fehler und Änderungsvorschläge gehören in die [Issues](https://github.com/PolaroidK/Windows-UpdateChecker/issues), mit Reproduktionsschritten und ohne Passwörter oder Tokens.
+Bei Problemen zuerst Ordner, Versionsinformationen und Solvex-Anmeldung prüfen. Weitere Hinweise stehen in der [Bedienungs- und Entwicklungsanleitung](docs/DEVELOPMENT.md). Fehler und Änderungsvorschläge mit dem Maintainer abstimmen; die [bisherigen Issues](https://github.com/PolaroidK/Windows-UpdateChecker/issues) gehören zum Einzelrepository. Bitte Reproduktionsschritte angeben und keine Passwörter oder Tokens beilegen.
 
-Beiträge im privaten Repository vorab mit dem Maintainer abstimmen und passende Funktionstests mitliefern.
+Beiträge vorab mit dem Maintainer abstimmen und passende Funktionstests mitliefern.
 
 ## Entwicklung und Projektaufbau
 

@@ -5,9 +5,9 @@
 Voraussetzungen: .NET SDK 10, PowerShell 7, Git für Windows und zur Paketierung Inno Setup 6. Alle Befehle im Repository-Stamm:
 
 ```powershell
-./project/tools/build.ps1
-./project/tools/build.ps1 -Package
-./project/tools/install-smoke.ps1
+./project/ablage-lotse/tools/build.ps1
+./project/ablage-lotse/tools/build.ps1 -Package
+./project/ablage-lotse/tools/install-smoke.ps1
 ```
 
 `build.ps1` führt Build, Fachtests, unsichtbare WPF-Prüfungen und Dokumentationsprüfungen aus. `-Package` erzeugt zusätzlich den Installer unter `build/ablage-lotse/setup/`. `install-smoke.ps1` prüft nach einer Paketierung Installation, erneute Installation, Start und Deinstallation mit eigener Testkennung in einem begrenzten Testordner.
@@ -23,7 +23,7 @@ dotnet run --project project/ablage-lotse/tests/AblageLotse.Tests/AblageLotse.Te
 Aufnahmen nach einem Release-Build:
 
 ```powershell
-./project/tools/capture.ps1
+./project/ablage-lotse/tools/capture.ps1
 ```
 
 Die Bilder entstehen aus dem echten WPF-Oberflächenbaum mit synthetischen Daten, ohne den aktiven Desktop zu verwenden. Prüfdaten und Aufnahmen liegen unter `build/ablage-lotse/`. Frische Bilder erst nach erfolgreicher Prüfung aus `build/ablage-lotse/screenshots/` nach `project/ablage-lotse/docs/` übernehmen und nur, wenn README oder Fachdokumentation sie verwenden.

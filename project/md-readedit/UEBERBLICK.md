@@ -1,6 +1,9 @@
 <p align="center"><img src="MDReadEdit/Assets/md-readedit.png" width="120" alt="MD ReadEdit-Symbol"></p>
 
 # MD ReadEdit
+
+[Zurück zur Übersicht aller Windows-Programme](../../README.md)
+
 ![Windows](https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows&logoColor=white) ![C# / .NET 10](https://img.shields.io/badge/C%23%20%2F%20.NET%2010-512BD4?logo=dotnet&logoColor=white) ![WPF](https://img.shields.io/badge/UI-WPF-512BD4?logo=windows&logoColor=white)
 
 
@@ -34,7 +37,7 @@
 
 Die Setup-Datei wird mit Inno Setup aus dem veröffentlichten Programm erstellt. Der Installer richtet MD ReadEdit fest unter `C:\Program Files\MD ReadEdit` ein und benötigt dafür Administratorrechte.
 
-Lade den Installer aus dem [GitHub-Release](https://github.com/PolaroidK/Windows-MD-ReadEdit/releases) oder baue ihn mit dem dokumentierten lokalen Release-Befehl. Starte `MDReadEdit-1.0-Setup.exe` und bestätige die Administratorabfrage. Der Installer ergänzt „Öffnen mit“ für Markdown und JSON; die bestehende Standard-App bleibt erhalten. Bei erneuter Installation und Deinstallation bleiben deine Dokumente und Einstellungen erhalten.
+Für das neue Monorepository ist noch kein Release veröffentlicht. Ein [früherer Release im Einzelrepository](https://github.com/PolaroidK/Windows-MD-ReadEdit/releases) ist getrennt zu betrachten; alternativ lässt sich der Installer mit dem dokumentierten lokalen Befehl bauen. Starte `MDReadEdit-1.0-Setup.exe` und bestätige die Administratorabfrage. Der Installer ergänzt „Öffnen mit“ für Markdown und JSON; die bestehende Standard-App bleibt erhalten. Bei erneuter Installation und Deinstallation bleiben deine Dokumente und Einstellungen erhalten.
 
 Die Leseansicht nutzt die **Microsoft Edge WebView2 Runtime**. Der Setup-Installer richtet sie bei Bedarf automatisch ein. Dafür benötigt der Computer während der Installation eine Internetverbindung; bereits vorhandene Installationen werden weiterverwendet.
 
@@ -75,7 +78,7 @@ python -B project/md-readedit/tools/build.py check
 python -B project/md-readedit/tools/build.py release --test-output-dir build/md-readedit/ci-release
 ```
 
-Der Zugang zum privaten Repository erfordert entsprechende GitHub-Rechte. Nach dem Klonen benötigen die lokalen Prüf- und Release-Befehle keine privaten Schlüssel oder GitHub-Secrets. NuGet-Abhängigkeiten werden über die versionierten Lockdateien wiederhergestellt. Der Installer ist nicht mit einem eigenen Herausgeberzertifikat signiert.
+Das Monorepository ist derzeit lokal vorhanden; der GitHub-Zugang wird später eingerichtet. Nach dem Klonen benötigen die lokalen Prüf- und Release-Befehle keine privaten Schlüssel oder GitHub-Secrets. NuGet-Abhängigkeiten werden über die versionierten Lockdateien wiederhergestellt. Der Installer ist nicht mit einem eigenen Herausgeberzertifikat signiert.
 
 Zum Entwickeln starten:
 
@@ -99,7 +102,7 @@ pwsh -NoProfile -File project/tools/Publish-WindowsRelease.ps1 -Area md-readedit
 
 `<Dokumente>` wird über die Windows-Known-Folder-Zuordnung ermittelt. Die Option `--test-output-dir build/md-readedit/ci-release` ist ein getrenntes Prüfziel und verändert weder die Standardausgabe noch die persönliche Releases-Ablage. Der lokale Build installiert und veröffentlicht nichts.
 
-Die GitHub-CI nutzt denselben Release-Befehl mit `--test-output-dir build/md-readedit/ci-release` und übergibt den erzeugten Installer ausdrücklich an die Installationsprüfung. Sie prüft die Releaseablage und Artefaktbereinigung separat sowie auf einem wegwerfbaren Windows-Runner Erstinstallation, Start, erneute Installation und Deinstallation. Nur Versionstag-Läufe laden den geprüften Installer als Actions-Artefakt hoch. Die Artefakte verfallen nach einem Tag; die Bereinigung hält höchstens den neuesten vollständig erfolgreichen Build vor. Diese Artefakte sind kein dauerhafter Release-Kanal. Veröffentlichung bleibt ein eigener Auftrag. Die normale CI benötigt keine zusätzlichen Secrets.
+Die vorbereitete GitHub-CI nutzt denselben Release-Befehl mit `--test-output-dir build/md-readedit/ci-release` und übergibt den erzeugten Installer ausdrücklich an die Installationsprüfung. Sie prüft die Releaseablage und Artefaktbereinigung separat sowie auf einem wegwerfbaren Windows-Runner Erstinstallation, Start, erneute Installation und Deinstallation. Nur Versionstag-Läufe laden den geprüften Installer als Actions-Artefakt hoch. Die Artefakte verfallen nach einem Tag; die Bereinigung hält höchstens den neuesten vollständig erfolgreichen Build vor. Diese Artefakte sind kein dauerhafter Release-Kanal. Veröffentlichung bleibt ein eigener Auftrag. Die normale CI benötigt keine zusätzlichen Secrets. Die Workflows sind im neuen Repository noch nicht auf GitHub ausgeführt worden.
 
 ## Projektstruktur
 
@@ -120,8 +123,8 @@ Beim Speichern wird zuerst eine vollständige Transaktionsdatei im selben Verzei
 
 ## Hilfe und Beiträge
 
-Melde Fehler und Verbesserungsvorschläge im [GitHub-Issue-Tracker](https://github.com/PolaroidK/Windows-MD-ReadEdit/issues). Beschreibe Reproduktion, erwartetes Verhalten und Umgebung mit synthetischen Beispieldaten. Führe vor Beiträgen die lokalen Prüfungen aus.
+Stimme Fehler und Verbesserungsvorschläge mit dem Verantwortlichen ab; der [bisherige Issue-Tracker](https://github.com/PolaroidK/Windows-MD-ReadEdit/issues) gehört zum Einzelrepository. Beschreibe Reproduktion, erwartetes Verhalten und Umgebung mit synthetischen Beispieldaten. Führe vor Beiträgen die lokalen Prüfungen aus.
 
-## Lizenz
+## Verantwortliche und Lizenz
 
-Die eigene Projektlizenz ist noch nicht festgelegt. Die [Fremdkomponenten und ihre Lizenztexte](docs/third-party.md) werden getrennt davon gepflegt und mit dem Programm ausgeliefert.
+Die Verantwortlichkeit für den neuen Bereich wird mit dem Maintainer des Monorepositories abgestimmt. Die eigene Projektlizenz ist noch nicht festgelegt. Die [Fremdkomponenten und ihre Lizenztexte](docs/third-party.md) werden getrennt davon gepflegt und mit dem Programm ausgeliefert.

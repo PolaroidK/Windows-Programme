@@ -2,6 +2,8 @@
 
 # SprecherAI
 
+[Zurück zur Übersicht aller Windows-Programme](../../README.md)
+
 ![Windows](https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows&logoColor=white) ![C%23 / .NET 10](https://img.shields.io/badge/C%23%20%2F%20.NET%2010-512BD4?logo=dotnet&logoColor=white) ![Speech](https://img.shields.io/badge/Speech-ElevenLabs-7B68EE)
 
 **Version 1.0 · Sprachstudio mit ElevenLabs**
@@ -45,12 +47,11 @@ mit API-Schlüssel, Internetzugriff und ausreichendem Nutzungskontingent.
 Die .NET-Laufzeit und das MP3-Pegelwerkzeug sind enthalten; ein SDK ist zur Nutzung
 nicht nötig. Das Setup benötigt Administratorrechte.
 
-1. [SprecherAI-1.0-Setup.exe aus der Starter-Vorabversion herunterladen](https://github.com/PolaroidK/Windows-SprecherAI/releases/download/v1.0/SprecherAI-1.0-Setup.exe).
-   Das Repository und seine Downloads sind privat; eine GitHub-Zugriffsberechtigung ist nötig.
+1. Den Installer lokal nach der Entwicklungsanleitung bauen. Für das neue Monorepository ist noch kein Release veröffentlicht; die [frühere Starter-Vorabversion im Einzelrepository](https://github.com/PolaroidK/Windows-SprecherAI/releases/tag/v1.0) ist ein getrennter Stand und benötigt gegebenenfalls Zugriffsberechtigung.
 2. Setup ausführen. Es installiert nach `%ProgramFiles%\SprecherAI` und legt einen Startmenü-Eintrag an.
 3. SprecherAI über das Startmenü öffnen und einen persönlichen ElevenLabs-API-Schlüssel hinterlegen.
 
-Versionshinweise stehen im [Release 1.0](https://github.com/PolaroidK/Windows-SprecherAI/releases/tag/v1.0).
+Versionshinweise zum bisherigen Stand stehen im [früheren Release 1.0](https://github.com/PolaroidK/Windows-SprecherAI/releases/tag/v1.0).
 
 ## Erste Schritte
 
@@ -80,8 +81,7 @@ Das Setup entfernt beim Produktwechsel frühere lokale Modellgewichte aus `C:\Pr
 
 Voraussetzungen sind Windows x64, Git, PowerShell 7 und das in
 `project/sprecherai/global.json` festgelegte .NET-10-SDK. NuGet und die dokumentierten
-Werkzeugdownloads müssen erreichbar sein. Das private Repository benötigt beim
-Klonen eine Zugriffsberechtigung.
+Werkzeugdownloads müssen erreichbar sein. Die Veröffentlichung des neuen Monorepositories steht noch aus.
 
 ```powershell
 cd Windows-Programme
@@ -89,7 +89,7 @@ pwsh -NoProfile -File project/sprecherai/tools/prepare-inno.ps1
 pwsh -NoProfile -File project/sprecherai/tools/build.ps1 -SkipDesktopExport -InnoCompiler "$PWD/build/tools/InnoCompiler-7.1.0/ISCC.exe"
 ```
 
-Der lokale Release-Build erzeugt `dist/SprecherAI-1.0-Setup.exe` ohne Installation
+Der lokale Release-Build erzeugt `build/sprecherai/delivery/SprecherAI-1.0-Setup.exe` ohne Installation
 oder Veröffentlichung. Er benötigt keine privaten Signierschlüssel, API-Schlüssel
 oder Maintainer-Secrets; der gegenwärtige Installer ist nicht Authenticode-signiert.
 Temporäre Ausgaben liegen unter `build/sprecherai/`. Restore, Tests, Entwicklungsstart,
@@ -101,7 +101,7 @@ isolierte UI-Prüfungen, Paketinhalt und Fork-Konfiguration stehen in der
 - [Bedienungsanleitung, Daten und Fehlerhilfe](docs/ANLEITUNG.txt)
 - [Dienst- und Modellübersicht](docs/MODELLE.md)
 - [Änderungen](docs/CHANGELOG.md)
-- [Fehler melden und Beiträge abstimmen](https://github.com/PolaroidK/Windows-SprecherAI/issues): Version, reproduzierbare Schritte und bereinigte Diagnoseinformationen nennen; keine API-Schlüssel oder persönlichen Texte veröffentlichen.
+- [Bisheriger Issue-Tracker des Einzelrepositories](https://github.com/PolaroidK/Windows-SprecherAI/issues): Version, reproduzierbare Schritte und bereinigte Diagnoseinformationen nennen; keine API-Schlüssel oder persönlichen Texte veröffentlichen.
 
 Codebeiträge beachten den [Agenteneinstieg](../../AGENTS.md) und führen die passenden
 lokalen Prüfungen aus. ElevenLabs-Live-Aufrufe sind kein Bestandteil der Routineprüfungen.
