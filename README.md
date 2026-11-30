@@ -68,7 +68,7 @@ pwsh -NoProfile -File project/update-checker/scripts/publish.ps1 -NoDesktopCopy
 
 Die Ausgaben liegen unter `build/<bereich>/`. Die lokalen Builds und wesentlichen Tests wurden ausgeführt. Der Installationslebenszyklus von MD ReadEdit und SprecherAI sowie die GitHub-Workflows wurden im neuen Repository noch nicht vollständig geprüft. Weiterführend: [AblageLotse](project/ablage-lotse/docs/ENTWICKLUNG.md), [SprecherAI](project/sprecherai/docs/BUILD.md) und [UpdateChecker](project/update-checker/docs/DEVELOPMENT.md); MD ReadEdit dokumentiert seinen Prüfweg in seinem [Überblick](project/md-readedit/UEBERBLICK.md).
 
-Fertige beauftragte Veröffentlichungen können nach GitHub-Abgleich über `project/tools/Publish-WindowsRelease.ps1` im jeweiligen Ordner unter `Dokumente/Releases/Windows/` abgelegt werden. Der Export setzt einen passenden Bereichstag, einen sauberen Arbeitsstand und einen tatsächlich veröffentlichten GitHub-Release voraus; der neue Veröffentlichungsweg ist noch nicht erprobt.
+Fertige beauftragte Veröffentlichungen können nach GitHub-Abgleich über `project/tools/Publish-WindowsRelease.ps1` im jeweiligen Ordner unter `Dokumente/Releases/Windows/` abgelegt werden. Der Export prüft den passenden Bereichstag, den sauberen Arbeitsstand und den SHA-256-Digest des tatsächlich veröffentlichten GitHub-Assets; der neue Veröffentlichungsweg ist noch nicht erprobt. Die [GitHub-Anleitung](project/docs/GITHUB.md) erklärt die Einrichtung und die bereichsbezogenen Abläufe.
 
 ## Hilfe, Mitwirken und Lizenz
 

@@ -25,22 +25,26 @@ $dirty=@(& git -C $root status --porcelain --untracked-files=normal)
 if($LASTEXITCODE -ne 0 -or $dirty.Count){throw 'Ein sauberer Git-Arbeitsstand ist erforderlich.'}
 $tagCommit=(& git -C $root rev-parse --verify "${tag}^{commit}" 2>$null).Trim()
 if($LASTEXITCODE -ne 0 -or $tagCommit -notmatch '^[a-f0-9]{40}$'){throw 'Der zur Produktversion passende Bereichstag fehlt.'}
+& git -C $root merge-base --is-ancestor $tagCommit HEAD
+if($LASTEXITCODE -ne 0){throw 'Der Bereichstag gehört nicht zur aktuellen Historie.'}
 & git -C $root diff --quiet $tagCommit HEAD -- "project/$Area"
 if($LASTEXITCODE -ne 0){throw 'Der Produktbereich hat seit dem Bereichstag Änderungen; dieser Release kann nicht abgelegt werden.'}
 $name=$product.Artifact -f $version
-$local=Join-Path $root (Join-Path $product.Local $name)
-if(-not(Test-Path -LiteralPath $local -PathType Leaf)){throw 'Der geprüfte lokale Installer fehlt.'}
 if(-not $Repository){
     $remote=(& git -C $root remote get-url origin).Trim()
     if($LASTEXITCODE -ne 0 -or $remote -notmatch '^(?:https://github\.com/|git@github\.com:)([^/]+/[^/]+?)(?:\.git)?$'){throw 'GitHub-Repository mit -Repository angeben.'}
     $Repository=$Matches[1]
 }
 if($Repository -notmatch '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$'){throw 'Ungültiger GitHub-Repositoryname.'}
-$releaseJson=& gh api "repos/$Repository/releases/tags/$tag"
+$encodedTag=[uri]::EscapeDataString($tag)
+$releaseJson=& gh api "repos/$Repository/releases/tags/$encodedTag"
 if($LASTEXITCODE -ne 0){throw 'Der GitHub-Release konnte nicht gelesen werden.'}
 $release=$releaseJson|ConvertFrom-Json
 $assets=@($release.assets|Where-Object name -ceq $name)
-if($release.draft -or $release.prerelease -or $assets.Count -ne 1){throw 'Das erwartete fertige Release-Asset fehlt oder ist nicht eindeutig.'}
+if($release.draft -or $release.prerelease -or $release.tag_name -cne $tag -or $assets.Count -ne 1){throw 'Das erwartete fertige Release-Asset fehlt oder ist nicht eindeutig.'}
+$asset=$assets[0]
+if($asset.state -cne 'uploaded' -or $asset.digest -notmatch '^sha256:([a-fA-F0-9]{64})$'){throw 'Der veröffentlichte Installer besitzt keinen bestätigten SHA-256-Digest.'}
+$expectedHash=$Matches[1].ToUpperInvariant()
 $refJson=& gh api "repos/$Repository/git/ref/tags/$tag"
 if($LASTEXITCODE -ne 0){throw 'Der GitHub-Tag konnte nicht gelesen werden.'}
 $object=($refJson|ConvertFrom-Json).object
@@ -60,8 +64,8 @@ try{
     & gh release download $tag --repo $Repository --pattern $name --dir $temporary
     if($LASTEXITCODE -ne 0){throw 'Das veröffentlichte Setup konnte nicht heruntergeladen werden.'}
     $download=Join-Path $temporary $name
-    $hash=(Get-FileHash -LiteralPath $local -Algorithm SHA256).Hash
-    if((Get-FileHash -LiteralPath $download -Algorithm SHA256).Hash -cne $hash){throw 'GitHub-Release und lokaler Installer unterscheiden sich.'}
+    $hash=(Get-FileHash -LiteralPath $download -Algorithm SHA256).Hash
+    if($hash -cne $expectedHash){throw 'Der heruntergeladene Installer stimmt nicht mit dem GitHub-Digest überein.'}
     if($PSCmdlet.ShouldProcess($destination,"Bytegeprüften Release $tag ablegen")){
         New-Item -ItemType Directory -Path $destination -Force|Out-Null
         $final=Join-Path $destination $name

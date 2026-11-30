@@ -86,7 +86,7 @@ Werkzeugdownloads müssen erreichbar sein. Die Veröffentlichung des neuen Monor
 ```powershell
 cd Windows-Programme
 pwsh -NoProfile -File project/sprecherai/tools/prepare-inno.ps1
-pwsh -NoProfile -File project/sprecherai/tools/build.ps1 -SkipDesktopExport -InnoCompiler "$PWD/build/tools/InnoCompiler-7.1.0/ISCC.exe"
+pwsh -NoProfile -File project/sprecherai/tools/build.ps1 -SkipDesktopExport -InnoCompiler "$PWD/build/sprecherai/tools/InnoCompiler-7.1.0/ISCC.exe"
 ```
 
 Der lokale Release-Build erzeugt `build/sprecherai/delivery/SprecherAI-1.0-Setup.exe` ohne Installation

@@ -94,7 +94,7 @@ dotnet run --project project/md-readedit/MDReadEdit/MDReadEdit.csproj -c Release
 python -B project/md-readedit/tools/build.py release
 ```
 
-Bei einer beauftragten fertigen Veröffentlichung vergleicht das gemeinsame Werkzeug den lokalen Installer mit dem GitHub-Release und legt die bytegleiche Datei unter `<Dokumente>/Releases/Windows/MD ReadEdit/` ab:
+Bei einer beauftragten fertigen Veröffentlichung lädt das gemeinsame Werkzeug den veröffentlichten Installer, prüft dessen GitHub-SHA-256-Digest und legt die bytegleiche Datei unter `<Dokumente>/Releases/Windows/MD ReadEdit/` ab:
 
 ```powershell
 pwsh -NoProfile -File project/tools/Publish-WindowsRelease.ps1 -Area md-readedit
