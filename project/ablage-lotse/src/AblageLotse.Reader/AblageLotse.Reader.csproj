@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <OutputType>Exe</OutputType>
+    <!-- Konsolenprogramm: ein fensterloser Start löst keine Ladeanzeige von Windows aus. -->
+    <DisableWinExeOutputInference>true</DisableWinExeOutputInference>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <RuntimeFrameworkVersion>10.0.14</RuntimeFrameworkVersion>
+    <SatelliteResourceLanguages>de;en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup><ProjectReference Include="../AblageLotse.Core/AblageLotse.Core.csproj" /></ItemGroup>
+</Project>

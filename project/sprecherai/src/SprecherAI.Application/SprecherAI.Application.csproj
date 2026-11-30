@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup><ProjectReference Include="../SprecherAI.Domain/SprecherAI.Domain.csproj" /></ItemGroup>
+</Project>

@@ -1,0 +1,12 @@
+**/bin/
+**/obj/
+build/*
+dist/*
+!project/installer/
+*.user
+*.suo
+.vs/
+# Persönliche Einstellungen und Anmeldedaten
+settings.json
+solvex.token
+*.log

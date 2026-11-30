@@ -1,0 +1,21 @@
+name: Gemeinsamen Windows-Releaseexport prüfen
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['project/tools/Publish-WindowsRelease.ps1', 'project/tools/Test-WindowsRelease.ps1', 'project/tools/WorkingFiles.ps1', '.github/workflows/repository-release-export-tests.yml']
+  pull_request:
+    paths: ['project/tools/Publish-WindowsRelease.ps1', 'project/tools/Test-WindowsRelease.ps1', 'project/tools/WorkingFiles.ps1', '.github/workflows/repository-release-export-tests.yml']
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Releaseexport mit synthetischem GitHub prüfen
+        shell: pwsh
+        run: ./project/tools/Test-WindowsRelease.ps1

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup><ProjectReference Include="../SprecherAI.Application/SprecherAI.Application.csproj" /><PackageReference Include="Microsoft.Extensions.Hosting" /><PackageReference Include="NAudio" /><PackageReference Include="RecursiveAI.OneAudio" /></ItemGroup>
+  <ItemGroup>
+    <Content Include="../../../../build/sprecherai/tools/mp3rgain-3.16.1/mp3rgain.exe" Link="tools/mp3rgain.exe" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="PrepareMp3Gain" BeforeTargets="PrepareForBuild" Condition="'$(DesignTimeBuild)' != 'true'">
+    <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildThisFileDirectory)../../tools/prepare-mp3rgain.ps1&quot;" />
+  </Target>
+</Project>

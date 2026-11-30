@@ -1,0 +1,34 @@
+name: Actions-Artefakte bereinigen
+on:
+  workflow_run:
+    workflows: ['*', '!Actions-Artefakte bereinigen']
+    types: [completed]
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: actions-artifact-cleanup
+  cancel-in-progress: false
+jobs:
+  cleanup:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.name != github.workflow
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # Nur vertrauenswürdigen Code des Standardbranches ausführen.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+      - name: Abgeschlossene Builds und Tagesfrist abgleichen
+        run: |
+          node --test project/tools/cleanup-artifacts.test.cjs
+          node project/tools/cleanup-artifacts.cjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

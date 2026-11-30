@@ -1,0 +1,102 @@
+name: MD ReadEdit prüfen
+
+on:
+  push:
+    branches: [main]
+    tags: ['md-readedit/v*']
+    paths: ['project/md-readedit/**', '.github/workflows/md-readedit-ci.yml', 'agent-rules.json']
+  pull_request:
+    paths: ['project/md-readedit/**', '.github/workflows/md-readedit-ci.yml', 'agent-rules.json']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Geprüften Produktrelease ausdrücklich veröffentlichen
+        type: boolean
+        default: false
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          global-json-file: project/md-readedit/global.json
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.14'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+      - name: Artefaktbereinigung prüfen
+        run: node --test project/md-readedit/tools/ci/cleanup-artifacts.test.cjs
+      - name: Releaseablage und Fehlerschutz prüfen
+        run: python -B -m unittest discover -s project/md-readedit/tools -p "test_*.py" -v
+      - name: Tag gegen Produktversion prüfen
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: |
+          [xml]$props = Get-Content -LiteralPath project/md-readedit/Directory.Build.props
+          if ($env:GITHUB_REF_NAME -cne "md-readedit/v$($props.Project.PropertyGroup.Version)") { throw 'Version und Tag weichen ab.' }
+      - name: App prüfen und Installer bauen
+        run: python -B project/md-readedit/tools/build.py release --test-output-dir build/md-readedit/ci-release
+      - name: Installation, Start, erneute Installation und Deinstallation prüfen
+        shell: pwsh
+        run: |
+          [xml]$props = Get-Content -LiteralPath project/md-readedit/Directory.Build.props
+          $installer = Join-Path 'build/md-readedit/ci-release' "MDReadEdit-$($props.Project.PropertyGroup.Version)-Setup.exe"
+          python -B project/md-readedit/tools/installer_check.py --installer $installer
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Abhängigkeiten auf bekannte Schwachstellen prüfen
+        shell: pwsh
+        run: |
+          dotnet list project/md-readedit/MDReadEdit/MDReadEdit.csproj package --vulnerable --include-transitive --format json > build/md-readedit/dependency-audit.json
+          if ($LASTEXITCODE -ne 0) { throw 'Abhängigkeitsabfrage fehlgeschlagen.' }
+          $audit = Get-Content -Raw -LiteralPath build/md-readedit/dependency-audit.json | ConvertFrom-Json
+          if ($audit.problems -or ($audit.projects.frameworks.topLevelPackages | Where-Object vulnerabilities) -or ($audit.projects.frameworks.transitivePackages | Where-Object vulnerabilities)) { throw 'Bekannte Abhängigkeitsprobleme gefunden.' }
+      - name: Quellen unverändert
+        run: git diff --exit-code
+      - name: Geprüften Installer kurzzeitig bereitstellen
+        if: startsWith(github.ref, 'refs/tags/md-readedit/v')
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: MDReadEdit-Setup
+          path: build/md-readedit/ci-release/MDReadEdit-*-Setup.exe
+          if-no-files-found: error
+          retention-days: 1
+  release:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish == true && startsWith(github.ref, 'refs/tags/md-readedit/v')
+    needs: verify
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: MDReadEdit-Setup
+          path: build/md-readedit/release
+      - name: Neuen GitHub-Release erstellen
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [xml]$props = Get-Content project/md-readedit/Directory.Build.props -Raw
+          $version = [string]$props.Project.PropertyGroup.Version
+          if ($env:GITHUB_REF_NAME -cne "md-readedit/v$version") { throw 'Bereichstag und Produktversion stimmen nicht überein.' }
+          $setup = "build/md-readedit/release/MDReadEdit-$version-Setup.exe"
+          if (-not (Test-Path -LiteralPath $setup -PathType Leaf)) { throw 'Geprüfter Installer fehlt.' }
+          gh release view $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY 2>$null
+          if ($LASTEXITCODE -eq 0) { throw 'Der Release existiert bereits und wird nicht überschrieben.' }
+          gh release create $env:GITHUB_REF_NAME $setup --verify-tag --title "MD ReadEdit $version" --repo $env:GITHUB_REPOSITORY
+          if ($LASTEXITCODE -ne 0) { throw 'Release konnte nicht erstellt werden.' }

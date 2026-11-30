@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>WinExe</OutputType><UseWPF>true</UseWPF><ApplicationIcon>..\..\assets\branding\SprecherAI.ico</ApplicationIcon><Product>SprecherAI</Product><Title>SprecherAI</Title><AssemblyTitle>SprecherAI</AssemblyTitle><Description>Spracherzeugung mit ElevenLabs für Windows</Description></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SprecherAI.Domain/SprecherAI.Domain.csproj" />
+    <ProjectReference Include="../SprecherAI.Application/SprecherAI.Application.csproj" />
+    <ProjectReference Include="../SprecherAI.Infrastructure/SprecherAI.Infrastructure.csproj" />
+    <ProjectReference Include="../SprecherAI.Engine.ElevenLabs/SprecherAI.Engine.ElevenLabs.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <Resource Include="../../assets/branding/SprecherAI.ico" Link="SprecherAI.ico" />
+    <Resource Include="../../assets/branding/SprecherAI.png" Link="SprecherAI.png" />
+  </ItemGroup>
+</Project>

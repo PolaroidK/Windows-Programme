@@ -1,0 +1,15 @@
+/build/
+/dist/
+**/bin/
+**/obj/
+**/.gradle/
+**/.idea/
+**/local.properties
+**/keystore.properties
+**/*.jks
+**/*.keystore
+**/.env
+**/.env.*
+!**/.env.example
+**/*.user
+**/__pycache__/

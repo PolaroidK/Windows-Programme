@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title desc">
+<title id="title">Windows-Programme</title><desc id="desc">Werkzeuge für Dateien, Sprache und Aktualisierungen</desc>
+<rect width="1200" height="300" rx="24" fill="#17202b"/><rect x="0" y="0" width="20" height="300" rx="10" fill="#284e75"/>
+<circle cx="1050" cy="150" r="100" fill="#284e75" opacity=".32"/><circle cx="1050" cy="150" r="65" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3"/>
+<text x="72" y="134" font-family="Segoe UI,Arial,sans-serif" font-size="61" font-weight="700" fill="#fff">Windows-Programme</text>
+<text x="75" y="194" font-family="Segoe UI,Arial,sans-serif" font-size="27" fill="#d5e0e9">Werkzeuge für Dateien, Sprache und Aktualisierungen</text></svg>

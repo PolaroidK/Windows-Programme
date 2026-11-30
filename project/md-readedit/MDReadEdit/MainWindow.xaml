@@ -1,0 +1,91 @@
+<Window x:Class="MDReadEdit.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        xmlns:avalonedit="http://icsharpcode.net/sharpdevelop/avalonedit"
+        Title="MD ReadEdit" Icon="Assets/md-readedit.ico" Height="820" Width="1120" MinHeight="540" MinWidth="760"
+        Background="{DynamicResource WindowBackgroundBrush}" Foreground="{DynamicResource TextBrush}" WindowStartupLocation="CenterScreen"
+        SourceInitialized="Window_SourceInitialized"
+        AllowDrop="True" Loaded="Window_Loaded" Closing="Window_Closing" PreviewKeyDown="Window_PreviewKeyDown"
+        DragOver="Window_DragOver" Drop="Window_Drop">
+    <DockPanel Background="{DynamicResource WindowBackgroundBrush}">
+        <Border DockPanel.Dock="Top" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="14,10">
+            <DockPanel LastChildFill="True">
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Image Source="/MDReadEdit;component/Assets/md-readedit.png" Width="42" Height="42" Stretch="Uniform" Margin="0,0,10,0" />
+                    <TextBlock Text="MD ReadEdit" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </StackPanel>
+                <WrapPanel HorizontalAlignment="Right">
+                    <Button x:Name="ReaderButton" Content="Lesen" Click="ReaderButton_Click" Padding="14,7" Margin="4,0" />
+                    <Button x:Name="EditorButton" Content="Bearbeiten" Click="EditorButton_Click" Padding="14,7" Margin="4,0" />
+                    <Button x:Name="ThemeButton" Content="Dunkel" Click="ThemeButton_Click" ToolTip="Design umschalten · Strg+T" Padding="12,7" Margin="4,0" />
+                    <Separator Width="1" Margin="10,3" />
+                    <Button Content="Suchen / Ersetzen" Click="SearchButton_Click" Padding="12,7" Margin="4,0" />
+                    <Button x:Name="ReloadButton" Content="Neu laden" Click="ReloadButton_Click" ToolTip="Datei vom Datenträger neu laden · Strg+R" Padding="12,7" Margin="4,0" IsEnabled="False" />
+                    <Button Content="Speichern" Click="SaveButton_Click" Padding="12,7" Margin="4,0" />
+                    <Button Content="Öffnen" Click="OpenButton_Click" Padding="12,7" Margin="4,0" />
+                    <Button Content="Neu" Click="NewButton_Click" Padding="12,7" Margin="4,0" />
+                </WrapPanel>
+            </DockPanel>
+        </Border>
+
+        <TabControl x:Name="DocumentTabs" DockPanel.Dock="Top" Height="42" SelectionChanged="DocumentTabs_SelectionChanged"
+                    Background="{DynamicResource WindowBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0" />
+
+        <Border x:Name="SearchPanel" DockPanel.Dock="Top" Visibility="Collapsed" Background="{DynamicResource SurfaceBrush}" Padding="12,8">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Schließen" Click="CloseSearchButton_Click" Padding="10,5" Margin="8,0,0,0" />
+                <Button DockPanel.Dock="Right" Content="Ersetzen" Click="ReplaceButton_Click" Padding="10,5" Margin="4,0" />
+                <Button DockPanel.Dock="Right" Content="Suchen" Click="FindButton_Click" Padding="10,5" Margin="4,0" />
+                <TextBox x:Name="ReplaceTextBox" DockPanel.Dock="Right" Width="190" Margin="6,0" Padding="6,4" ToolTip="Ersetzen durch" />
+                <TextBox x:Name="FindTextBox" Width="220" Margin="6,0" Padding="6,4" ToolTip="Suchtext" />
+            </DockPanel>
+        </Border>
+
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="12,7">
+            <DockPanel>
+                <TextBlock x:Name="ModeText" DockPanel.Dock="Right" Text="Lesemodus · Strg+E wechselt" Foreground="{DynamicResource MutedTextBrush}" />
+                <TextBlock x:Name="StatusText" Text="Bereit" Foreground="{DynamicResource MutedTextBrush}" />
+            </DockPanel>
+        </Border>
+
+        <Grid Margin="18">
+            <Border x:Name="ReaderPanel" Background="{DynamicResource ReaderBackgroundBrush}" BorderThickness="0">
+                <wv2:WebView2 x:Name="ReaderView" />
+            </Border>
+            <Border x:Name="EditorPanel" Visibility="Collapsed" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12">
+                <DockPanel LastChildFill="True">
+                    <Border DockPanel.Dock="Top" Background="{DynamicResource ToolbarBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="4,2" Margin="0,0,0,8">
+                        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" MaxHeight="76">
+                            <WrapPanel>
+                                <Button Content="H1" Tag="h1" Click="FormatButton_Click" ToolTip="Überschrift 1" Padding="8,5" Margin="2" />
+                                <Button Content="H2" Tag="h2" Click="FormatButton_Click" ToolTip="Überschrift 2" Padding="8,5" Margin="2" />
+                                <Button Content="H3" Tag="h3" Click="FormatButton_Click" ToolTip="Überschrift 3" Padding="8,5" Margin="2" />
+                                <Separator Width="1" Margin="5,5" />
+                                <Button Content="Fett" Tag="bold" Click="FormatButton_Click" ToolTip="Fett · Strg+B" Padding="8,5" Margin="2" />
+                                <Button Content="Kursiv" Tag="italic" Click="FormatButton_Click" ToolTip="Kursiv · Strg+I" Padding="8,5" Margin="2" />
+                                <Button Content="Durchgestrichen" Tag="strike" Click="FormatButton_Click" ToolTip="Durchgestrichen · Strg+Umschalt+X" Padding="8,5" Margin="2" />
+                                <Button Content="Link" Tag="link" Click="FormatButton_Click" ToolTip="Link einfügen · Strg+K" Padding="8,5" Margin="2" />
+                                <Button Content="Bild" Tag="image" Click="FormatButton_Click" ToolTip="Bild einfügen" Padding="8,5" Margin="2" />
+                                <Button Content="Zitat" Tag="quote" Click="FormatButton_Click" Padding="8,5" Margin="2" />
+                                <Button Content="Liste" Tag="bullet" Click="FormatButton_Click" Padding="8,5" Margin="2" />
+                                <Button Content="1. Liste" Tag="numbered" Click="FormatButton_Click" Padding="8,5" Margin="2" />
+                                <Button Content="Aufgabe" Tag="task" Click="FormatButton_Click" Padding="8,5" Margin="2" />
+                                <Button Content="Inline-Code" Tag="inlineCode" Click="FormatButton_Click" ToolTip="Code im Satz markieren" Padding="8,5" Margin="2" />
+                                <Button Content="Codeblock" Tag="code" Click="FormatButton_Click" ToolTip="Codeblock · Strg+Umschalt+C" Padding="8,5" Margin="2" />
+                                <Button Content="Tabelle" Tag="table" Click="FormatButton_Click" Padding="8,5" Margin="2" />
+                                <Button Content="Trennlinie" Tag="rule" Click="FormatButton_Click" Padding="8,5" Margin="2" />
+                                <Button Content="Rückgängig" Click="UndoButton_Click" ToolTip="Rückgängig · Strg+Z" Padding="8,5" Margin="2" />
+                            </WrapPanel>
+                        </ScrollViewer>
+                    </Border>
+                    <avalonedit:TextEditor x:Name="MarkdownEditor" BorderThickness="0" Background="{DynamicResource EditorBackgroundBrush}" Foreground="{DynamicResource TextBrush}"
+                                           FontFamily="Cascadia Code, Consolas" FontSize="15" ShowLineNumbers="True"
+                                           LineNumbersForeground="{DynamicResource LineNumberBrush}" WordWrap="True"
+                                           VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                           TextChanged="MarkdownEditor_TextChanged" />
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>

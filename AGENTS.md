@@ -1,0 +1,1 @@
+Lies vor jeder Planung, Prüfung und Änderung die Datei [agent-rules.json](agent-rules.json) vollständig und befolge den darin enthaltenen gemeinsamen Standard sowie die für den Auftrag geltenden Projekt- und Teilbereichsregeln.

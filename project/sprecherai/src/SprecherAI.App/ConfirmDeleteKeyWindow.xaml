@@ -1,0 +1,45 @@
+<Window x:Class="SprecherAI.App.ConfirmDeleteKeyWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Schlüssel entfernen" Width="420" SizeToContent="Height"
+        WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" AllowsTransparency="True"
+        Background="Transparent" Foreground="{StaticResource TextBrush}"
+        FontFamily="Segoe UI Variable Text" FontSize="14">
+  <Border Background="{StaticResource CanvasBrush}" BorderBrush="{StaticResource ControlBorderBrush}"
+          BorderThickness="1" CornerRadius="14" Padding="1">
+    <Border.Effect>
+      <DropShadowEffect Color="#FF000000" BlurRadius="24" ShadowDepth="5" Opacity="0.42" />
+    </Border.Effect>
+    <Grid>
+      <Grid.RowDefinitions><RowDefinition Height="54" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+      <Border Grid.Row="0" Background="{StaticResource PanelBrush}" CornerRadius="13,13,0,0"
+              MouseLeftButtonDown="TitleBarMouseLeftButtonDown">
+        <Grid Margin="18,0,10,0">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <Border Width="28" Height="28" CornerRadius="9" Background="{StaticResource RaisedBrush}" Padding="4">
+              <Image Source="SprecherAI.png" Stretch="Uniform" />
+            </Border>
+            <TextBlock Text="Schlüssel entfernen?" FontSize="15" FontWeight="SemiBold"
+                       Margin="10,0,0,0" VerticalAlignment="Center" />
+          </StackPanel>
+          <Button Grid.Column="1" Content="×" Width="34" Height="32" Padding="0" Click="CancelClicked"
+                  IsCancel="True" Background="Transparent" BorderBrush="Transparent"
+                  Foreground="{StaticResource MutedBrush}" FontSize="20" FontWeight="Normal" />
+        </Grid>
+      </Border>
+      <StackPanel Grid.Row="1" Margin="24,22,24,22">
+        <TextBlock Text="Den gespeicherten API-Schlüssel aus Windows entfernen?"
+                   TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" LineHeight="20" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+          <Button Content="Abbrechen" Click="CancelClicked" IsCancel="True"
+                  MinWidth="108" Padding="18,9" Margin="0,0,8,0" />
+          <Button Content="Entfernen" Click="ConfirmClicked" IsDefault="True"
+                  MinWidth="108" Padding="18,9" Background="{StaticResource ActionBrush}"
+                  BorderBrush="{StaticResource ActionBrush}" FontWeight="SemiBold" />
+        </StackPanel>
+      </StackPanel>
+    </Grid>
+  </Border>
+</Window>

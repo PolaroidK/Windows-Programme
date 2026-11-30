@@ -1,0 +1,41 @@
+<Window x:Class="MDReadEdit.TableDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Tabelle einfügen" MinWidth="330" MaxWidth="480" SizeToContent="WidthAndHeight" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource WindowBackgroundBrush}" Foreground="{DynamicResource TextBrush}"
+        SourceInitialized="Window_SourceInitialized">
+    <Grid Margin="22">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Grid.ColumnSpan="3" Text="Tabelle einfügen" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,7" />
+        <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Text="Spalten und Zeilen wählen. Kopfzeile inklusive." Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" MaxWidth="350" Margin="0,0,0,18" />
+
+        <TextBlock Grid.Row="2" Grid.Column="0" Text="Spalten" VerticalAlignment="Center" Margin="0,0,10,12" />
+        <TextBox x:Name="ColumnsTextBox" Grid.Row="2" Grid.Column="1" Text="2" MaxLength="2" Width="130" HorizontalAlignment="Left" Padding="8,5" Margin="0,0,10,12" VerticalContentAlignment="Center" />
+        <TextBlock Grid.Row="2" Grid.Column="2" Text="1–20" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" Margin="0,0,0,12" />
+
+        <TextBlock Grid.Row="3" Grid.Column="0" Text="Datenzeilen" VerticalAlignment="Center" Margin="0,0,10,4" />
+        <TextBox x:Name="RowsTextBox" Grid.Row="3" Grid.Column="1" Text="2" MaxLength="3" Width="130" HorizontalAlignment="Left" Padding="8,5" Margin="0,0,10,4" VerticalContentAlignment="Center" />
+        <TextBlock Grid.Row="3" Grid.Column="2" Text="1–100" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" Margin="0,0,0,4" />
+
+        <TextBlock x:Name="ValidationText" Grid.Row="4" Grid.ColumnSpan="3" Foreground="#E5534B" TextWrapping="Wrap" Margin="0,10,0,12" Visibility="Collapsed" />
+
+        <StackPanel Grid.Row="5" Grid.ColumnSpan="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Abbrechen" IsCancel="True" Padding="12,7" Margin="0,0,8,0" />
+            <Button Content="Einfügen" IsDefault="True" Click="InsertButton_Click" Padding="12,7" />
+        </StackPanel>
+    </Grid>
+</Window>

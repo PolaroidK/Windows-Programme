@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <OutputType>WinExe</OutputType>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <RuntimeFrameworkVersion>10.0.14</RuntimeFrameworkVersion>
+    <ApplicationIcon>Assets/app.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>de;en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../AblageLotse.Core/AblageLotse.Core.csproj" />
+    <ProjectReference Include="../AblageLotse.Reader/AblageLotse.Reader.csproj" />
+    <InternalsVisibleTo Include="AblageLotse.UiTests" />
+    <Resource Include="Assets/archive-background.jpg" />
+    <Resource Include="Assets/logo.png" />
+  </ItemGroup>
+</Project>

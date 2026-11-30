@@ -1,0 +1,67 @@
+<Window x:Class="SprecherAI.App.ApiSettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Einstellungen" Width="520" SizeToContent="Height"
+        WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" AllowsTransparency="True"
+        Background="Transparent" Foreground="{StaticResource TextBrush}"
+        FontFamily="Segoe UI Variable Text" FontSize="14">
+  <Border Background="{StaticResource CanvasBrush}" BorderBrush="{StaticResource ControlBorderBrush}"
+          BorderThickness="1" CornerRadius="14" Padding="1">
+    <Border.Effect>
+      <DropShadowEffect Color="#FF000000" BlurRadius="24" ShadowDepth="5" Opacity="0.42" />
+    </Border.Effect>
+    <Grid>
+      <Grid.RowDefinitions><RowDefinition Height="54" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+      <Border Grid.Row="0" Background="{StaticResource PanelBrush}" CornerRadius="13,13,0,0"
+              MouseLeftButtonDown="TitleBarMouseLeftButtonDown">
+        <Grid Margin="18,0,10,0">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <Border Width="28" Height="28" CornerRadius="9" Background="{StaticResource RaisedBrush}" Padding="4">
+              <Image Source="SprecherAI.png" Stretch="Uniform" />
+            </Border>
+            <TextBlock Text="Einstellungen" FontSize="15" FontWeight="SemiBold"
+                       Margin="10,0,0,0" VerticalAlignment="Center" />
+          </StackPanel>
+          <Button Grid.Column="1" Content="×" Width="34" Height="32" Padding="0" Click="CloseClicked"
+                  IsCancel="True" Background="Transparent" BorderBrush="Transparent"
+                  Foreground="{StaticResource MutedBrush}" FontSize="20" FontWeight="Normal" />
+        </Grid>
+      </Border>
+      <StackPanel Grid.Row="1" Margin="24,22,24,22">
+        <TextBlock Text="{Binding ApiKeyStatus}" Foreground="{StaticResource MutedBrush}"
+                   FontSize="12" Margin="0,0,0,12" />
+        <Grid Height="42">
+          <PasswordBox x:Name="ApiKeyBox" VerticalContentAlignment="Center"
+                       Padding="13,10,82,10" PasswordChanged="ApiKeyPasswordChanged" />
+          <TextBox x:Name="ApiKeyTextBox" Visibility="Collapsed" VerticalContentAlignment="Center"
+                   Padding="13,10,82,10" TextChanged="ApiKeyTextChanged" />
+          <TextBlock x:Name="ApiKeyPlaceholder" Text="API-Schlüssel eingeben"
+                     Foreground="{StaticResource MutedBrush}" Margin="14,0,82,0"
+                     VerticalAlignment="Center" IsHitTestVisible="False" />
+          <Button x:Name="ApiKeyVisibilityButton" Content="Anzeigen" Click="ToggleApiKeyVisibilityClicked"
+                  IsEnabled="False" Width="76" Height="32" Padding="4,3" Margin="4"
+                  HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="11"
+                  Background="Transparent" BorderBrush="Transparent"
+                  Foreground="{StaticResource AccentBrush}" />
+        </Grid>
+        <Grid Margin="0,10,0,0">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+          <Button x:Name="SaveApiKeyButton" Content="Schlüssel speichern" Click="SaveApiKeyClicked"
+                  IsEnabled="False" Padding="16,9" />
+          <Button Grid.Column="1" Content="Entfernen" Click="DeleteApiKeyClicked"
+                  IsEnabled="{Binding ApiKeyConfigured}" Padding="14,9" Margin="8,0,0,0" />
+        </Grid>
+        <Border Height="1" Background="{StaticResource ControlBorderBrush}" Margin="0,20,0,16" />
+        <TextBlock Text="Exportordner" FontSize="15" FontWeight="SemiBold" />
+        <TextBlock Text="{Binding ExportDirectory}" Foreground="{StaticResource MutedBrush}"
+                   FontSize="11" TextWrapping="Wrap" Margin="0,6,0,10" />
+        <Button Content="Ordner auswählen …" Click="ChooseExportDirectoryClicked"
+                HorizontalAlignment="Left" Padding="14,8" />
+        <Button Content="Schließen" Click="CloseClicked" HorizontalAlignment="Right"
+                MinWidth="108" Padding="18,9" Margin="0,14,0,0" />
+      </StackPanel>
+    </Grid>
+  </Border>
+</Window>

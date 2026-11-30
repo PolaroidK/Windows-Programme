@@ -1,0 +1,49 @@
+SprecherAI – Kurzanleitung
+
+1. Einen ElevenLabs-API-Schlüssel einfügen und **Schlüssel speichern** wählen. Windows schützt ihn im Anmeldeinformationsspeicher.
+2. Der deutsche Stimmenkatalog lädt automatisch vollständig. Links im Dropdown einen Einsatzbereich wählen und daneben nach einem Namen oder Namensteil suchen. Die Treffer stehen alphabetisch. Eine Stimme auswählen. **Probe anhören** spielt eine vorhandene Hörprobe ohne Credits ab.
+3. Eleven v4, Eleven v4 Turbo oder Eleven v3 für Audio-Tags auswählen.
+4. Text eintragen. Die deutschen Regie-Schaltflächen über dem Textfeld setzen das englische Tag an der Cursorposition ein. Markierter Text wird ersetzt.
+5. **Sprache erzeugen** wählen, Vorschau anhören und als MP3, WAV oder FLAC exportieren.
+
+MP3-Exporte werden automatisch auf den ReplayGain-Zielwert von 89 dB angepasst.
+Eine separate MP3Gain-Installation ist nicht erforderlich. Die Anpassung wirkt
+direkt in der exportierten MP3; die Originalaufnahme bleibt erhalten.
+MP3-Pegelstufen von etwa 1,5 dB und der Schutz vor Übersteuerung können zu
+Abweichungen vom Zielwert führen. Bei hohen Spitzen bleibt die Datei leiser.
+Der Zielwert bezeichnet die Dateilautheit nach ReplayGain; die tatsächliche
+Abhörlautstärke hängt von Lautstärkeregler und Wiedergabegerät ab.
+WAV- und FLAC-Exporte behalten ihren bisherigen Pegel.
+
+Nach erfolgreicher Erzeugung steht unten die tatsächliche Dauer der Aufnahme. **Pausieren** hält die Wiedergabe an; **Fortsetzen** spielt an derselben Stelle weiter, ohne neu zu erzeugen. **Neu erzeugen** verlangt eine Bestätigung, da erneut ElevenLabs-Credits verbraucht werden. Abbrechen startet keine API-Anfrage. Die bisherige Aufnahme bleibt gespeichert und bei fehlgeschlagener Neuerzeugung weiter abspielbar und exportierbar.
+
+Der Stern neben der Stimmenauswahl markiert einen Favoriten. Anschließend kann ein Kommentar mit bis zu 240 Zeichen gespeichert werden. **Kommentar** bearbeitet ihn später. Beim Darüberfahren über die Stimme erscheint die Notiz. **Nur Favoriten** lässt sich mit Einsatzbereich und Namenssuche kombinieren. Ein erneuter Sternklick entfernt den Favoriten mit seinem Kommentar. Katalogaktualisierungen und Programmupdates erhalten die gespeicherten Favoriten.
+
+Bei ausreichend Platz stehen Klangregler und Regieanweisungen direkt bereit. Kleine Fenster teilen Stimme und Klang sowie Text und Regie in erreichbare Bereiche auf. Die kompakte Regieauswahl blättert mit ‹ und › durch sämtliche Anweisungen der gewählten Gruppe. Nur Listen und Textfelder scrollen; das Hauptfenster hat keine Scrollflächen. Bei sehr kleinen Fensterflächen erhält die Ausgabe einen eigenen Bereich.
+
+Der Textzähler richtet sich nach dem Modell: Ausdrucksvoll (Eleven v4) erlaubt 10.000, Kreativ (v3) 5.000 und Schnell (v4 Turbo) derzeit 3.000 Zeichen. Die Grenze gilt einschließlich Regie-Tags pro Erzeugung. Überlange Texte und Modellwechsel schneiden nichts ab; bei einer Überschreitung bleibt die Erzeugung gesperrt. Stimmeinstellungen bleiben lokal gespeichert. Die Erzeugung läuft über ElevenLabs und wird nach deinem Tarif abgerechnet.
+
+Singen (experimentell) setzt [sings] ein. Stimme und Kontext beeinflussen das Ergebnis; feste Melodien und musikalische Begleitung werden nicht garantiert. Fertige Jingles lassen sich ohne Spracherzeugung importieren.
+
+Beiträge mit Intro und Outro
+
+Der bisherige Sprachbereich bleibt erhalten. Oben öffnet **Beitrag zusammenstellen** ein separates Fenster innerhalb von SprecherAI; bei wenig Platz heißt der Knopf **Beiträge**.
+
+1. Unter **Jingle-Bibliothek** vorhandene MP3-, WAV- oder FLAC-Dateien importieren. SprecherAI prüft und speichert eine eigene lokale Kopie. Die Originaldateien bleiben unverändert. Gleiche Dateien werden nicht mehrfach gespeichert.
+2. Einen Bibliothekseintrag auswählen und **Zum Beitrag hinzufügen** wählen. Derselbe Jingle lässt sich in beliebig vielen Beiträgen verwenden; auch Export und Entfernen aus einem Ablauf löschen ihn nicht.
+3. Unter **Ablauf und Bearbeitung** mit **Sprachbeitrag hinzufügen** einen Teil mit eigenem Text, eigener Stimme und Modell anlegen. **Aktuelle Aufnahme** übernimmt die Aufnahme des Hauptfensters. Bei wenig Platz heißen die Knöpfe **Sprache +** und **Aufnahme +**.
+4. Die Teile benennen und mit ↑ und ↓ sortieren. **Entfernen** entfernt nur den Teil aus diesem Ablauf.
+5. Beim ausgewählten Teil **Text und Stimme** öffnen, Einstellungen bearbeiten und ausdrücklich **Diesen Teil erzeugen** wählen. Nur das löst eine neue ElevenLabs-Anfrage aus. Eine Neuerzeugung vorhandener Aufnahmen muss wegen des erneuten Credits-Verbrauchs bestätigt werden. Andere Teile und frühere Aufnahmen bleiben erhalten. Nach Änderungen an Text oder Stimme zeigt ein Hinweis, dass bis zur Neuerzeugung noch die bisherige Aufnahme verwendet wird.
+6. Unter **Schnitt und Übergang** Anfang und optional Ende in Sekunden wählen. Ein leeres Ende verwendet die gesamte restliche Aufnahme. Schnitte verändern die Quelldatei nicht. Pausen innerhalb einer Aufnahme werden nicht automatisch entfernt.
+7. Pro Übergang direkt anschließen, eine Pause oder eine Überblendung wählen. Standard ist direktes Anschließen ohne zusätzliche Lücke; kurze Schutzblenden glätten Schnittkanten. Pause startet bei 0,25 Sekunden, Überblendung bei 0,15 Sekunden. Die Dauer lässt sich ändern; zu lange oder vollständig überlappende Übergänge werden gemeldet. Der letzte Teil hat keinen nachfolgenden Übergang. Überblendungen können Sprache hörbar überlagern; deshalb vorher anhören.
+8. Die wahrgenommene Lautstärke wird pro Teil auf zunächst −18 LUFS angeglichen. Der Pegelregler korrigiert anschließend das Verhältnis der Teile. Stille bleibt still. Die gesamte Mischung wird nötigenfalls gemeinsam abgesenkt, damit Spitzen höchstens −1 dBTP erreichen. Dadurch kann sie unter dem Lautheitsziel bleiben.
+9. Ausgabeformat wählen und **Teil anhören** oder **Beitrag vorhören** nutzen. Pausieren und erneutes Vorhören des pausierten Gesamtbeitrags setzen dessen Wiedergabe fort. **Beitrag exportieren** speichert die bereits vorbereitete Fassung bytegleich. MP3 erhält weiterhin ReplayGain 89 dB; der Übersteuerungsschutz kann einen geringeren Pegel erzwingen. WAV und FLAC verwenden den Pegel der neuen Montage. Der bisherige Einzelaufnahme-Export bleibt unverändert.
+10. Den Beitrag benennen und **Speichern** wählen. Später im Dropdown **Gespeicherte Beiträge** auswählen und **Öffnen** wählen. Reihenfolge, Verweise auf die Jingles, Texte, Stimmeinstellungen, Schnitte, Übergänge und Ausgabeformat bleiben erhalten. Vor dem Wechseln oder Schließen fragt SprecherAI nach ungespeicherten Änderungen.
+
+Import, Vorhören, Zusammenführung und Export laufen lokal ohne ElevenLabs-Credits. Während Import, Erzeugung oder Rendern ist die Bearbeitung gesperrt; **Abbrechen** beendet den laufenden Vorgang. Eine bereits gestartete ElevenLabs-Erzeugung kann beim Anbieter trotzdem berechnet werden. Vorhandene Dateien bleiben bei Fehlern erhalten. Im kleinen Beitragsfenster lassen sich die Teileliste und die Detailfelder scrollen.
+
+Bibliothekskopien und Index liegen unter C:\ProgramData\SprecherAI\media-library. Beitragsprojekte liegen unter C:\ProgramData\SprecherAI\projects\contributions. Ein Export verbraucht diese Dateien nicht. Projektdateien und Bibliothek gehören zusammen; vor dem manuellen Übertragen auf einen anderen Rechner beide sichern. Fehlerhafte gespeicherte Dateien werden gemeldet und nicht still überschrieben.
+
+Suche und Filter wirken gemeinsam auf die bereits geladenen Stimmen. Die Zuordnung nutzt Einsatzbereiche, Namen und Beschreibungen von ElevenLabs und wird auch am Stimmennamen angezeigt; **Alle Einsatzbereiche** zeigt auch Stimmen ohne Zuordnung. **Laden abbrechen** erhält die bisherigen Einträge; **Weiterladen** setzt nach einem Abbruch oder Fehler fort. Der Katalog bleibt unter C:\ProgramData\SprecherAI\cache\voices-de-v1.json gespeichert. Beim nächsten Start werden vollständige Kataloge ohne Netzabfrage genutzt und Teildownloads fortgesetzt. **Aktualisieren** lädt den Katalog neu. Scheitert eine Aktualisierung, bleibt ein zuvor vollständig gespeicherter Katalog erhalten.
+
+Audio-Tags und Pausen-Schaltflächen setzen v4, v4 Turbo oder v3 voraus. Die Wirkung hängt von Stimme, Text und Kontext ab. Exporte liegen unter C:\ProgramData\SprecherAI\output.

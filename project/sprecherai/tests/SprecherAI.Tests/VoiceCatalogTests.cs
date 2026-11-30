@@ -1,0 +1,63 @@
+using SprecherAI.Application;
+
+namespace SprecherAI.Tests;
+
+public sealed class VoiceCatalogTests
+{
+    [Fact]
+    public void Filter_SortsGermanNamesAndFindsPartialNamesIgnoringCase()
+    {
+        var catalog = new VoiceCatalog();
+        catalog.AddPage([Voice("z", "Zora"), Voice("b", "berta"), Voice("a", "Änne"), Voice("c", "Clara")]);
+        Assert.Equal(["Änne", "berta", "Clara", "Zora"], catalog.Filter("", VoiceCatalog.AllPurposes).Select(voice => voice.Name));
+        Assert.Equal("Änne", Assert.Single(catalog.Filter(" ÄN ", VoiceCatalog.AllPurposes)).Name);
+        Assert.Empty(catalog.Filter("unbekannt", VoiceCatalog.AllPurposes));
+    }
+
+    [Fact]
+    public void Filter_CombinesNamesWithMetadataAndDescriptionPurposesWithoutDroppingUnknownVoices()
+    {
+        var catalog = new VoiceCatalog();
+        catalog.AddPage([
+            Voice("a", "Anna", "narrative_story", "Great for podcasts and audiobooks."),
+            Voice("b", "Beate", "", "Für Nachrichten und Werbung."),
+            Voice("c", "Clara"),
+            Voice("d", "Newston")]);
+        Assert.Equal("a", Assert.Single(catalog.Filter("ann", "Geschichten")).VoiceId);
+        Assert.Equal("a", Assert.Single(catalog.Filter("", "Podcasts")).VoiceId);
+        Assert.Equal("a", Assert.Single(catalog.Filter("", "Hörbücher")).VoiceId);
+        Assert.Equal("b", Assert.Single(catalog.Filter("", "Nachrichten")).VoiceId);
+        Assert.Equal("b", Assert.Single(catalog.Filter("", "Werbung")).VoiceId);
+        Assert.Empty(catalog.Filter("anna", "Nachrichten"));
+        Assert.Equal(2, catalog.Filter("", VoiceCatalog.UnassignedPurpose).Count);
+        Assert.Equal(4, catalog.Filter("", VoiceCatalog.AllPurposes).Count);
+    }
+
+    [Fact]
+    public void Catalog_Handles8192VoicesAndDeduplicatesOverlappingPagesById()
+    {
+        var catalog = new VoiceCatalog();
+        var voices = Enumerable.Range(0, 8192).Reverse().Select(index => Voice(index.ToString(), $"Stimme {index:0000}"));
+        catalog.AddPage(voices);
+        catalog.AddPage([Voice("0", "Doppelte Stimme")]);
+        var result = catalog.Filter("", VoiceCatalog.AllPurposes);
+        Assert.Equal(8192, catalog.Count);
+        Assert.Equal("Stimme 0000", result[0].Name);
+        Assert.Equal("Stimme 8191", result[^1].Name);
+        Assert.Equal("8191", Assert.Single(catalog.Filter("8191", VoiceCatalog.AllPurposes)).VoiceId);
+    }
+
+    private static VoiceOption Voice(string id, string name, string useCase = "", string description = "") =>
+        new(id, name, "professional", "de", "", null, description, useCase);
+
+    [Fact]
+    public void DisplayName_UsesTheSameCompleteClassificationAsFilters()
+    {
+        var voice = Voice("a", "Anna - Warm", "narrative_story", "Für Podcasts, Hörbücher und Nachrichten.");
+        Assert.Equal("Anna (Geschichten & Podcasts & Nachrichten & Hörbücher)", voice.DisplayName);
+        var catalog = new VoiceCatalog();
+        catalog.AddPage([voice]);
+        foreach (var purpose in VoiceCatalog.FindPurposeNames(voice)) Assert.Single(catalog.Filter("Anna", purpose));
+        Assert.Equal("Beate", Voice("b", "Beate").DisplayName);
+    }
+}
