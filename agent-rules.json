@@ -822,7 +822,7 @@
       {
         "title": "Lokaler Prüfstand und Veröffentlichung",
         "content": [
-          "Die vier Programme wurden lokal gebaut und ihre wesentlichen Tests ausgeführt. GitHub-Workflows und neue veröffentlichte Releases sind noch nicht nachgewiesen.",
+          "Die vier Programme wurden lokal gebaut und ihre wesentlichen Tests ausgeführt. Die bereichsbezogenen GitHub-Releaseworkflows wurden erfolgreich ausgeführt; die vier veröffentlichten Installer wurden anhand ihrer GitHub-Asset-Digests mit der jeweiligen lokalen Releaseablage abgeglichen.",
           "Jeder Produktbereich wird unabhängig versioniert. Neue Release-Tags verwenden <bereich>/v<Produktversion>."
         ],
         "sections": []
@@ -897,7 +897,7 @@
             "Build und selbstständige Fachtests werden über project/ablage-lotse/tools/build.ps1 ausgeführt. Fachtests verwenden ausschließlich isolierte synthetische Archive und lokale Git-Gegenstellen.",
             "WPF-Aufnahmen werden ohne Übernahme des aktiven Desktops aus dem echten Oberflächenbaum gerendert. Aufnahme- und Prüfprofile liegen unter build/ablage-lotse/ und werden nicht versioniert; die Ablage unter build/ablage-lotse/ statt im System-Tempverzeichnis ist eine Abweichung, weil die Prüfskripte ihre Pfade auf das Repository begrenzen. Unter project/ablage-lotse/docs/ bleiben nur Screenshots, die README oder Fachdokumentation tatsächlich verwenden.",
             "Beauftragte fertige Auslieferungen liegen unter <Dokumente>\\Releases\\Windows\\AblageLotse und werden bytegleich mit dem freigegebenen Bau und dem zugehörigen GitHub-Release abgeglichen. Ein bloßer Prüfbuild unter build/ablage-lotse/setup/ ersetzt dort nichts. Ein nicht beauftragter GitHub-Release bleibt unveröffentlicht; ein fehlender Abgleich wird nicht als bestanden dargestellt.",
-            "CI prüft ohne Geheimnisse und ohne Artefakt-Uploads. Bei späteren Artefakt-Uploads gelten zusätzlich die Aufbewahrungs- und Bereinigungsregeln des gemeinsamen Standards.",
+            "CI prüft ohne zusätzliche Geheimnisse. Der Releaseworkflow verwendet kurzlebige Actions-Artefakte zur Übergabe des geprüften Installers; die Aufbewahrungs- und Bereinigungsregeln des gemeinsamen Standards gelten.",
             "Prüfberichte und Laufergebnisse werden nicht versioniert. Dauerhafte Prüfbefehle und bekannte Prüfgrenzen stehen in project/ablage-lotse/docs/ENTWICKLUNG.md."
           ],
           "sections": []
@@ -938,7 +938,7 @@
             "Quellen und Werkzeuge liegen unter project/md-readedit/, temporäre Ergebnisse unter build/md-readedit/. Der Versions-Tag lautet md-readedit/v<Produktversion>.",
             "Lokale Datei- und Linkprüfungen sowie WPF-Prüfungen verwenden synthetische Eingaben. Dateien und Netzwerkinhalte dürfen nicht ohne beabsichtigte Benutzeraktion geöffnet werden.",
             "Fertige Auslieferungen gehören unter <Dokumente>/Releases/Windows/MD ReadEdit. Für Prüfungen ist ein isoliertes Ausgabeziel unter build/md-readedit/ vorgesehen.",
-            "Der Installer- und Releaseweg ist nach dem Umzug noch nicht vollständig geprüft."
+            "Der Releaseworkflow für MD ReadEdit 1.0 wurde auf GitHub erfolgreich ausgeführt; der veröffentlichte Installer wurde anhand seines Asset-Digests mit der lokalen Releaseablage abgeglichen."
           ]
         },
         {
@@ -1090,7 +1090,7 @@
             "Prüfungen verwenden synthetische Ordner, getrennte Profile, zufällige Testkennungen und simuliertes HTTP. Keine produktiven Konten, Token-Dateien oder vorhandene Installationen verändern.",
             "Produktquellen liegen unter project/update-checker/, temporäre Ausgaben unter build/update-checker/. Der Versions-Tag lautet update-checker/v<Produktversion>.",
             "Vor Abschluss betroffener Änderungen den verfügbaren Funktions- und Paketprüfweg ausführen. Die persönliche Ablage fertiger Auslieferungen liegt unter <Dokumente>/Releases/Windows/UpdateChecker; gewöhnliche Builds verändern sie nicht.",
-            "Release-, Installations- und Wiederherstellungswege sind in der Umstellung und müssen vor einer Auslieferung vollständig geprüft werden."
+            "Der Releaseworkflow für UpdateChecker 1.0 wurde auf GitHub erfolgreich ausgeführt; der veröffentlichte Installer wurde anhand seines Asset-Digests mit der lokalen Releaseablage abgeglichen. Bei weiteren Auslieferungen sind die betroffenen Release-, Installations- und Wiederherstellungswege erneut angemessen zu prüfen."
           ],
           "sections": []
         },
