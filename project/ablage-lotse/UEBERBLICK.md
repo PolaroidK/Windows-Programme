@@ -18,7 +18,7 @@ Die lokalen Projektregeln enthalten den vollständig übernommenen **GitHub-Stan
 
 ## Installieren und starten
 
-Für das neue Monorepository ist noch kein Release veröffentlicht. Der bisherige [Release 1.1 im Einzelrepository](https://github.com/PolaroidK/Windows-AblageLotse/releases/tag/v1.1) ist ein früherer Stand; Zugriff setzt die entsprechende Berechtigung voraus. Alternativ lässt sich der Installer lokal bauen. Eine portable Ausgabe gibt es nicht. Der Installer bietet eine Zielordnerauswahl, installiert standardmäßig unter `C:\Program Files\AblageLotse` und benötigt Administratorrechte. Die App läuft danach mit normalen Benutzerrechten. Windows 10/11 x64 und die enthaltene .NET-Laufzeit sind die Grundlage; GitHub-Funktionen benötigen zusätzlich [Git für Windows](https://git-scm.com/download/win).
+Für das neue Monorepository ist noch kein Release veröffentlicht. Der Installer lässt sich lokal bauen. Eine portable Ausgabe gibt es nicht. Der Installer bietet eine Zielordnerauswahl, installiert standardmäßig unter `C:\Program Files\AblageLotse` und benötigt Administratorrechte. Die App läuft danach mit normalen Benutzerrechten. Windows 10/11 x64 und die enthaltene .NET-Laufzeit sind die Grundlage; GitHub-Funktionen benötigen zusätzlich [Git für Windows](https://git-scm.com/download/win).
 
 1. Installieren und AblageLotse starten.
 2. Über **Ordner verbinden** den vorhandenen lokalen Klon des privaten Archivs wählen. Die App klont kein Repository selbstständig.

@@ -23,7 +23,7 @@ Voraussetzung ist **Windows 10 ab 22H2 oder Windows 11, jeweils x64**. Die .NET-
 2. Das Setup installiert fest nach `%LOCALAPPDATA%\Programs\UpdateChecker` und erstellt einen Startmenüeintrag. Administratorrechte sind nicht nötig.
 3. **UpdateChecker** aus dem Startmenü öffnen. Die Deinstallation erfolgt über **Windows-Einstellungen → Apps → Installierte Apps → UpdateChecker**; persönliche Einstellungen bleiben erhalten.
 
-Version 1.0 lässt sich lokal bauen. Für das neue Monorepository ist noch kein Release veröffentlicht; die [bisherigen GitHub-Releases des Einzelrepositories](https://github.com/PolaroidK/Windows-UpdateChecker/releases) sind getrennt davon zu betrachten. Die persönliche Releaseablage wurde für neue Veröffentlichungen bereinigt.
+Version 1.0 lässt sich lokal bauen. Für das Monorepository ist noch kein Release veröffentlicht. Die persönliche Releaseablage wurde für neue Veröffentlichungen bereinigt.
 
 ## Erste Schritte
 
@@ -48,7 +48,7 @@ Das Passwort wird nicht gespeichert. Eine gemerkte Anmeldung liegt separat als m
 
 ## Hilfe und Mitwirkung
 
-Bei Problemen zuerst Ordner, Versionsinformationen und Solvex-Anmeldung prüfen. Weitere Hinweise stehen in der [Bedienungs- und Entwicklungsanleitung](docs/DEVELOPMENT.md). Fehler und Änderungsvorschläge mit dem Maintainer abstimmen; die [bisherigen Issues](https://github.com/PolaroidK/Windows-UpdateChecker/issues) gehören zum Einzelrepository. Bitte Reproduktionsschritte angeben und keine Passwörter oder Tokens beilegen.
+Bei Problemen zuerst Ordner, Versionsinformationen und Solvex-Anmeldung prüfen. Weitere Hinweise stehen in der [Bedienungs- und Entwicklungsanleitung](docs/DEVELOPMENT.md). Fehler und Änderungsvorschläge mit dem Maintainer abstimmen. Bitte Reproduktionsschritte angeben und keine Passwörter oder Tokens beilegen.
 
 Beiträge vorab mit dem Maintainer abstimmen und passende Funktionstests mitliefern.
 

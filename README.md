@@ -1,4 +1,4 @@
-<p align="center"><img src="project/docs/header.svg" alt="Windows-Programme – Werkzeuge für Dateien, Sprache und Aktualisierungen" width="100%"></p>
+<p align="center"><img src="project/docs/header.png" alt="Windows-Programme: AblageLotse, MD ReadEdit, SprecherAI und UpdateChecker" width="100%"></p>
 
 # Windows-Programme
 
@@ -6,7 +6,7 @@ Vier unabhängig versionierte Windows-Werkzeuge für Menschen, die Dateien organ
 
 ![Windows x64](https://img.shields.io/badge/Plattform-Windows%20x64-0078D6) ![AblageLotse 1.1](https://img.shields.io/badge/AblageLotse-1.1-996B45) ![MD ReadEdit 1.0](https://img.shields.io/badge/MD%20ReadEdit-1.0-512BD4) ![SprecherAI 1.0](https://img.shields.io/badge/SprecherAI-1.0-7B68EE) ![UpdateChecker 1.0](https://img.shields.io/badge/UpdateChecker-1.0-512BD4)
 
-Das Monorepository liegt derzeit lokal vor. Neue GitHub-Releases und Downloads sind noch nicht veröffentlicht oder geprüft. Die persönliche Releaseablage wurde für künftige Auslieferungen bereinigt; bisherige Releases in den früheren Einzelrepositories sind getrennte Stände.
+Das Monorepository liegt lokal und privat auf GitHub vor. Neue GitHub-Releases und Downloads sind noch nicht veröffentlicht. Die persönliche Releaseablage wurde für künftige Auslieferungen bereinigt.
 
 ## Programme auf einen Blick
 
@@ -25,7 +25,7 @@ Die folgenden Vorschauen zeigen echte Programmoberflächen mit synthetischen Bei
 
 AblageLotse ordnet importierte Dateien in einem privaten Archiv, durchsucht Dateinamen und lesbare Inhalte und merkt bestätigte Zuordnungen. Favoriten, frühere Fassungen und ein GitHub-Abgleich unterstützen die Arbeit mit dem eigenen Archiv.
 
-**Voraussetzungen:** Windows 10 oder 11 x64; für den GitHub-Abgleich Git für Windows und ein eigener zugänglicher Archivklon. **Installation und Start:** Den lokal gebauten Installer ausführen, das Programm öffnen und über **Ordner verbinden** den vorhandenen Archivklon auswählen. Das Setup benötigt Administratorrechte; die App läuft mit normalen Benutzerrechten. Der [Bereichsüberblick](project/ablage-lotse/UEBERBLICK.md) beschreibt Bedienung, Datenschutz und den [bisherigen Release](https://github.com/PolaroidK/Windows-AblageLotse/releases/tag/v1.1) des Einzelrepositories.
+**Voraussetzungen:** Windows 10 oder 11 x64; für den GitHub-Abgleich Git für Windows und ein eigener zugänglicher Archivklon. **Installation und Start:** Den lokal gebauten Installer ausführen, das Programm öffnen und über **Ordner verbinden** den vorhandenen Archivklon auswählen. Das Setup benötigt Administratorrechte; die App läuft mit normalen Benutzerrechten. Der [Bereichsüberblick](project/ablage-lotse/UEBERBLICK.md) beschreibt Bedienung und Datenschutz.
 
 ## MD ReadEdit
 
@@ -41,7 +41,7 @@ MD ReadEdit öffnet Markdown in einer formatierten Leseansicht und bearbeitet Ma
 
 SprecherAI lädt Stimmen aus ElevenLabs, erzeugt Sprache und exportiert Audio. Für zusammengesetzte Beiträge können Sprachabschnitte und lokale Jingles angeordnet und gemeinsam bearbeitet werden.
 
-**Voraussetzungen:** Windows x64; für die Erzeugung Internet, ein ElevenLabs-Konto mit API-Schlüssel und ausreichendes Kontingent. **Installation und Start:** Lokal gebautes Setup mit Administratorrechten ausführen, SprecherAI öffnen und den eigenen API-Schlüssel speichern. Danach Stimme, Modell und Text wählen. Der [Bereichsüberblick](project/sprecherai/UEBERBLICK.md) erklärt Datenhaltung, Kostenhinweise und den früheren Release.
+**Voraussetzungen:** Windows x64; für die Erzeugung Internet, ein ElevenLabs-Konto mit API-Schlüssel und ausreichendes Kontingent. **Installation und Start:** Lokal gebautes Setup mit Administratorrechten ausführen, SprecherAI öffnen und den eigenen API-Schlüssel speichern. Danach Stimme, Modell und Text wählen. Der [Bereichsüberblick](project/sprecherai/UEBERBLICK.md) erklärt Datenhaltung und Kostenhinweise.
 
 ## UpdateChecker
 

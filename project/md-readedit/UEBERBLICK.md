@@ -37,7 +37,7 @@
 
 Die Setup-Datei wird mit Inno Setup aus dem veröffentlichten Programm erstellt. Der Installer richtet MD ReadEdit fest unter `C:\Program Files\MD ReadEdit` ein und benötigt dafür Administratorrechte.
 
-Für das neue Monorepository ist noch kein Release veröffentlicht. Ein [früherer Release im Einzelrepository](https://github.com/PolaroidK/Windows-MD-ReadEdit/releases) ist getrennt zu betrachten; alternativ lässt sich der Installer mit dem dokumentierten lokalen Befehl bauen. Starte `MDReadEdit-1.0-Setup.exe` und bestätige die Administratorabfrage. Der Installer ergänzt „Öffnen mit“ für Markdown und JSON; die bestehende Standard-App bleibt erhalten. Bei erneuter Installation und Deinstallation bleiben deine Dokumente und Einstellungen erhalten.
+Für das neue Monorepository ist noch kein Release veröffentlicht. Der Installer lässt sich mit dem dokumentierten lokalen Befehl bauen. Starte `MDReadEdit-1.0-Setup.exe` und bestätige die Administratorabfrage. Der Installer ergänzt „Öffnen mit“ für Markdown und JSON; die bestehende Standard-App bleibt erhalten. Bei erneuter Installation und Deinstallation bleiben deine Dokumente und Einstellungen erhalten.
 
 Die Leseansicht nutzt die **Microsoft Edge WebView2 Runtime**. Der Setup-Installer richtet sie bei Bedarf automatisch ein. Dafür benötigt der Computer während der Installation eine Internetverbindung; bereits vorhandene Installationen werden weiterverwendet.
 
@@ -123,7 +123,7 @@ Beim Speichern wird zuerst eine vollständige Transaktionsdatei im selben Verzei
 
 ## Hilfe und Beiträge
 
-Stimme Fehler und Verbesserungsvorschläge mit dem Verantwortlichen ab; der [bisherige Issue-Tracker](https://github.com/PolaroidK/Windows-MD-ReadEdit/issues) gehört zum Einzelrepository. Beschreibe Reproduktion, erwartetes Verhalten und Umgebung mit synthetischen Beispieldaten. Führe vor Beiträgen die lokalen Prüfungen aus.
+Stimme Fehler und Verbesserungsvorschläge mit dem Verantwortlichen ab. Beschreibe Reproduktion, erwartetes Verhalten und Umgebung mit synthetischen Beispieldaten. Führe vor Beiträgen die lokalen Prüfungen aus.
 
 ## Verantwortliche und Lizenz
 

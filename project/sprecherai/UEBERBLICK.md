@@ -47,11 +47,11 @@ mit API-Schlüssel, Internetzugriff und ausreichendem Nutzungskontingent.
 Die .NET-Laufzeit und das MP3-Pegelwerkzeug sind enthalten; ein SDK ist zur Nutzung
 nicht nötig. Das Setup benötigt Administratorrechte.
 
-1. Den Installer lokal nach der Entwicklungsanleitung bauen. Für das neue Monorepository ist noch kein Release veröffentlicht; die [frühere Starter-Vorabversion im Einzelrepository](https://github.com/PolaroidK/Windows-SprecherAI/releases/tag/v1.0) ist ein getrennter Stand und benötigt gegebenenfalls Zugriffsberechtigung.
+1. Den Installer lokal nach der Entwicklungsanleitung bauen. Für das Monorepository ist noch kein Release veröffentlicht.
 2. Setup ausführen. Es installiert nach `%ProgramFiles%\SprecherAI` und legt einen Startmenü-Eintrag an.
 3. SprecherAI über das Startmenü öffnen und einen persönlichen ElevenLabs-API-Schlüssel hinterlegen.
 
-Versionshinweise zum bisherigen Stand stehen im [früheren Release 1.0](https://github.com/PolaroidK/Windows-SprecherAI/releases/tag/v1.0).
+Versionshinweise stehen im [Änderungsprotokoll](docs/CHANGELOG.md).
 
 ## Erste Schritte
 
@@ -101,7 +101,7 @@ isolierte UI-Prüfungen, Paketinhalt und Fork-Konfiguration stehen in der
 - [Bedienungsanleitung, Daten und Fehlerhilfe](docs/ANLEITUNG.txt)
 - [Dienst- und Modellübersicht](docs/MODELLE.md)
 - [Änderungen](docs/CHANGELOG.md)
-- [Bisheriger Issue-Tracker des Einzelrepositories](https://github.com/PolaroidK/Windows-SprecherAI/issues): Version, reproduzierbare Schritte und bereinigte Diagnoseinformationen nennen; keine API-Schlüssel oder persönlichen Texte veröffentlichen.
+- Fehler und Beiträge mit dem Verantwortlichen abstimmen: Version, reproduzierbare Schritte und bereinigte Diagnoseinformationen nennen; keine API-Schlüssel oder persönlichen Texte veröffentlichen.
 
 Codebeiträge beachten den [Agenteneinstieg](../../AGENTS.md) und führen die passenden
 lokalen Prüfungen aus. ElevenLabs-Live-Aufrufe sind kein Bestandteil der Routineprüfungen.
