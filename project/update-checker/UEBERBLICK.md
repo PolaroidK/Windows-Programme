@@ -23,7 +23,7 @@ Voraussetzung ist **Windows 10 ab 22H2 oder Windows 11, jeweils x64**. Die .NET-
 2. Das Setup installiert fest nach `%LOCALAPPDATA%\Programs\UpdateChecker` und erstellt einen Startmenüeintrag. Administratorrechte sind nicht nötig.
 3. **UpdateChecker** aus dem Startmenü öffnen. Die Deinstallation erfolgt über **Windows-Einstellungen → Apps → Installierte Apps → UpdateChecker**; persönliche Einstellungen bleiben erhalten.
 
-Version 1.0 lässt sich lokal bauen. Für das Monorepository ist noch kein Release veröffentlicht. Die persönliche Releaseablage wurde für neue Veröffentlichungen bereinigt.
+[Installer für Version 1.0 herunterladen](https://github.com/PolaroidK/Windows-Programme/releases/download/update-checker/v1.0/UpdateChecker-Setup-1.0.exe). Das private Repository erfordert eine GitHub-Anmeldung mit Zugriffsberechtigung. Version 1.0 lässt sich auch lokal bauen.
 
 ## Erste Schritte
 

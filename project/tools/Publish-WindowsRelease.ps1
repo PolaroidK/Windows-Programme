@@ -27,7 +27,14 @@ $tagCommit=(& git -C $root rev-parse --verify "${tag}^{commit}" 2>$null).Trim()
 if($LASTEXITCODE -ne 0 -or $tagCommit -notmatch '^[a-f0-9]{40}$'){throw 'Der zur Produktversion passende Bereichstag fehlt.'}
 & git -C $root merge-base --is-ancestor $tagCommit HEAD
 if($LASTEXITCODE -ne 0){throw 'Der Bereichstag gehört nicht zur aktuellen Historie.'}
-& git -C $root diff --quiet $tagCommit HEAD -- "project/$Area"
+$documentationOnly=@{
+    'ablage-lotse'=@('UEBERBLICK.md','docs/ARCHITEKTUR.md')
+    'md-readedit'=@('UEBERBLICK.md')
+    'sprecherai'=@('UEBERBLICK.md','docs/BUILD.md','docs/RELEASE_NOTES.md')
+    'update-checker'=@('UEBERBLICK.md')
+}
+$excludedDocs=@($documentationOnly[$Area] | ForEach-Object { ":(exclude,literal)project/$Area/$_" })
+& git -C $root diff --quiet --no-renames $tagCommit HEAD -- "project/$Area" @excludedDocs
 if($LASTEXITCODE -ne 0){throw 'Der Produktbereich hat seit dem Bereichstag Änderungen; dieser Release kann nicht abgelegt werden.'}
 $name=$product.Artifact -f $version
 if(-not $Repository){

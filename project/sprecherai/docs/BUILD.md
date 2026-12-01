@@ -11,7 +11,7 @@ Node.js mit `node --test` (lokal Node.js 24).
 cd Windows-Programme
 ```
 
-Ein später eingerichtetes privates GitHub-Repository erfordert eine Zugriffsberechtigung. NuGet und die
+Das private GitHub-Repository erfordert eine Zugriffsberechtigung. NuGet und die
 in den Vorbereitungsskripten festgelegten Werkzeugdownloads müssen erreichbar sein.
 Es gibt keine Submodule, LFS-Dateien oder unversionierten eigenen Produktressourcen.
 Restore, Tests und Paketierung brauchen keine ElevenLabs-Schlüssel oder Maintainer-Secrets.
@@ -127,7 +127,7 @@ oder Environments sind nicht erforderlich. Token und Repository kommen aus dem
 Kontext des eigenen Forks.
 
 Pushes auf `main`, Pull Requests und `workflow_dispatch` prüfen den Quellstand.
-Der Release-Workflow für das Mono-Repository ist vorbereitet, aber noch nicht auf GitHub ausgeführt. Tag,
+Der Releaseworkflow für Version 1.0 wurde auf GitHub erfolgreich ausgeführt. Tag,
 Produktversion und Setup-Version müssen übereinstimmen. Für 1.0 gilt `sprecherai/v1.0`;
 die vorhandene Zuordnung wird ohne passenden Auftrag nicht geändert. Historische
 Starter-Freigaben erlauben keine weiteren Commits, Pushes, Releases oder Sichtbarkeitswechsel.

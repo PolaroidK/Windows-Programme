@@ -1,10 +1,10 @@
 # GitHub-Einrichtung und Releasewege
 
-Diese Anleitung beschreibt die vorbereitete Konfiguration. Das Repository liegt bisher nur lokal; GitHub-Läufe und veröffentlichte Releases sind noch nicht nachgewiesen.
+Diese Anleitung beschreibt die Konfiguration des privaten GitHub-Repositories und die Releasewege. Für alle vier Bereiche wurden Releases veröffentlicht und die Installer lokal abgeglichen.
 
 ## Repository und Prüfungen
 
-Das neue Repository benötigt einen festgelegten Eigentümer, eine Sichtbarkeit und ein `origin`-Remote. Der Arbeitsstand wird nach entsprechender Beauftragung committed und übertragen. Die vier Windows-Builds benötigen keine zusätzlichen Repository-Secrets. Der Zugriff auf ein privates Repository setzt die entsprechende Berechtigung voraus.
+Das Repository liegt unter `PolaroidK/Windows-Programme` und ist privat. Die vier Windows-Builds benötigen keine zusätzlichen Repository-Secrets. Der Zugriff auf ein privates Repository setzt die entsprechende Berechtigung voraus.
 
 Die Bereichsworkflows prüfen Änderungen auf `main`, Pull Requests und passende Produkt-Tags. Sie lassen sich auch manuell ausführen. `publish` ist standardmäßig `false`; eine Veröffentlichung erfordert einen gesonderten Auftrag. Für manuelle Läufe muss die Workflowdatei auf dem Standardbranch vorhanden sein.
 
@@ -27,8 +27,8 @@ Nach erfolgreicher Veröffentlichung legt das gemeinsame Werkzeug den veröffent
 pwsh -NoProfile -File project/tools/Publish-WindowsRelease.ps1 -Area update-checker
 ```
 
-Als Bereich sind `ablage-lotse`, `md-readedit`, `sprecherai` und `update-checker` zulässig. Der Arbeitsstand muss sauber sein und der betroffene Produktbereich darf sich seit dem Tag nicht verändert haben. Der GitHub-Tag muss auf denselben Commit zeigen. Änderungen in anderen Bereichen blockieren den Export nicht. GitHub CLI, Leserechte und der veröffentlichte Asset-Digest sind erforderlich. Der Download wird vor der Ablage geprüft; eine abweichende oder fehlende Prüfsumme verhindert das Ersetzen einer vorhandenen Datei.
+Als Bereich sind `ablage-lotse`, `md-readedit`, `sprecherai` und `update-checker` zulässig. Der Arbeitsstand muss sauber sein. Änderungen im Produktbereich seit dem Tag blockieren den Export, außer bei ausdrücklich freigegebenen, nicht zum Build oder Installer gehörenden Dokumenten: `UEBERBLICK.md` in allen Bereichen, bei AblageLotse zusätzlich `docs/ARCHITEKTUR.md` und bei SprecherAI `docs/BUILD.md` sowie `docs/RELEASE_NOTES.md`. Andere Dokumente bleiben von der Ausnahme ausgeschlossen. Der GitHub-Tag muss auf denselben Commit zeigen. Änderungen in anderen Bereichen blockieren den Export nicht. GitHub CLI, Leserechte und der veröffentlichte Asset-Digest sind erforderlich. Der Download wird vor der Ablage geprüft; eine abweichende oder fehlende Prüfsumme verhindert das Ersetzen einer vorhandenen Datei.
 
-## Noch offen
+## Hinweise
 
-Vor dem ersten echten Release müssen die GitHub-Läufe, Berechtigungen, Installationsprüfungen auf dem Runner und der tatsächliche Download geprüft werden. Die Programme werden derzeit ohne eigenes Authenticode-Zertifikat gebaut. Die Regeln und produktbezogenen Auslieferungsverträge stehen in [agent-rules.json](../../agent-rules.json).
+Für weitere Releases sind die jeweiligen GitHub-Läufe, Berechtigungen, Installationsprüfungen und Downloads erneut zu prüfen. Die Programme werden derzeit ohne eigenes Authenticode-Zertifikat gebaut. Die Regeln und produktbezogenen Auslieferungsverträge stehen in [agent-rules.json](../../agent-rules.json).

@@ -59,6 +59,23 @@ foreach($item in $products){
   & (Join-Path $wrapperDir 'Publish-LocalRelease.ps1') -Repository example/test -DestinationDirectory $wrapperDest
   if([IO.File]::ReadAllText((Join-Path $wrapperDest $item.Name)) -cne 'synthetisches Setup'){throw 'Der UpdateChecker-Adapter leitet nicht korrekt weiter.'}
  }
+ $overview=Join-Path $repo ('project/'+$item.Area+'/UEBERBLICK.md')
+ 'Überblick aktualisiert'|Set-Content -LiteralPath $overview -Encoding utf8
+ & git -C $repo add -- ('project/'+$item.Area+'/UEBERBLICK.md')
+ & git -C $repo -c user.name=Fixture -c user.email=fixture@example.test commit -qm 'Überblick aktualisieren'
+ if($LASTEXITCODE -ne 0){throw 'Dokumentationscommit fehlgeschlagen.'}
+ $docDest=Join-Path $fixtures ($item.Area+'-documentation-output')
+ & $tool -Area $item.Area -Repository example/test -DestinationDirectory $docDest
+ if([IO.File]::ReadAllText((Join-Path $docDest $item.Name)) -cne 'synthetisches Setup'){throw 'Der reine Überblick darf den Releaseexport nicht blockieren.'}
+ $packagedDoc=Join-Path $repo ('project/'+$item.Area+'/docs/ANLEITUNG.txt')
+ New-Item -ItemType Directory -Force -Path (Split-Path $packagedDoc)|Out-Null
+ 'Installationsinhalt'|Set-Content -LiteralPath $packagedDoc -Encoding utf8
+ & git -C $repo add -- ('project/'+$item.Area+'/docs/ANLEITUNG.txt')
+ & git -C $repo -c user.name=Fixture -c user.email=fixture@example.test commit -qm 'Installationsanleitung ändern'
+ $blocked=$false;try{& $tool -Area $item.Area -Repository example/test -DestinationDirectory $dest}catch{$blocked=$true}
+ if(-not $blocked){throw 'Eine nicht ausdrücklich ausgenommene Anleitung muss den alten Release blockieren.'}
+ & git -C $repo -c user.name=Fixture -c user.email=fixture@example.test revert --no-edit HEAD | Out-Null
+ if($LASTEXITCODE -ne 0){throw 'Prüfänderung konnte nicht zurückgenommen werden.'}
  $global:fixtureRemoteBytes='abweichendes Setup';$blocked=$false
  try{& $tool -Area $item.Area -Repository example/test -DestinationDirectory $dest}catch{$blocked=$true}
  if(-not $blocked -or [IO.File]::ReadAllText((Join-Path $dest $item.Name)) -cne 'synthetisches Setup'){throw 'Byteabweichung nicht sicher abgewiesen.'}
@@ -72,6 +89,7 @@ foreach($item in $products){
  $global:fixtureDigest=$null; $blocked=$false
  try{& $tool -Area $item.Area -Repository example/test -DestinationDirectory $dest}catch{$blocked=$true}
  if(-not $blocked){throw 'Ein fehlender Release-Digest muss den Export blockieren.'}
+ $global:fixtureDigest='sha256:'+([BitConverter]::ToString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes('synthetisches Setup'))).Replace('-','').ToLowerInvariant())
  'Änderung im Produkt'|Set-Content -LiteralPath (Join-Path $repo ('project/'+$item.Area+'/changed.txt'))
  & git -C $repo -c user.name=Fixture -c user.email=fixture@example.test add ('project/'+$item.Area+'/changed.txt')
  & git -C $repo -c user.name=Fixture -c user.email=fixture@example.test commit -qm 'Produkt ändern'

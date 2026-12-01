@@ -47,7 +47,7 @@ mit API-Schlüssel, Internetzugriff und ausreichendem Nutzungskontingent.
 Die .NET-Laufzeit und das MP3-Pegelwerkzeug sind enthalten; ein SDK ist zur Nutzung
 nicht nötig. Das Setup benötigt Administratorrechte.
 
-1. Den Installer lokal nach der Entwicklungsanleitung bauen. Für das Monorepository ist noch kein Release veröffentlicht.
+1. Den [Installer für Version 1.0 herunterladen](https://github.com/PolaroidK/Windows-Programme/releases/download/sprecherai/v1.0/SprecherAI-1.0-Setup.exe). Das private Repository erfordert eine GitHub-Anmeldung mit Zugriffsberechtigung. Alternativ lässt sich der Installer lokal nach der Entwicklungsanleitung bauen.
 2. Setup ausführen. Es installiert nach `%ProgramFiles%\SprecherAI` und legt einen Startmenü-Eintrag an.
 3. SprecherAI über das Startmenü öffnen und einen persönlichen ElevenLabs-API-Schlüssel hinterlegen.
 
@@ -81,7 +81,7 @@ Das Setup entfernt beim Produktwechsel frühere lokale Modellgewichte aus `C:\Pr
 
 Voraussetzungen sind Windows x64, Git, PowerShell 7 und das in
 `project/sprecherai/global.json` festgelegte .NET-10-SDK. NuGet und die dokumentierten
-Werkzeugdownloads müssen erreichbar sein. Die Veröffentlichung des neuen Monorepositories steht noch aus.
+Werkzeugdownloads müssen erreichbar sein. Das Monorepository liegt privat auf GitHub vor.
 
 ```powershell
 cd Windows-Programme

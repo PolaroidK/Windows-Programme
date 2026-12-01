@@ -10,7 +10,7 @@ Windows-Anwendung zum Ablegen und Wiederfinden: Themenordner öffnen, Begriffe i
 
 Der Bereich **AblageLotse** in diesem Mono-Repository enthält das Programm. Die Daten liegen weiterhin in einem **separaten privaten Git-Klon**. Über **Ordner verbinden** wird dieser Datenordner gewählt; Anmeldung, Laden und Sichern beziehen sich ausschließlich auf dessen GitHub-Gegenstelle. Bestehende Einstellungen und gemerkte Zuordnungen bleiben erhalten. Das Programm-Repository selbst ist keine Datenablage.
 
-Das neue Programm-Repository ist lokal angelegt; seine GitHub-Veröffentlichung steht noch aus. Es übernimmt keine Git-Historie oder echten Dateien des privaten Datenarchivs.
+Das Programm-Repository liegt lokal und privat auf GitHub vor. Es übernimmt keine Git-Historie oder echten Dateien des privaten Datenarchivs.
 
 Die lokalen Projektregeln enthalten den vollständig übernommenen **GitHub-Standard, Version 3**. Der einzige Agenteneinstieg ist [AGENTS.md](../../AGENTS.md); die verbindlichen Regeln stehen in [agent-rules.json](../../agent-rules.json). Die zentrale Desktop-Datei wird zum Bauen nicht benötigt.
 
@@ -18,7 +18,7 @@ Die lokalen Projektregeln enthalten den vollständig übernommenen **GitHub-Stan
 
 ## Installieren und starten
 
-Für das neue Monorepository ist noch kein Release veröffentlicht. Der Installer lässt sich lokal bauen. Eine portable Ausgabe gibt es nicht. Der Installer bietet eine Zielordnerauswahl, installiert standardmäßig unter `C:\Program Files\AblageLotse` und benötigt Administratorrechte. Die App läuft danach mit normalen Benutzerrechten. Windows 10/11 x64 und die enthaltene .NET-Laufzeit sind die Grundlage; GitHub-Funktionen benötigen zusätzlich [Git für Windows](https://git-scm.com/download/win).
+[Installer für Version 1.1 herunterladen](https://github.com/PolaroidK/Windows-Programme/releases/download/ablage-lotse/v1.1/AblageLotse-Setup-1.1-win-x64.exe). Der Download aus dem privaten Repository erfordert eine GitHub-Anmeldung mit Zugriffsberechtigung. Der Installer lässt sich auch lokal bauen. Eine portable Ausgabe gibt es nicht. Der Installer bietet eine Zielordnerauswahl, installiert standardmäßig unter `C:\Program Files\AblageLotse` und benötigt Administratorrechte. Die App läuft danach mit normalen Benutzerrechten. Windows 10/11 x64 und die enthaltene .NET-Laufzeit sind die Grundlage; GitHub-Funktionen benötigen zusätzlich [Git für Windows](https://git-scm.com/download/win).
 
 1. Installieren und AblageLotse starten.
 2. Über **Ordner verbinden** den vorhandenen lokalen Klon des privaten Archivs wählen. Die App klont kein Repository selbstständig.
@@ -110,7 +110,7 @@ Für Entwickler: .NET SDK 10, PowerShell 7, Git für Windows und zur Paketierung
 ./project/ablage-lotse/tools/install-smoke.ps1
 ```
 
-Der Build führt Fachtests, unsichtbare WPF-Prüfungen und Dokumentationsprüfungen aus. `-Package` ergänzt den Installer. Quellen liegen unter `project/ablage-lotse/`, Bauzwischenstände unter `build/ablage-lotse/`. Der lokale Release-Befehl `build.ps1 -Package` erzeugt `build/ablage-lotse/setup/AblageLotse-Setup-1.1-win-x64.exe`; eine Veröffentlichung löst er nicht aus. Beauftragte fertige Auslieferungen werden getrennt davon im Ordner `Releases\Windows\AblageLotse` der eigenen Dokumente abgelegt. Frische geprüfte Screenshots aus `build/ablage-lotse/screenshots/` werden nach `project/ablage-lotse/docs/` übernommen. Der vorbereitete Windows-Workflow wurde im neuen GitHub-Repository noch nicht ausgeführt; eine Veröffentlichung bleibt ein eigener Schritt.
+Der Build führt Fachtests, unsichtbare WPF-Prüfungen und Dokumentationsprüfungen aus. `-Package` ergänzt den Installer. Quellen liegen unter `project/ablage-lotse/`, Bauzwischenstände unter `build/ablage-lotse/`. Der lokale Release-Befehl `build.ps1 -Package` erzeugt `build/ablage-lotse/setup/AblageLotse-Setup-1.1-win-x64.exe`; eine Veröffentlichung löst er nicht aus. Beauftragte fertige Auslieferungen werden getrennt davon im Ordner `Releases\Windows\AblageLotse` der eigenen Dokumente abgelegt. Frische geprüfte Screenshots aus `build/ablage-lotse/screenshots/` werden nach `project/ablage-lotse/docs/` übernommen. Der Windows-Releaseworkflow wurde für Version 1.1 erfolgreich ausgeführt; weitere Veröffentlichungen bleiben ein eigener Schritt.
 
 Der lokale Release-Build benötigt weder private Archivdaten noch GitHub-Secrets oder Signierschlüssel. Der Installer wird derzeit ohne Authenticode-Signierung erzeugt; eine offizielle Signieridentität ist nicht eingerichtet. Ein frischer Checkout benötigt die genannten Werkzeuge, Zugriff auf die deklarierten NuGet-Pakete und für die Paketierung Inno Setup 6. Der Datenzugriff in der gestarteten App setzt weiterhin einen eigenen zugänglichen privaten Datenklon und dessen bestehende Git-Anmeldung voraus.
 
