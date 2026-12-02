@@ -9,16 +9,27 @@
 
 **MD ReadEdit** ist eine Windows-App zum Lesen und Bearbeiten von Markdown-Dateien. Sie startet in einer formatierten Leseansicht; mit **Strg+E** wechselst du direkt in den Editor.
 
+[![CI](https://github.com/PolaroidK/Windows-Programme/actions/workflows/md-readedit-ci.yml/badge.svg)](https://github.com/PolaroidK/Windows-Programme/actions/workflows/md-readedit-ci.yml)
+
+Die folgenden JSON-Verbesserungen und die JSON-Vorschau zeigen den noch nicht veröffentlichten Entwicklungsstand. Der herunterladbare Installer 1.0 enthält diese Änderungen noch nicht.
+
 ## Vorschau
 
+[Aufnahmeweg](docs/VORSCHAU.md)
+
 ![Die MD-ReadEdit-Leseansicht zeigt eine synthetische Markdown-Beispielnotiz mit Aufgabenliste und Tabelle.](docs/screenshots/md-readedit-leseansicht.png)
+
+![JSON-Leseansicht mit synthetischem Titel, Feldern und einer geöffneten Liste](docs/screenshots/md-readedit-json.png)
 
 **Version 1.0**
 
 ## Funktionen
 
+MD ReadEdit ist noch nicht vollständig ausgereift. Insbesondere die JSON-Ansicht und -Bearbeitung sowie weitere Funktionen können Einschränkungen oder Fehler enthalten; die vorhandenen automatisierten Prüfungen decken nur ausgewählte Fälle ab. Wichtige Dateien vor der Bearbeitung sichern.
+
 - Markdown-Dateien öffnen, neu erstellen, speichern und unter einem neuen Namen speichern
-- JSON-Dateien zusätzlich als aufklappbare, strukturierte Datenansicht lesen und im Quelltext bearbeiten
+- JSON-Dateien als gegliederte Leseansicht mit lesbaren Überschriften, auf- und zuklappbaren Abschnitten und Listen lesen; tiefere Abschnitte starten geschlossen und Markdown-Links im Text öffnen sich erst nach einem Klick. Bekannte Feldnamen erscheinen auf Deutsch mit Umlauten; ursprüngliche Schlüssel sind beim Darüberfahren sichtbar. Nicht erkannte Schlüssel werden nicht geraten. Der Editor hebt JSON farblich hervor
+- JSON auf ausdrücklichen Klick formatieren und die Formatierung mit **Strg+Z** rückgängig machen; ungültiger Quelltext bleibt erhalten
 - Dateien per Drag-and-drop öffnen; `.md`-, `.markdown`- und `.json`-Dateien lassen sich über „Öffnen mit“ starten
 - Mehrere Dokumente in Tabs öffnen und per Ziehen neu sortieren; lokale Markdown-, JSON- und Textverweise wechseln zum passenden Tab oder öffnen einen neuen
 - Diskettensymbol im Tab: rot bei ungespeicherten Änderungen, blau nach dem Speichern
@@ -33,7 +44,7 @@
 - Ungespeicherte Änderungen werden markiert und vor dem Verwerfen abgefragt
 - Startmenü-Verknüpfung und Installation unter `C:\Program Files\MD ReadEdit`
 
-## Installation
+## Voraussetzungen und Installation
 
 Die Setup-Datei wird mit Inno Setup aus dem veröffentlichten Programm erstellt. Der Installer richtet MD ReadEdit fest unter `C:\Program Files\MD ReadEdit` ein und benötigt dafür Administratorrechte.
 
@@ -41,7 +52,7 @@ Die Setup-Datei wird mit Inno Setup aus dem veröffentlichten Programm erstellt.
 
 Die Leseansicht nutzt die **Microsoft Edge WebView2 Runtime**. Der Setup-Installer richtet sie bei Bedarf automatisch ein. Dafür benötigt der Computer während der Installation eine Internetverbindung; bereits vorhandene Installationen werden weiterverwendet.
 
-## Schnellstart
+## Erste Schritte
 
 - **Strg+O**: Markdown-Datei öffnen
 - **Strg+N**: neues Dokument
@@ -59,61 +70,10 @@ Die Leseansicht nutzt die **Microsoft Edge WebView2 Runtime**. Der Setup-Install
 - Dateien können auf das Programmfenster gezogen werden
 - **Strg+1**: Leseansicht
 - **Strg+2**: Editor
-- JSON-Dateien werden im Reader strukturiert dargestellt; den formatierten JSON-Quelltext kannst du dort zusätzlich aufklappen.
+- JSON-Dateien werden im Reader strukturiert dargestellt; den ursprünglichen JSON-Quelltext kannst du dort zusätzlich aufklappen.
 - Ein Klick auf einen lokalen JSON-Link öffnet die Datei direkt in MD ReadEdit. Beispielsweise verweist `[Daten öffnen](Daten.json)` auf die JSON-Datei im selben Ordner wie das Markdown-Dokument.
 
-## Entwicklung
-
-Alle Befehle laufen im Repository-Stamm unter Windows x64. Voraussetzungen:
-
-- [.NET SDK 10.0.403](https://dotnet.microsoft.com/download/dotnet/10.0), festgelegt in `global.json`.
-- [Python 3.14](https://www.python.org/downloads/windows/), ohne zusätzliche Python-Pakete.
-- Microsoft Edge WebView2 Runtime für die echte Reader-Prüfung.
-- [Inno Setup 6](https://jrsoftware.org/isinfo.php) für den Installer. `ISCC.exe` wird im PATH und an den üblichen Installationsorten gesucht; alternativ `--iscc <Pfad>` übergeben.
-
-```powershell
-cd Windows-Programme
-python -B -m unittest discover -s project/md-readedit/tools -p "test_*.py" -v
-python -B project/md-readedit/tools/build.py check
-python -B project/md-readedit/tools/build.py release --test-output-dir build/md-readedit/ci-release
-```
-
-Das Monorepository liegt auch privat auf GitHub vor. Nach dem Klonen benötigen die lokalen Prüf- und Release-Befehle keine privaten Schlüssel oder GitHub-Secrets. NuGet-Abhängigkeiten werden über die versionierten Lockdateien wiederhergestellt. Der Installer ist nicht mit einem eigenen Herausgeberzertifikat signiert.
-
-Zum Entwickeln starten:
-
-```powershell
-dotnet run --project project/md-readedit/MDReadEdit/MDReadEdit.csproj -c Release
-```
-
-`check` prüft Dateispeicherung, Kodierungen, Fehlerfälle, Tabs, Markdown, JSON, Links und Designs mit synthetischen Dateien und einem eigenen Profil. Die echte WPF-/WebView2-Vorschau entsteht unter `build/md-readedit/preview.png`. Mit `python -B project/md-readedit/tools/build.py check --update-preview` wird die README-Aufnahme erneuert. Dein normales Profil wird dabei nicht verwendet.
-
-`release` führt die App-Prüfungen aus und baut den Installer in den isolierten Ordner `build/md-readedit/delivery/`. Der normale Build verändert die persönliche Releases-Ablage nicht:
-
-```powershell
-python -B project/md-readedit/tools/build.py release
-```
-
-Bei einer beauftragten fertigen Veröffentlichung lädt das gemeinsame Werkzeug den veröffentlichten Installer, prüft dessen GitHub-SHA-256-Digest und legt die bytegleiche Datei unter `<Dokumente>/Releases/Windows/MD ReadEdit/` ab:
-
-```powershell
-pwsh -NoProfile -File project/tools/Publish-WindowsRelease.ps1 -Area md-readedit
-```
-
-`<Dokumente>` wird über die Windows-Known-Folder-Zuordnung ermittelt. Die Option `--test-output-dir build/md-readedit/ci-release` ist ein getrenntes Prüfziel und verändert weder die Standardausgabe noch die persönliche Releases-Ablage. Der lokale Build installiert und veröffentlicht nichts.
-
-Die GitHub-CI nutzt denselben Release-Befehl mit `--test-output-dir build/md-readedit/ci-release` und übergibt den erzeugten Installer ausdrücklich an die Installationsprüfung. Sie prüft die Releaseablage und Artefaktbereinigung separat sowie auf einem wegwerfbaren Windows-Runner Erstinstallation, Start, erneute Installation und Deinstallation. Nur Versionstag-Läufe laden den geprüften Installer als Actions-Artefakt hoch. Die Artefakte verfallen nach einem Tag; die Bereinigung hält höchstens den neuesten vollständig erfolgreichen Build vor. Diese Artefakte sind kein dauerhafter Release-Kanal. Veröffentlichung bleibt ein eigener Auftrag. Die normale CI benötigt keine zusätzlichen Secrets. Der Releaseworkflow wurde für Version 1.0 erfolgreich ausgeführt.
-
-## Projektstruktur
-
-- `project/md-readedit/MDReadEdit/`: WPF-App, Icon und Logo.
-- `project/md-readedit/checks/` und `project/md-readedit/tools/`: isolierte Prüfungen, Paketierung und Bereinigung.
-- `project/md-readedit/installer/`: Inno-Konfiguration, Microsoft-Bootstrapper und Lizenzbeilagen.
-- `project/md-readedit/docs/`: echte Vorschau und [Fremdkomponenten](docs/third-party.md).
-- `build/md-readedit/` enthält temporäre Build-Ausgaben.
-- `<Dokumente>\Releases\Windows\MD ReadEdit\` enthält die fertige Auslieferung außerhalb des Repositories.
-
-## Daten und sichere Vorschau
+## Konfiguration und Daten
 
 Dokumente bleiben an ihrem gewählten Speicherort. Einstellungen und WebView2-Profildaten liegen unter `%LOCALAPPDATA%\MD ReadEdit`; das Design wird lokal gespeichert. Die App verwendet keinen eigenen Cloud-Dienst. Externe Markdown-Bilder, beispielsweise Badges, werden über HTTP/HTTPS geladen und kontaktieren damit deren Anbieter. Lokale relative Bilder werden aus dem Dokumentverzeichnis aufgelöst; automatische Zugriffe auf Netzwerkfreigaben sind gesperrt.
 
@@ -121,10 +81,14 @@ Skripte, Frames, automatische Downloads und Browserberechtigungen sind deaktivie
 
 Beim Speichern wird zuerst eine vollständige Transaktionsdatei im selben Verzeichnis geschrieben. UTF-8-/UTF-16-Kodierungen und vorhandene BOMs bleiben erhalten. Erkannte externe Änderungen verhindern das Überschreiben; verwende dann **Neu laden** oder **Speichern unter**. Die Prüfung ersetzt keine gemeinsame Dateisperre gegenüber parallel schreibenden Programmen. Große Dokumente und lokale Bilder werden derzeit synchron verarbeitet; die Oberfläche kann dabei kurz warten.
 
-## Hilfe und Beiträge
+## Entwicklung
+
+Der vollständige Build- und Prüfweg steht in der [Entwicklungsanleitung](docs/ENTWICKLUNG.md).
+
+## Hilfe und Mitwirken
 
 Stimme Fehler und Verbesserungsvorschläge mit dem Verantwortlichen ab. Beschreibe Reproduktion, erwartetes Verhalten und Umgebung mit synthetischen Beispieldaten. Führe vor Beiträgen die lokalen Prüfungen aus.
 
-## Verantwortliche und Lizenz
+## Lizenz und Verantwortliche
 
-Die Verantwortlichkeit für den neuen Bereich wird mit dem Maintainer des Monorepositories abgestimmt. Die eigene Projektlizenz ist noch nicht festgelegt. Die [Fremdkomponenten und ihre Lizenztexte](docs/third-party.md) werden getrennt davon gepflegt und mit dem Programm ausgeliefert.
+Die Verantwortlichkeit für den neuen Bereich wird mit dem Maintainer des Monorepositories abgestimmt. Die eigene Projektlizenz ist noch nicht festgelegt. Die [Fremdkomponenten und ihre Lizenztexte](THIRD_PARTY_NOTICES.md) werden getrennt davon gepflegt und mit dem Programm ausgeliefert.

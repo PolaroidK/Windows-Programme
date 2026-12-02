@@ -107,6 +107,8 @@ def checks(preview):
         if preview.exists():
             recycle(preview, ROOT)
         shutil.copy2(work / 'preview.png', preview)
+        shutil.copy2(work / 'json-preview.png', ROOT / 'build/md-readedit/json-preview.png')
+        shutil.copy2(work / 'json-editor-preview.png', ROOT / 'build/md-readedit/json-editor-preview.png')
     finally:
         remove_work(work)
 

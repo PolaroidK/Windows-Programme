@@ -55,7 +55,7 @@
             </Border>
             <Border x:Name="EditorPanel" Visibility="Collapsed" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12">
                 <DockPanel LastChildFill="True">
-                    <Border DockPanel.Dock="Top" Background="{DynamicResource ToolbarBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="4,2" Margin="0,0,0,8">
+                    <Border x:Name="MarkdownToolbar" DockPanel.Dock="Top" Background="{DynamicResource ToolbarBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="4,2" Margin="0,0,0,8">
                         <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" MaxHeight="76">
                             <WrapPanel>
                                 <Button Content="H1" Tag="h1" Click="FormatButton_Click" ToolTip="Überschrift 1" Padding="8,5" Margin="2" />
@@ -79,8 +79,15 @@
                             </WrapPanel>
                         </ScrollViewer>
                     </Border>
+                    <Border x:Name="JsonToolbar" DockPanel.Dock="Top" Visibility="Collapsed" Background="{DynamicResource ToolbarBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="6,4" Margin="0,0,0,8">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Rückgängig" Click="UndoButton_Click" ToolTip="Rückgängig · Strg+Z" Padding="8,5" Margin="4,0,0,0" />
+                            <Button DockPanel.Dock="Right" Content="JSON formatieren" Click="FormatJsonButton_Click" ToolTip="JSON einrücken; Änderungen sind rückgängig machbar" Padding="8,5" />
+                            <TextBlock Text="JSON-Quelltext" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Border>
                     <avalonedit:TextEditor x:Name="MarkdownEditor" BorderThickness="0" Background="{DynamicResource EditorBackgroundBrush}" Foreground="{DynamicResource TextBrush}"
-                                           FontFamily="Cascadia Code, Consolas" FontSize="15" ShowLineNumbers="True"
+                                           FontFamily="Cascadia Code, Consolas" FontSize="15" FontWeight="Normal" ShowLineNumbers="True"
                                            LineNumbersForeground="{DynamicResource LineNumberBrush}" WordWrap="True"
                                            VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                                            TextChanged="MarkdownEditor_TextChanged" />

@@ -1,14 +1,10 @@
-# Änderungsprotokoll
+# Änderungen
 
-## 1.0 – Starter-Stand, aktualisiert am 14. November 2026
+## Noch nicht veröffentlicht
 
-- Standard 7 vollständig in `agent-rules.json` übernommen und den AGENTS.md-Verweis angepasst; gültige Projektregeln erhalten.
-- README, lokalen Release-Weg, sichere Prüfungen und Fork-Konfiguration aktualisiert. Historische Starter-Aufträge von aktuellen Freigaben getrennt.
-- SDK-Auswahl, CI-Regelprüfung, Versionsabgleich und Artefaktbereinigung samt Tests nachgeführt; laufende Übergaben und erneute Laufversuche geschützt.
-- Relative Aufnahmepfade an den PowerShell-Arbeitsordner gebunden; SDK-Auswahl auch bei externem Aufruf erhalten.
-- Installerprüfung auf gehostete Runner begrenzt, lokale Aufnahme-Ersetzungen über den Papierkorb bereinigt. Produktversion bleibt 1.0; sämtliche Änderungen werden auf ausdrücklichen Auftrag als einzelner Starter-Commit mit v1.0 veröffentlicht.
+- Bereichsdokumentation, Lizenzhinweise und Prüfabläufe an den gemeinsamen Standard angepasst.
 
-## 1.0
+## Version 1.0 – 1. Dezember 2026
 
 - Modellabhängige Textgrenzen: 10.000 Zeichen für Eleven v4, 5.000 für v3 und weiterhin 3.000 für v4 Turbo. Überlange Texte bleiben vollständig erhalten; die Gesangs-Regie ist als experimentell gekennzeichnet.
 - Separates Beitragsfenster im Hauptprogramm mit frei sortierbaren Teilen, dauerhaft wiederverwendbarer lokaler Jingle-Bibliothek und Import von MP3, WAV und FLAC.
@@ -39,3 +35,11 @@
 - Stimmen suchen, Modelle wählen, Vorschau abspielen und MP3/WAV/FLAC exportieren.
 - Deutsche Regie-Schaltflächen für Audio-Tags direkt am Textcursor.
 - Projekte und Exporte bleiben bei Aktualisierungen erhalten; alte Modellgewichte werden entfernt.
+
+## Version 1.0 – 14. November 2026 – Starter-Stand
+
+- Standard 7 vollständig in `agent-rules.json` übernommen und den AGENTS.md-Verweis angepasst; gültige Projektregeln erhalten.
+- README, lokalen Release-Weg, sichere Prüfungen und Fork-Konfiguration aktualisiert. Historische Starter-Aufträge von aktuellen Freigaben getrennt.
+- SDK-Auswahl, CI-Regelprüfung, Versionsabgleich und Artefaktbereinigung samt Tests nachgeführt; laufende Übergaben und erneute Laufversuche geschützt.
+- Relative Aufnahmepfade an den PowerShell-Arbeitsordner gebunden; SDK-Auswahl auch bei externem Aufruf erhalten.
+- Installerprüfung auf gehostete Runner begrenzt, lokale Aufnahme-Ersetzungen über den Papierkorb bereinigt. Produktversion bleibt 1.0; sämtliche Änderungen werden auf ausdrücklichen Auftrag als einzelner Starter-Commit mit v1.0 veröffentlicht.

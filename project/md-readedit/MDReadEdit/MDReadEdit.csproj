@@ -20,7 +20,7 @@
 
   <ItemGroup>
     <Compile Include="..\checks\MainWindow.Checks.cs" Condition="'$(MDReadEditChecks)' == 'true'" />
-    <Content Include="..\docs\third-party.md" Link="THIRD-PARTY.md" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\THIRD_PARTY_NOTICES.md" Link="THIRD-PARTY.md" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="AvalonEdit" Version="6.3.1.120" />
     <PackageReference Include="HtmlSanitizer" Version="10.0.1120" />
     <PackageReference Include="Markdig" Version="1.6.0" />

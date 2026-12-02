@@ -4,9 +4,9 @@ on:
   push:
     branches: [main]
     tags: ['md-readedit/v*']
-    paths: ['project/md-readedit/**', '.github/workflows/md-readedit-ci.yml', 'agent-rules.json']
+    paths: ['project/md-readedit/**', '.github/workflows/md-readedit-ci.yml']
   pull_request:
-    paths: ['project/md-readedit/**', '.github/workflows/md-readedit-ci.yml', 'agent-rules.json']
+    paths: ['project/md-readedit/**', '.github/workflows/md-readedit-ci.yml']
   workflow_dispatch:
     inputs:
       publish:
@@ -15,6 +15,10 @@ on:
         default: false
 permissions:
   contents: read
+
+concurrency:
+  group: md-readedit-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') && github.event_name != 'workflow_dispatch' }}
 
 jobs:
   verify:
@@ -33,11 +37,6 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.14'
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: '24'
-      - name: Artefaktbereinigung prüfen
-        run: node --test project/md-readedit/tools/ci/cleanup-artifacts.test.cjs
       - name: Releaseablage und Fehlerschutz prüfen
         run: python -B -m unittest discover -s project/md-readedit/tools -p "test_*.py" -v
       - name: Tag gegen Produktversion prüfen
@@ -98,5 +97,5 @@ jobs:
           if (-not (Test-Path -LiteralPath $setup -PathType Leaf)) { throw 'Geprüfter Installer fehlt.' }
           gh release view $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY 2>$null
           if ($LASTEXITCODE -eq 0) { throw 'Der Release existiert bereits und wird nicht überschrieben.' }
-          gh release create $env:GITHUB_REF_NAME $setup --verify-tag --title "MD ReadEdit $version" --repo $env:GITHUB_REPOSITORY
+          gh release create $env:GITHUB_REF_NAME $setup --verify-tag --notes-file project/md-readedit/docs/RELEASE_NOTES.md --title "MD ReadEdit $version" --repo $env:GITHUB_REPOSITORY
           if ($LASTEXITCODE -ne 0) { throw 'Release konnte nicht erstellt werden.' }

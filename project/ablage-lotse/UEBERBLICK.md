@@ -12,20 +12,17 @@ Der Bereich **AblageLotse** in diesem Mono-Repository enthält das Programm. Die
 
 Das Programm-Repository liegt lokal und privat auf GitHub vor. Es übernimmt keine Git-Historie oder echten Dateien des privaten Datenarchivs.
 
-Die lokalen Projektregeln enthalten den vollständig übernommenen **GitHub-Standard, Version 3**. Der einzige Agenteneinstieg ist [AGENTS.md](../../AGENTS.md); die verbindlichen Regeln stehen in [agent-rules.json](../../agent-rules.json). Die zentrale Desktop-Datei wird zum Bauen nicht benötigt.
+[![CI](https://github.com/PolaroidK/Windows-Programme/actions/workflows/ablage-lotse-ci.yml/badge.svg)](https://github.com/PolaroidK/Windows-Programme/actions/workflows/ablage-lotse-ci.yml)
+
+## Vorschau
+
+[Aufnahmeweg](docs/VORSCHAU.md)
 
 ![Themenübersicht mit synthetischen Beispieldaten](docs/ablagelotse-overview.png)
 
-## Installieren und starten
+## Funktionen
 
-[Installer für Version 1.1 herunterladen](https://github.com/PolaroidK/Windows-Programme/releases/download/ablage-lotse/v1.1/AblageLotse-Setup-1.1-win-x64.exe). Der Download aus dem privaten Repository erfordert eine GitHub-Anmeldung mit Zugriffsberechtigung. Der Installer lässt sich auch lokal bauen. Eine portable Ausgabe gibt es nicht. Der Installer bietet eine Zielordnerauswahl, installiert standardmäßig unter `C:\Program Files\AblageLotse` und benötigt Administratorrechte. Die App läuft danach mit normalen Benutzerrechten. Windows 10/11 x64 und die enthaltene .NET-Laufzeit sind die Grundlage; GitHub-Funktionen benötigen zusätzlich [Git für Windows](https://git-scm.com/download/win).
-
-1. Installieren und AblageLotse starten.
-2. Über **Ordner verbinden** den vorhandenen lokalen Klon des privaten Archivs wählen. Die App klont kein Repository selbstständig.
-3. Ein Thema öffnen oder direkt einen Begriff suchen.
-4. **Abgleichen** anklicken, um mit GitHub zu sichern und zu laden.
-
-## Schnell finden
+### Schnell finden
 
 Die Übersicht zeigt Themenordner. Darunter erscheinen jeweils nur direkte Unterordner und Dateien. Doppelklick oder Enter öffnet den Eintrag; der anklickbare Pfad und der Aufwärtspfeil führen zu Elternordnern.
 
@@ -46,23 +43,23 @@ Der Index entsteht lokal im Hintergrund und bleibt nur im Arbeitsspeicher. Unver
 | Strg+D | Zu den Favoriten hinzufügen oder daraus entfernen |
 | Strg+C / Strg+V | Dateien für andere Programme kopieren / Dateien aus der Zwischenablage übernehmen |
 
-## Direkt bearbeiten
+### Direkt bearbeiten
 
 Textdateien öffnen per Doppelklick in einem eigenen Bearbeitungsfenster; **Strg+S** speichert. Kodierung und einheitliche Zeilenenden bleiben erhalten. Wurde die Datei inzwischen anderswo geändert, wird nichts überschrieben; die eigene Fassung lässt sich daneben ablegen. Bearbeitbar sind Textformate bis 5 MB; vertrauliche Dateien öffnen weiterhin extern. Die Vorschau erscheint direkt neben der Liste. Über die Auswahl unter der Suche lassen sich Dateien nach Art oder „Letzte 7 Tage“ filtern. Fenstergröße und zuletzt geöffneter Ordner werden gemerkt. Strg+Z gilt bis zum Beenden oder Archivwechsel.
 
-## Eingang einsortieren und Ordner überwachen
+### Eingang einsortieren und Ordner überwachen
 
 Im Eingang öffnet **Alles einsortieren …** eine Liste aller Einträge. Vorschläge stammen ausschließlich aus gemerkten Zuordnungen. Mehrere Einträge lassen sich gemeinsam zuweisen; ein optionaler Begriff merkt das Ziel für künftige Dateien. Ein Klick sortiert alles ein, Strg+Z nimmt es zurück. Einträge mit Namenskonflikt bleiben im Eingang.
 
 Unter **Überwachte Ordner** lassen sich bis zu zehn Ordner wie Downloads hinzufügen. AblageLotse meldet neue, fertig geschriebene Dateien direkt darin, ohne Unterordner, über **… neue Dateien**. **Kopiert wird erst auf Klick**; Originale bleiben am Ort. Übernommene Dateien folgen den gemerkten Zuordnungen oder landen im Eingang. Beim Hinzufügen vorhandene Dateien werden nicht angeboten. Die Überwachung läuft, solange AblageLotse geöffnet ist.
 
-## Favoriten und frühere Fassungen
+### Favoriten und frühere Fassungen
 
 **★ Favoriten** links zeigt gemerkte Dateien und Ordner. Hinzufügen per Rechtsklick oder Strg+D; Verschieben und Umbenennen in der App nimmt Favoriten mit. Sie liegen im lokalen Benutzerprofil und werden nicht nach GitHub übertragen.
 
 **Frühere Fassungen …** im Rechtsklickmenü zeigt die letzten bis zu 200 gespeicherten Stände einer Datei, auch über Umbenennungen hinweg. Fassungen entstehen beim Abgleichen. Text und gängige Bilder haben eine Vorschau. **Wiederherstellen** ersetzt den Inhalt und lässt sich mit Strg+Z zurücknehmen; ein noch nicht gesicherter Stand bleibt zusätzlich als „… (vorheriger Stand …)“ erhalten. Alternativ lässt sich eine Fassung als Kopie speichern. Gelöschte Dateien werden darüber nicht aufgelistet.
 
-## Einfach ablegen und merken
+### Einfach ablegen und merken
 
 Dateien oder Ordner hineinziehen, **Dateien wählen** oder **Ordner wählen** verwenden. Reguläre Dateien sind unabhängig von der Endung erlaubt. Im geöffneten Themenordner ist dieser das Ziel. In der Übersicht und im Eingang wird eine gemerkte Zuordnung verwendet; ohne eindeutigen Treffer wartet Neues im Eingang. Zusammengehörige importierte Ordner bleiben zusammen: Eine gemerkte Zuordnung ihres Ordnernamens bestimmt das Ziel; sonst bleiben sie gesammelt im Eingang. Es gibt keine versteckte Sortierung nach Dateityp oder vermutetem Verwendungszweck.
 
@@ -70,7 +67,7 @@ Zum Einordnen Dateien auswählen und **Zuordnen …** öffnen. Es gibt ein Feld 
 
 Originale werden bytegleich kopiert und bleiben am Quellort. Identische Inhalte werden erkannt; abweichende Inhalte mit demselben Zielnamen überschreiben nichts. Namen mit Umlauten, ß, Leerzeichen und Unicode bleiben erhalten. Verknüpfungen werden nicht verfolgt. Ein Import enthält höchstens 10.000 Dateien. Zugangsdaten und Schlüssel erfordern eine ausdrückliche Übernahmebestätigung. Mitgebrachte README- und INDEX-Dokumente bleiben reguläre Dateien; die App erzeugt keine zusätzlichen Inhaltslisten.
 
-## Rechtsklick und Ordner
+### Rechtsklick und Ordner
 
 Im Rechtsklickmenü bleiben **Neuer Ordner …**, **Umbenennen …**, Öffnen, Zuordnen, Vorschau, Kopieren und Explorer erreichbar. Nicht passende Aktionen sind deaktiviert. Bei einem Ordner heißt die Anlage **Neuer Unterordner …** und schlägt diesen als Ziel vor. In der Übersicht heißt die direkte Rechtsklickaktion **Neue Ablage erstellen**. Sie fragt nur nach dem Namen und legt die Ablage unmittelbar neben den vorhandenen Themen an. Auch beim Rechtsklick auf ein vorhandenes Thema bleibt diese Aktion verfügbar; **Neuer Unterordner …** legt weiterhin darin einen Unterordner an. Der Button in der Übersicht heißt entsprechend **Neue Ablage …**. Eingang und Archiv behalten ihre Namen.
 
@@ -90,7 +87,7 @@ Für ältere Löschungen fehlen diese Angaben zum früheren Aktivzustand. Falls 
 
 **Als Kopie verwenden …** funktioniert für jede einzelne Datei. Der Speicherdialog wählt Namen und Ziel, ohne vorhandene Dateien zu überschreiben. **Kopie öffnen** öffnet erst auf bewussten Klick. Leere selbst angelegte Ordner erhalten die interne, in der App unsichtbare Datei `.ablagelotse-folder`, die unter Windows ausgeblendet wird. Die globale Explorer-Einstellung bleibt unverändert.
 
-## Mit GitHub abgleichen
+### Mit GitHub abgleichen
 
 Ein Klick auf **Abgleichen** erledigt alles: GitHub prüfen, eigene Änderungen lokal sichern, neue Änderungen laden und hochladen. Ist eine Anmeldung nötig, öffnet sich das vorhandene Anmeldefenster von Git; Zugangsdaten verwaltet der [Git Credential Manager](https://github.com/git-ecosystem/git-credential-manager/blob/main/docs/environment.md), nicht die App. Nach dem Upload wird der gespeicherte Stand auf GitHub bestätigt.
 
@@ -98,9 +95,22 @@ Ein Klick auf **Abgleichen** erledigt alles: GitHub prüfen, eigene Änderungen 
 
 Es gibt keinen Force-Push. Vorgemerkte oder ausstehende Programmänderungen und inhaltliche Änderungen der Stamm-README werden nicht mitgesichert, sondern gemeldet. **Lokal** und **GitHub** in der Seitenleiste zeigen den zuletzt bekannten Stand. Offline bleiben Suche, Import und Bearbeiten nutzbar. Git-Name und E-Mail müssen eingerichtet sein; das Zusammenführen benötigt Git 2.40 oder neuer.
 
-## Einstellungen und Entwicklung
+## Voraussetzungen und Installation
+
+[Installer für Version 1.1 herunterladen](https://github.com/PolaroidK/Windows-Programme/releases/download/ablage-lotse/v1.1/AblageLotse-Setup-1.1-win-x64.exe). Der Download aus dem privaten Repository erfordert eine GitHub-Anmeldung mit Zugriffsberechtigung. Der Installer lässt sich auch lokal bauen. Eine portable Ausgabe gibt es nicht. Der Installer bietet eine Zielordnerauswahl, installiert standardmäßig unter `C:\Program Files\AblageLotse` und benötigt Administratorrechte. Die App läuft danach mit normalen Benutzerrechten. Windows 10/11 x64 und die enthaltene .NET-Laufzeit sind die Grundlage; GitHub-Funktionen benötigen zusätzlich [Git für Windows](https://git-scm.com/download/win).
+
+## Erste Schritte
+
+1. Installieren und AblageLotse starten.
+2. Über **Ordner verbinden** den vorhandenen lokalen Klon des privaten Archivs wählen. Die App klont kein Repository selbstständig.
+3. Ein Thema öffnen oder direkt einen Begriff suchen.
+4. **Abgleichen** anklicken, um mit GitHub zu sichern und zu laden.
+
+## Konfiguration und Daten
 
 Archivpfad, Farbschema und gemerkte Zuordnungen einschließlich ihrer Löschpausen liegen unter `%LOCALAPPDATA%\AblageLotse`, getrennt nach lokalem Archiv. Dieser Profilordner wird nicht automatisch nach GitHub gesichert. Installation und Deinstallation erhalten Archiv und Profil. Alte Regelziele werden beim Laden auf die Themenordnung übertragen; beschädigte Regeldateien werden gemeldet.
+
+## Entwicklung
 
 Für Entwickler: .NET SDK 10, PowerShell 7, Git für Windows und zur Paketierung Inno Setup 6. Im Repository-Stamm:
 
@@ -110,10 +120,16 @@ Für Entwickler: .NET SDK 10, PowerShell 7, Git für Windows und zur Paketierung
 ./project/ablage-lotse/tools/install-smoke.ps1
 ```
 
-Der Build führt Fachtests, unsichtbare WPF-Prüfungen und Dokumentationsprüfungen aus. `-Package` ergänzt den Installer. Quellen liegen unter `project/ablage-lotse/`, Bauzwischenstände unter `build/ablage-lotse/`. Der lokale Release-Befehl `build.ps1 -Package` erzeugt `build/ablage-lotse/setup/AblageLotse-Setup-1.1-win-x64.exe`; eine Veröffentlichung löst er nicht aus. Beauftragte fertige Auslieferungen werden getrennt davon im Ordner `Releases\Windows\AblageLotse` der eigenen Dokumente abgelegt. Frische geprüfte Screenshots aus `build/ablage-lotse/screenshots/` werden nach `project/ablage-lotse/docs/` übernommen. Der Windows-Releaseworkflow wurde für Version 1.1 erfolgreich ausgeführt; weitere Veröffentlichungen bleiben ein eigener Schritt.
+Der Build führt Fachtests, unsichtbare WPF-Prüfungen und prüft den Installationsvertrag aus. `-Package` ergänzt den Installer. Quellen liegen unter `project/ablage-lotse/`, Bauzwischenstände unter `build/ablage-lotse/`. Der lokale Release-Befehl `build.ps1 -Package` erzeugt `build/ablage-lotse/setup/AblageLotse-Setup-1.1-win-x64.exe`; eine Veröffentlichung löst er nicht aus. Beauftragte fertige Auslieferungen werden getrennt davon im Ordner `Releases\Windows\AblageLotse` der eigenen Dokumente abgelegt. Frische geprüfte Screenshots aus `build/ablage-lotse/screenshots/` werden nach `project/ablage-lotse/docs/` übernommen. Der Windows-Releaseworkflow wurde für Version 1.1 erfolgreich ausgeführt; weitere Veröffentlichungen bleiben ein eigener Schritt.
 
 Der lokale Release-Build benötigt weder private Archivdaten noch GitHub-Secrets oder Signierschlüssel. Der Installer wird derzeit ohne Authenticode-Signierung erzeugt; eine offizielle Signieridentität ist nicht eingerichtet. Ein frischer Checkout benötigt die genannten Werkzeuge, Zugriff auf die deklarierten NuGet-Pakete und für die Paketierung Inno Setup 6. Der Datenzugriff in der gestarteten App setzt weiterhin einen eigenen zugänglichen privaten Datenklon und dessen bestehende Git-Anmeldung voraus.
 
-Für Fragen und Beiträge mit Alex beziehungsweise PolaroidK abstimmen. Maintainer ist Alex. Eine öffentliche Lizenz für den eigenen Programmcode ist noch nicht festgelegt; eine Lizenzfreigabe ist damit nicht erteilt. Die enthaltenen Drittanbieterhinweise bleiben davon getrennt.
+## Hilfe und Mitwirken
+
+Für Fragen und Beiträge mit Alex beziehungsweise PolaroidK abstimmen.
+
+## Lizenz und Verantwortliche
+
+Maintainer ist Alex. Eine öffentliche Lizenz für den eigenen Programmcode ist noch nicht festgelegt; eine Lizenzfreigabe ist damit nicht erteilt. Die enthaltenen Drittanbieterhinweise bleiben davon getrennt.
 
 Weitere Informationen: [Architektur](docs/ARCHITEKTUR.md), [Entwicklung und Prüfung](docs/ENTWICKLUNG.md), [Designsystem](docs/DESIGNSYSTEM.md), [Drittanbieterhinweise](docs/THIRD-PARTY-NOTICES.txt).

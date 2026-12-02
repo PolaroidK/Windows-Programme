@@ -34,9 +34,13 @@ internal static class Program
                 window.Show();
                 await window.ReaderReady.WaitAsync(TimeSpan.FromSeconds(45));
                 window.CheckDocuments(root, Check);
+                await window.CheckJsonLinks(root, Check);
                 await window.CheckReaderLinks(root, Check);
                 await window.CaptureCheckPreview(Path.GetFullPath(args[1]));
                 Check(new FileInfo(args[1]).Length > 10000, "Echte Reader-/WPF-Vorschau aufgenommen");
+                await window.CaptureJsonPreview(root, Path.Combine(Path.GetDirectoryName(Path.GetFullPath(args[1]))!, "json-preview.png"), Check);
+                Check(new FileInfo(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(args[1]))!, "json-preview.png")).Length > 10000, "JSON-Ansicht mit synthetischen Daten aufgenommen");
+                window.CaptureJsonEditorPreview(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(args[1]))!, "json-editor-preview.png"), Check);
                 Console.WriteLine($"{passed} Prüfungen bestanden."); result = 0;
             }
             catch (Exception ex) { Console.Error.WriteLine(ex); }

@@ -16,7 +16,13 @@ in den Vorbereitungsskripten festgelegten Werkzeugdownloads müssen erreichbar s
 Es gibt keine Submodule, LFS-Dateien oder unversionierten eigenen Produktressourcen.
 Restore, Tests und Paketierung brauchen keine ElevenLabs-Schlüssel oder Maintainer-Secrets.
 
-## Komponenten und Ausgaben
+## Einrichtung
+
+Das Repository klonen und die Befehle aus dem jeweils genannten Arbeitsverzeichnis ausführen.
+
+## Aufbau
+
+### Komponenten und Ausgaben
 
 Unter `project/sprecherai/src/` liegen WPF-App, Application, Domain, ElevenLabs-Engine und
 Infrastructure. Application definiert Abläufe und Schnittstellen, Domain die
@@ -28,42 +34,9 @@ Offscreen-Prüfungen und Werkzeuge in `project/sprecherai/tools/`.
 trennt Läufe unter `build/sprecherai/artifacts/`, `build/sprecherai/publish/` und `build/sprecherai/installer/`.
 Der fertige Installer heißt `build/sprecherai/delivery/SprecherAI-1.0-Setup.exe`.
 
-## Lokale Prüfungen
+## Bauen
 
-Vom Repository-Stamm:
-
-```powershell
-Push-Location project/sprecherai
-try {
-    dotnet test tests/SprecherAI.Tests/SprecherAI.Tests.csproj -c Release
-    if ($LASTEXITCODE -ne 0) { throw 'Die Tests sind fehlgeschlagen.' }
-} finally { Pop-Location }
-node --test project/sprecherai/tools/ArtifactCleanup/Tests.cjs
-pwsh -NoProfile -File project/sprecherai/tools/Capture-Screenshot.ps1 -OutputPath build/sprecherai/sprecherai-pruefung.png
-pwsh -NoProfile -File project/sprecherai/tools/Capture-Screenshot.ps1 -Workspace Contribution -Width 1080 -Height 820 -OutputPath build/sprecherai/sprecherai-beitrag-pruefung.png
-```
-
-Die Tests prüfen Katalog, Favoriten, simulierte API-Fehler, Modellgrenzen,
-Credits-Bestätigung, Pause/Fortsetzen, Audiodauer, Bibliothek, Beitrags-Rundlauf,
-Schnitte, Überblendungen und sicheren Export bei Abbruch oder Dateifehlern.
-Es werden keine privaten API-Schlüssel gelesen, Live-Erzeugungen gestartet oder
-Credits verbraucht.
-
-Die Offscreen-WPF-Ansicht verwendet fiktive Stimmen, Kommentare und lokal erzeugte
-Medien. Sie liest weder Anmeldeinformationsspeicher noch echtes ProgramData-Profil,
-spielt kein Audio ab und übernimmt den aktiven Desktop nicht. Sie prüft Bindungen,
-Auswahl, Textgrenzen und Layout. Die CI prüft Fensterflächen von 512 × 384 bis
-1920 × 1080 sowie Beitrag und Bibliothek in großen und kompakten Ansichten.
-Weitere Bereiche: `-Workspace Text`, `Klang`, `Output`, `ContributionText` oder
-`Library`; Größen werden mit `-Width` und `-Height` übergeben.
-
-Nach erfolgreicher Aufnahme und Sichtprüfung die zwei README-Bilder gezielt erneuern:
-`-OutputPath project/sprecherai/docs/screenshots/sprecherai-beispielprofil.png` beziehungsweise
-`-Workspace Contribution -Width 1080 -Height 820 -OutputPath project/sprecherai/docs/screenshots/sprecherai-beitrag.png`.
-Erst nach erfolgreicher Neuerzeugung wird ein vorhandenes Bild ersetzt. Lokal
-ersetzte oder fehlgeschlagene Aufnahme-Dateien kommen in den Papierkorb.
-
-## Vollständiger lokaler Release-Build
+### Vollständiger lokaler Release-Build
 
 ```powershell
 pwsh -NoProfile -File project/sprecherai/tools/prepare-inno.ps1
@@ -92,33 +65,54 @@ Der normale Build legt den Installer unter `build/sprecherai/delivery/` ab. Nur 
 Ein fremder Klon benötigt keinen persönlichen Maintainer-Pfad. Bei einer beauftragten
 fertigen Auslieferung gelten der bestätigte Releases-Ordner und der Asset-Abgleich.
 
-## Entwicklungsstart und Datenverträge
+## Prüfen
 
-Aus `project/sprecherai/` startet `dotnet run --project src/SprecherAI.App` die Entwicklungsfassung.
-Dieser reguläre Start nutzt das echte `ProgramData\SprecherAI` und den
-Anmeldeinformationsspeicher. Er setzt passende Schreibrechte voraus; das Setup richtet
-sie für die installierte App ein. Für isolierte Prüfungen den Aufnahmeweg verwenden.
-Echte Erzeugung braucht eigene ElevenLabs-Zugangsdaten, Internet und Guthaben.
+### Lokale Prüfungen
 
-Katalog und Ladefortschritt liegen unter `cache/voices-de-v1.json`; vollständige
-Kataloge brauchen beim Neustart keine Netzabfrage. Filter und Einsatzbereiche werden
-gemeinsam angewendet. Favoriten und Kommentare liegen getrennt in `voice-favorites.json`;
-Katalogaktualisierungen bewahren sie. Beschädigte Favoriten werden nicht still überschrieben.
+Vom Repository-Stamm:
 
-Erneute Erzeugung bei vorhandener Aufnahme braucht eine standardmäßig verneinte
-Credits-Bestätigung. Ergebnisse erhalten eindeutige Namen; vorherige Aufnahmen bleiben
-bei Fehlern erhalten. Pause/Fortsetzen lädt keine Quelle neu und erzeugt nichts.
-Einzelaufnahme-MP3s erhalten ReplayGain 1.0 mit 89 dB und Übersteuerungsschutz;
-WAV und FLAC bleiben dabei unverändert. Montagen nutzen 44,1 kHz, Stereo, blockweise
-Float-PCM, Lautheitsausgleich und Spitzenpegel-Schutz. Die Vorschau entspricht dem
-Exportformat; Export kopiert das fertige Ergebnis atomar.
+```powershell
+Push-Location project/sprecherai
+try {
+    dotnet test tests/SprecherAI.Tests/SprecherAI.Tests.csproj -c Release
+    if ($LASTEXITCODE -ne 0) { throw 'Die Tests sind fehlgeschlagen.' }
+} finally { Pop-Location }
+node --test project/tools/cleanup-artifacts.test.cjs
+pwsh -NoProfile -File project/sprecherai/tools/Capture-Screenshot.ps1 -OutputPath build/sprecherai/sprecherai-pruefung.png
+pwsh -NoProfile -File project/sprecherai/tools/Capture-Screenshot.ps1 -Workspace Contribution -Width 1080 -Height 820 -OutputPath build/sprecherai/sprecherai-beitrag-pruefung.png
+```
 
-Das Setup enthält App, Laufzeit, Pegelwerkzeug, Anleitung, Symbol und Fremdlizenzen.
-Es entfernt die vereinbarten alten Modell-/Engine-Dateien und bewahrt Projekte und
-Exporte beim Update. Stille Deinstallation erhält ProgramData; interaktive Datenlöschung
-braucht die ausdrückliche Bestätigung im Uninstaller.
+Die Tests prüfen Katalog, Favoriten, simulierte API-Fehler, Modellgrenzen,
+Credits-Bestätigung, Pause/Fortsetzen, Audiodauer, Bibliothek, Beitrags-Rundlauf,
+Schnitte, Überblendungen und sicheren Export bei Abbruch oder Dateifehlern.
+Es werden keine privaten API-Schlüssel gelesen, Live-Erzeugungen gestartet oder
+Credits verbraucht.
 
-## GitHub, Forks und Veröffentlichungen
+Die Offscreen-WPF-Ansicht verwendet fiktive Stimmen, Kommentare und lokal erzeugte
+Medien. Sie liest weder Anmeldeinformationsspeicher noch echtes ProgramData-Profil,
+spielt kein Audio ab und übernimmt den aktiven Desktop nicht. Sie prüft Bindungen,
+Auswahl, Textgrenzen und Layout. Die CI prüft Fensterflächen von 512 × 384 bis
+1920 × 1080 sowie Beitrag und Bibliothek in großen und kompakten Ansichten.
+Weitere Bereiche: `-Workspace Text`, `Klang`, `Output`, `ContributionText` oder
+`Library`; Größen werden mit `-Width` und `-Height` übergeben.
+
+Nach erfolgreicher Aufnahme und Sichtprüfung die zwei README-Bilder gezielt erneuern:
+`-OutputPath project/sprecherai/docs/screenshots/sprecherai-beispielprofil.png` beziehungsweise
+`-Workspace Contribution -Width 1080 -Height 820 -OutputPath project/sprecherai/docs/screenshots/sprecherai-beitrag.png`.
+Erst nach erfolgreicher Neuerzeugung wird ein vorhandenes Bild ersetzt. Lokal
+ersetzte oder fehlgeschlagene Aufnahme-Dateien kommen in den Papierkorb.
+
+## Vorschau
+
+Der [Aufnahmeweg](VORSCHAU.md) beschreibt die isolierten WPF-Aufnahmen.
+
+## Version und Release
+
+Die Produktversion steht in `project/sprecherai/Directory.Build.props`. Der oben beschriebene lokale Build veröffentlicht nichts.
+
+## CI
+
+### GitHub, Forks und Veröffentlichungen
 
 GitHub Actions aktivieren. CI verwendet das SDK aus `project/sprecherai/global.json` und
 dieselben Werkzeuge. Prüfungen brauchen `contents: read`, der Release-Job
@@ -144,3 +138,31 @@ erreichbarem Proxy, Update, Deinstallation und bytegleichen Erhalt synthetischer
 Projekte, Exporte, Jingles und Beiträge. Echte ElevenLabs-Erzeugung, Hörabnahme,
 vollständige Bildschirmleserbedienung und sämtliche physischen DPI-/Mehrmonitor-Konfigurationen
 werden dadurch nicht bestätigt.
+
+## Weitere Hinweise
+
+### Entwicklungsstart und Datenverträge
+
+Aus `project/sprecherai/` startet `dotnet run --project src/SprecherAI.App` die Entwicklungsfassung.
+Dieser reguläre Start nutzt das echte `ProgramData\SprecherAI` und den
+Anmeldeinformationsspeicher. Er setzt passende Schreibrechte voraus; das Setup richtet
+sie für die installierte App ein. Für isolierte Prüfungen den Aufnahmeweg verwenden.
+Echte Erzeugung braucht eigene ElevenLabs-Zugangsdaten, Internet und Guthaben.
+
+Katalog und Ladefortschritt liegen unter `cache/voices-de-v1.json`; vollständige
+Kataloge brauchen beim Neustart keine Netzabfrage. Filter und Einsatzbereiche werden
+gemeinsam angewendet. Favoriten und Kommentare liegen getrennt in `voice-favorites.json`;
+Katalogaktualisierungen bewahren sie. Beschädigte Favoriten werden nicht still überschrieben.
+
+Erneute Erzeugung bei vorhandener Aufnahme braucht eine standardmäßig verneinte
+Credits-Bestätigung. Ergebnisse erhalten eindeutige Namen; vorherige Aufnahmen bleiben
+bei Fehlern erhalten. Pause/Fortsetzen lädt keine Quelle neu und erzeugt nichts.
+Einzelaufnahme-MP3s erhalten ReplayGain 1.0 mit 89 dB und Übersteuerungsschutz;
+WAV und FLAC bleiben dabei unverändert. Montagen nutzen 44,1 kHz, Stereo, blockweise
+Float-PCM, Lautheitsausgleich und Spitzenpegel-Schutz. Die Vorschau entspricht dem
+Exportformat; Export kopiert das fertige Ergebnis atomar.
+
+Das Setup enthält App, Laufzeit, Pegelwerkzeug, Anleitung, Symbol und Fremdlizenzen.
+Es entfernt die vereinbarten alten Modell-/Engine-Dateien und bewahrt Projekte und
+Exporte beim Update. Stille Deinstallation erhält ProgramData; interaktive Datenlöschung
+braucht die ausdrückliche Bestätigung im Uninstaller.

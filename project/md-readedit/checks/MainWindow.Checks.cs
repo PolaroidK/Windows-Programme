@@ -35,14 +35,72 @@ public partial class MainWindow
         }
         MarkdownEditor.Text = "- "; MarkdownEditor.CaretOffset = 2;
         check(ContinueMarkdownBlock() && MarkdownEditor.Text == "", "Leerer Eintrag beendet die Liste");
+        MarkdownEditor.Text = "Beispiel";
+        MarkdownEditor.Select(0, 8);
+        markdownCommands.Apply("bold");
+        check(MarkdownEditor.Text == "**Beispiel**", "Markdown-Formatierung erhält die Auswahl");
+        MarkdownEditor.Text = "Alt";
+        MarkdownEditor.Select(0, 3);
+        markdownCommands.Apply("h2");
+        check(MarkdownEditor.Text == "## Alt", "Markdown-Überschrift wird eingefügt");
+        MarkdownEditor.Text = "Eins\nZwei";
+        MarkdownEditor.Select(0, MarkdownEditor.Text.Length);
+        markdownCommands.Apply("bullet");
+        check(MarkdownEditor.Text == "- Eins\n- Zwei", "Markdown-Liste formatiert mehrere Zeilen");
+        markdownCommands.Apply("bullet");
+        check(MarkdownEditor.Text == "Eins\nZwei", "Markdown-Liste lässt sich zurücknehmen");
+        MarkdownEditor.Text = "Link";
+        MarkdownEditor.Select(0, 4);
+        markdownCommands.InsertLink();
+        check(MarkdownEditor.Text == "[Link](https://example.com)", "Markdown-Link erhält den ausgewählten Text");
         MarkdownEditor.Text = "<script>alert(1)</script><img src=\"x\" onerror=\"alert(1)\"><iframe src=\"https://example.com\"></iframe><p align=\"center\">Überschrift</p>";
         var html = RenderMarkdownDocument();
         check(!html.Contains("<script") && !html.Contains("onerror") && !html.Contains("<iframe") && html.Contains("align=\"center\""), "HTML bereinigen und README-Ausrichtung erhalten");
-        check(!RewriteImageTag("<img src=\"%5c%5cserver.invalid%5cshare%5cx.png\">", root).Contains("src="), "Netzwerkbilder ohne Dateizugriff sperren");
+        check(!MarkdownDocumentRenderer.RewriteImageTag("<img src=\"%5c%5cserver.invalid%5cshare%5cx.png\">", root).Contains("src="), "Netzwerkbilder ohne Dateizugriff sperren");
         var jsonPath = Path.Combine(root, "Daten.json");
         File.WriteAllText(jsonPath, "{\"Beispiel\":\"<script>gefährlich</script>\",\"Fertig\":true}");
         OpenFile(jsonPath);
         check(RenderJsonDocument().Contains("&lt;script&gt;") && !RenderJsonDocument().Contains("<script>"), "JSON-Inhalt bleibt Text");
+        var longName = "Langer Titel für ein Beispielobjekt mit vielen Wörtern";
+        var objectHtml = JsonDocumentRenderer.Render(JsonSerializer.Serialize(new { name = longName, beschreibung = "Ein längerer, gut lesbarer Text." }), null);
+        check(objectHtml.Split("</section>")[0].Split(System.Net.WebUtility.HtmlEncode(longName)).Length == 2 && !objectHtml.Contains("json-summary-detail"), "JSON-Objektüberschrift wiederholt keine langen Werte");
+        check(BuildReaderHtml(objectHtml).Contains(".json-string { color: var(--ink)"), "JSON-Texte verwenden die gut lesbare Textfarbe");
+        var sampleJson = "{\"abschnitt\":{\"liste\":[\"Erster Punkt\",\"Zweiter Punkt\"],\"aktiv\":true},\"wert\":null}";
+        var readable = JsonDocumentRenderer.Render(sampleJson, null);
+        check(readable.Contains("<details class=\"json-section\" open>") && readable.Contains("<ol class=\"json-list-items\">") && readable.Contains("Erster Punkt"), "JSON-Abschnitte und Textlisten sind aufgeklappt lesbar");
+        var labels = JsonDocumentRenderer.Render("{\"binding_framework\":\"Text\",\"schemaVersion\":1}", null);
+        check(labels.Contains("Verbindlicher Rahmen") && labels.Contains("Schema Version") && labels.Contains("JSON-Schlüssel: binding_framework"), "JSON-Überschriften sind lesbar und Originalschlüssel bleiben erkennbar");
+        var translated = JsonDocumentRenderer.Render("{\"ueberblick\":\"Inhalt\",\"eintraege\":[1],\"pruefung\":true,\"steuer\":5}", null);
+        check(translated.Contains(System.Net.WebUtility.HtmlEncode("Überblick")) && translated.Contains(System.Net.WebUtility.HtmlEncode("Einträge")) && translated.Contains(System.Net.WebUtility.HtmlEncode("Prüfung")) && translated.Contains("Steuer"), "Bekannte Bezeichnungen erhalten Umlaute; unbekannte Schlüssel bleiben erhalten");
+        var standardLabels = JsonDocumentRenderer.Render("{\"principles\":[],\"verification\":{},\"changes\":[],\"scope\":\".\"}", null);
+        check(standardLabels.Contains(System.Net.WebUtility.HtmlEncode("Grundsätze")) && standardLabels.Contains(System.Net.WebUtility.HtmlEncode("Prüfung")) && standardLabels.Contains(System.Net.WebUtility.HtmlEncode("Änderungen")) && standardLabels.Contains("Geltungsbereich"), "Typische Standardfelder erscheinen auf Deutsch mit Umlauten");
+        check(translated.Contains("JSON-Schlüssel: ueberblick") && translated.Contains("JSON-Schlüssel: eintraege"), "Originalschlüssel bleiben beim Übersetzen erhalten");
+        check(JsonDocumentRenderer.Render("{\"name\":\"Titel\",\"name\":\"Zweiter Titel\"}", null).Contains("Zweiter Titel"), "Doppelte JSON-Schlüssel gehen in der Leseansicht nicht verloren");
+        check(readable.Contains("json-boolean") && readable.Contains("json-null"), "JSON-Werte behalten ihre Typen");
+        check(JsonDocumentRenderer.Render("[1,2]", null).Contains("2 Einträge") && JsonDocumentRenderer.Render("42", null).Contains("42"), "JSON-Wurzeln als Liste und Einzelwert werden angezeigt");
+        check(JsonDocumentRenderer.Render("{", null).Contains("JSON konnte nicht gelesen werden"), "Ungültiges JSON zeigt den Fehler und Quelltext");
+        SetMode(true);
+        check(JsonToolbar.Visibility == Visibility.Visible && MarkdownToolbar.Visibility == Visibility.Collapsed && MarkdownEditor.SyntaxHighlighting is not null, "JSON-Editor zeigt Syntaxfarben und passende Werkzeuge");
+        check(MarkdownEditor.Text == File.ReadAllText(jsonPath), "Formatwechsel verändert den JSON-Quelltext nicht");
+        var beforeFormat = MarkdownEditor.Text;
+        FormatJsonButton_Click(this, new RoutedEventArgs());
+        check(MarkdownEditor.Text.Contains(Environment.NewLine) && isDirty, "Bewusstes Formatieren rückt JSON ein und markiert Änderungen");
+        MarkdownEditor.Undo();
+        check(MarkdownEditor.Text == beforeFormat, "JSON-Formatierung ist in einem Schritt rückgängig");
+        MarkdownEditor.Text = "{ ungültig";
+        FormatJsonButton_Click(this, new RoutedEventArgs());
+        check(MarkdownEditor.Text == "{ ungültig" && StatusText.Text.Contains("nicht formatiert"), "Ungültiges JSON bleibt beim Formatieren erhalten");
+        MarkdownEditor.Text = beforeFormat;
+        check(JsonEditorFormatter.TryFormat("{\r\n\"text\":\"Grüße\"\r\n}", out var crlf, out _) && crlf.Contains("\r\n") && !crlf.Replace("\r\n", "").Contains('\n') && crlf.Contains("Grüße"), "JSON-Formatierung erhält Zeilenende und Umlaute");
+
+        SetMode(false);
+        var fileLabels = JsonDocumentRenderer.Render("{\"RELEASE_NOTES.md\":\"Hinweise\",\"ready_directory\":\"Freigabe\",\"app_folder\":\"App\"}", null);
+        check(fileLabels.Contains("RELEASE_NOTES.md") && !fileLabels.Contains("RELEASE NOTES.md") && fileLabels.Contains("Freigabeordner") && fileLabels.Contains("App-Ordner"), "Dateinamen bleiben unverändert und bekannte technische Überschriften sind übersetzt");
+        var entryHtml = JsonDocumentRenderer.Render("{\"profile\":[{\"name\":\"Daten und Forschung\",\"beschreibung\":\"Beispiel\"},{\"version\":6,\"changes\":[\"A\"]}]}", null);
+        check(entryHtml.Contains("json-section-title\">Daten und Forschung") && entryHtml.Contains("json-section-title\">Version 6") && entryHtml.Contains("<details class=\"json-section\">"), "Benannte und verschachtelte Listeneinträge sind übersichtlich benannt und eingeklappt");
+        var jsonLinks = new MarkdownDocumentRenderer(jsonPath, new Dictionary<string, Uri>(), "mdreadedit.invalid");
+        var safeText = jsonLinks.RenderJsonText("[Info](Ziel.md) [Angriff](javascript:alert) [Netz](file://server.invalid/a.md) <script>test</script>");
+        check(safeText.Contains("mdreadedit.invalid") && !safeText.Contains("href=\"javascript:") && !safeText.Contains("href=\"file:") && !safeText.Contains("<script>"), "JSON-Links folgen denselben Sicherheitsgrenzen wie Markdown");
         var oldTheme = isDarkTheme;
         ToggleTheme();
         check(isDarkTheme != oldTheme && File.Exists(SettingsPath), "Design im isolierten Profil speichern");
@@ -55,7 +113,7 @@ public partial class MainWindow
         isDarkTheme = false; ApplyTheme(); SetMode(false);
     }
 
-    internal async Task CaptureCheckPreview(string output)
+    internal async Task CaptureCheckPreview(string output, string expectedHeading = "Eine Notiz, zwei Ansichten")
     {
         var completed = new TaskCompletionSource();
         ulong navigation = 0;
@@ -74,7 +132,7 @@ public partial class MainWindow
             await completed.Task.WaitAsync(TimeSpan.FromSeconds(30));
             await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
             var heading = await ReaderView.CoreWebView2.ExecuteScriptAsync("document.querySelector('h1')?.textContent");
-            if (System.Text.Json.JsonSerializer.Deserialize<string>(heading) != "Eine Notiz, zwei Ansichten")
+            if (System.Text.Json.JsonSerializer.Deserialize<string>(heading) != expectedHeading)
                 throw new IOException("Die Vorschau zeigt nicht den aktuellen Beispielinhalt.");
             using var stream = new MemoryStream();
             await ReaderView.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, stream);
@@ -96,6 +154,74 @@ public partial class MainWindow
             ReaderView.NavigationStarting -= Starting;
             ReaderView.NavigationCompleted -= Completed;
         }
+    }
+
+    internal async Task CaptureJsonPreview(string root, string output, Action<bool, string> check)
+    {
+        var path = Path.Combine(root, "Beispiel.json");
+        File.WriteAllText(path, JsonSerializer.Serialize(new
+        {
+            name = "Ein langes Dokument mit einem gut lesbaren Titel",
+            version = 6,
+            binding_framework = "Der gemeinsame Rahmen beschreibt Regeln für die Arbeit.",
+            ueberblick = "Ein kurzer Überblick mit echten Umlauten.",
+            beschreibung = "Ein längerer Beispieltext zeigt, wie die JSON-Ansicht mehrzeilige Inhalte darstellt. Die Felder bleiben auch bei größeren Dokumenten klar voneinander unterscheidbar.",
+            inhalt = new { titel = "Ein Abschnitt", eintraege = new[] { "Erster Eintrag", "Zweiter Eintrag" } }
+        }, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+        foreach (var document in openDocuments) document.IsDirty = false;
+        isDirty = false;
+        isChangingDocuments = true;
+        DocumentTabs.Items.Clear();
+        openDocuments.Clear();
+        activeDocument = null;
+        isChangingDocuments = false;
+        OpenFile(path);
+        isDarkTheme = true;
+        ApplyTheme();
+        SetMode(false);
+        await CaptureCheckPreview(output, "Ein langes Dokument mit einem gut lesbaren Titel");
+        var before = File.ReadAllText(path);
+        var toggled = await ReaderView.CoreWebView2.ExecuteScriptAsync("(() => { const section = document.querySelector('.json-section'); if (!section || !section.open) return false; section.querySelector('summary').click(); return !section.open; })()");
+        check(toggled == "true" && File.ReadAllText(path) == before, "JSON-Abschnitt lässt sich einklappen, ohne die Datei zu verändern");
+    }
+
+    internal void CaptureJsonEditorPreview(string output, Action<bool, string> check)
+    {
+        var original = MarkdownEditor.Text;
+        SetMode(true);
+        check(JsonToolbar.Visibility == Visibility.Visible && MarkdownToolbar.Visibility == Visibility.Collapsed, "JSON-Werkzeugleiste ist im Editor sichtbar");
+        check(MarkdownEditor.SyntaxHighlighting?.GetNamedColor("Key") is not null, "JSON-Schlüssel besitzen eine eigene Syntaxfarbe");
+        var darkColor = MarkdownEditor.SyntaxHighlighting!.GetNamedColor("Key").Foreground!.GetBrush(null).ToString();
+        isDarkTheme = false;
+        ApplyTheme();
+        var lightColor = MarkdownEditor.SyntaxHighlighting!.GetNamedColor("Key").Foreground!.GetBrush(null).ToString();
+        check(darkColor != lightColor && MarkdownEditor.Text == original, "Designwechsel erhält JSON-Text und passt die Syntaxfarben an");
+        isDarkTheme = true;
+        ApplyTheme();
+        UpdateLayout();
+        var content = (FrameworkElement)Content;
+        var image = new RenderTargetBitmap((int)Math.Ceiling(content.ActualWidth), (int)Math.Ceiling(content.ActualHeight), 96, 96, PixelFormats.Pbgra32);
+        image.Render(content);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(image));
+        using var file = File.Create(output);
+        encoder.Save(file);
+    }
+
+    internal async Task CheckJsonLinks(string root, Action<bool, string> check)
+    {
+        var target = Path.Combine(root, "JSON-Ziel.md");
+        var source = Path.Combine(root, "JSON-Links.json");
+        File.WriteAllText(target, "# Bewusst geöffnetes Ziel");
+        File.WriteAllText(source, JsonSerializer.Serialize(new { hinweis = "Siehe [Ziel](JSON-Ziel.md)." }));
+        OpenFile(source);
+        await WaitForReaderText("JSON-Dokument");
+        check(currentFilePath == source && !openDocuments.Any(d => d.FilePath == target), "JSON-Link öffnet sein Ziel nicht automatisch");
+        await ClickReaderLink();
+        await WaitForReaderText("Bewusst geöffnetes Ziel");
+        check(currentFilePath == target, "Relativer JSON-Link öffnet das Ziel erst nach einem Klick");
+        foreach (var document in openDocuments) document.IsDirty = false;
+        isDirty = false;
     }
 
     internal async Task CheckReaderLinks(string root, Action<bool, string> check)
@@ -126,7 +252,7 @@ public partial class MainWindow
                 OpenFile(markdown);
                 await WaitForReaderText(heading);
                 await ClickReaderLink();
-                await WaitForReaderText(Path.GetFileName(target));
+                await WaitForReaderText("JSON-Dokument");
                 check(currentFilePath == target && IsJsonDocument && !isEditorVisible, label + " öffnet sich per Klick intern");
                 var content = await ReaderView.CoreWebView2.ExecuteScriptAsync("document.querySelector('.json-tree').textContent");
                 check(JsonSerializer.Deserialize<string>(content)!.Contains("Grüße"), "Verlinkter JSON-Inhalt ist im Reader sichtbar");
@@ -137,7 +263,7 @@ public partial class MainWindow
             OpenFile(firstMarkdown);
             await WaitForReaderText("Linkprüfung 0");
             await ClickReaderLink();
-            await WaitForReaderText(Path.GetFileName(json));
+            await WaitForReaderText("JSON-Dokument");
             check(openDocuments.Count == count && currentFilePath == json && isDirty && MarkdownEditor.Text.Contains("Ungespeicherte Änderung"),
                 "Erneuter Linkklick aktiviert denselben Tab und erhält ungespeicherte Änderungen");
             check(File.ReadAllText(json) == original && File.ReadAllText(specialJson) == original, "Linkklick verändert keine Quelldateien");

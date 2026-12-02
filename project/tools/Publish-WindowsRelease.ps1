@@ -30,7 +30,7 @@ if($LASTEXITCODE -ne 0){throw 'Der Bereichstag gehört nicht zur aktuellen Histo
 $documentationOnly=@{
     'ablage-lotse'=@('UEBERBLICK.md','docs/ARCHITEKTUR.md')
     'md-readedit'=@('UEBERBLICK.md')
-    'sprecherai'=@('UEBERBLICK.md','docs/BUILD.md','docs/RELEASE_NOTES.md')
+    'sprecherai'=@('UEBERBLICK.md','docs/ENTWICKLUNG.md','docs/RELEASE_NOTES.md')
     'update-checker'=@('UEBERBLICK.md')
 }
 $excludedDocs=@($documentationOnly[$Area] | ForEach-Object { ":(exclude,literal)project/$Area/$_" })

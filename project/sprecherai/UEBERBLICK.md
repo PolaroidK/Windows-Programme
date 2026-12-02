@@ -10,7 +10,11 @@
 
 SprecherAI ist ein Windows-Sprachstudio für die ElevenLabs-API. Stimmen werden aus der ElevenLabs-Stimmenbibliothek geladen und lokal behalten. Deutsche Regie-Schaltflächen ergänzen Audio-Tags für Stimme, Gefühl, Tempo, Pausen und Reaktionen. Die Ausgabe lässt sich anhören und als MP3, WAV oder FLAC exportieren.
 
+[![CI](https://github.com/PolaroidK/Windows-Programme/actions/workflows/sprecherai-checks.yml/badge.svg)](https://github.com/PolaroidK/Windows-Programme/actions/workflows/sprecherai-checks.yml)
+
 ## Vorschau
+
+[Aufnahmeweg](docs/VORSCHAU.md)
 
 ![SprecherAI mit Stimmenfilter, Namenssuche, synthetischer Aufnahme und Audiodauer](docs/screenshots/sprecherai-beispielprofil.png)
 
@@ -40,7 +44,7 @@ SprecherAI ist ein Windows-Sprachstudio für die ElevenLabs-API. Stimmen werden 
 
 ![Separates Beitragsfenster mit Intro, Nachrichten und Outro](docs/screenshots/sprecherai-beitrag.png)
 
-## Installation
+## Voraussetzungen und Installation
 
 Voraussetzungen sind Windows x64 sowie für Spracherzeugung ein ElevenLabs-Konto
 mit API-Schlüssel, Internetzugriff und ausreichendem Nutzungskontingent.
@@ -51,7 +55,7 @@ nicht nötig. Das Setup benötigt Administratorrechte.
 2. Setup ausführen. Es installiert nach `%ProgramFiles%\SprecherAI` und legt einen Startmenü-Eintrag an.
 3. SprecherAI über das Startmenü öffnen und einen persönlichen ElevenLabs-API-Schlüssel hinterlegen.
 
-Versionshinweise stehen im [Änderungsprotokoll](docs/CHANGELOG.md).
+Versionshinweise stehen im [Änderungsprotokoll](CHANGELOG.md).
 
 ## Erste Schritte
 
@@ -67,7 +71,7 @@ Für einen zusammengesetzten Beitrag oben **Beitrag zusammenstellen** öffnen. U
 
 **Singen (experimentell)** fügt `[sings]` ein. Das Ergebnis hängt von Stimme und Kontext ab; feste Melodien oder musikalische Begleitung werden nicht garantiert. Fertige Jingles können unabhängig davon importiert werden.
 
-## Daten und Datenschutz
+## Konfiguration und Daten
 
 Anwendungsdaten und Exporte liegen unter `C:\ProgramData\SprecherAI`. Die öffentlichen Stimmenmetadaten liegen lokal in `cache\voices-de-v1.json`; der Katalog enthält keinen API-Schlüssel. Der API-Schlüssel liegt geschützt im Windows-Anmeldeinformationsspeicher und wird nicht in Projekt- oder Installerdateien geschrieben. Text, Stimme und Regie-Tags werden nur für ausdrücklich gestartete Erzeugungen an ElevenLabs gesendet. Projekte und Exporte bleiben lokal.
 
@@ -77,7 +81,7 @@ Die Jingle-Bibliothek liegt unter `C:\ProgramData\SprecherAI\media-library`, Bei
 
 Das Setup entfernt beim Produktwechsel frühere lokale Modellgewichte aus `C:\ProgramData\SprecherAI\models` sowie alte Engine-Dateien. Projekte und Exporte bleiben erhalten.
 
-## Entwickeln und lokal bauen
+## Entwicklung
 
 Voraussetzungen sind Windows x64, Git, PowerShell 7 und das in
 `project/sprecherai/global.json` festgelegte .NET-10-SDK. NuGet und die dokumentierten
@@ -94,22 +98,22 @@ oder Veröffentlichung. Er benötigt keine privaten Signierschlüssel, API-Schl�
 oder Maintainer-Secrets; der gegenwärtige Installer ist nicht Authenticode-signiert.
 Temporäre Ausgaben liegen unter `build/sprecherai/`. Restore, Tests, Entwicklungsstart,
 isolierte UI-Prüfungen, Paketinhalt und Fork-Konfiguration stehen in der
-[Build- und Entwicklungsanleitung](docs/BUILD.md).
+[Build- und Entwicklungsanleitung](docs/ENTWICKLUNG.md).
 
-## Hilfe und Mitwirkung
+## Hilfe und Mitwirken
 
 - [Bedienungsanleitung, Daten und Fehlerhilfe](docs/ANLEITUNG.txt)
 - [Dienst- und Modellübersicht](docs/MODELLE.md)
-- [Änderungen](docs/CHANGELOG.md)
+- [Änderungen](CHANGELOG.md)
 - Fehler und Beiträge mit dem Verantwortlichen abstimmen: Version, reproduzierbare Schritte und bereinigte Diagnoseinformationen nennen; keine API-Schlüssel oder persönlichen Texte veröffentlichen.
 
 Codebeiträge beachten den [Agenteneinstieg](../../AGENTS.md) und führen die passenden
 lokalen Prüfungen aus. ElevenLabs-Live-Aufrufe sind kein Bestandteil der Routineprüfungen.
 
-## Verantwortliche und Lizenz
+## Lizenz und Verantwortliche
 
 Das Repository wird unter [PolaroidK](https://github.com/PolaroidK) verwaltet;
 das Setup nennt `BerlinAlexK93` als Herausgeber. Eine allgemeine Quellcode-Lizenz
 ist im Repository nicht festgelegt. Vorhandene [Installationshinweise](docs/INSTALL-LICENSE.txt)
-und [Drittanbieterhinweise](docs/THIRD-PARTY-NOTICES.md) bleiben erhalten.
+und [Drittanbieterhinweise](THIRD_PARTY_NOTICES.md) bleiben erhalten.
 Für ElevenLabs gelten die Bedingungen und Tarife des eigenen Kontos.

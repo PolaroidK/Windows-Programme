@@ -64,7 +64,7 @@ Name: "{commonappdata}\SprecherAI\output"; Permissions: users-modify; Flags: uni
 [Files]
 Source: "{#AppSource}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#ProjectRoot}\assets\branding\SprecherAI.ico"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#ProjectRoot}\docs\THIRD-PARTY-NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#ProjectRoot}\THIRD_PARTY_NOTICES.md"; DestDir: "{app}"; DestName: "THIRD-PARTY-NOTICES.md"; Flags: ignoreversion
 
 Source: "{#ProjectRoot}\docs\ANLEITUNG.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#ProjectRoot}\licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion recursesubdirs createallsubdirs
