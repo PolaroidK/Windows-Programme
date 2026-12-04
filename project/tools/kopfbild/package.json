@@ -1,0 +1,12 @@
+{
+  "name": "kopfbild",
+  "private": true,
+  "description": "Baustein kopfbild: Playwright für project/tools/kopfbild/render-header.mjs.",
+  "type": "module",
+  "scripts": {
+    "render": "node render-header.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}

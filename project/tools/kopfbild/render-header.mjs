@@ -2,16 +2,15 @@
 // Baustein kopfbild: erzeugt das Kopfbild der Stamm-README project/assets/header.png aus
 // project/assets/header.html oder header.svg (genau eine Quelle). Bei HTML wird das Element
 // .header aufgenommen (sonst die Seite) bei 1600 Pixel Breite, bei SVG das Wurzelelement in
-// seiner eigenen Größe. Playwright stammt aus dem ersten versionierten package.json mit
-// Playwright-Abhängigkeit, dessen Pakete installiert sind; gerendert wird mit Microsoft Edge
-// headless. Aufruf aus dem Repository-Stamm: node project/tools/render-header.mjs
-import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+// seiner eigenen Größe. Playwright ist im package.json dieses Bausteins festgelegt; gerendert wird
+// mit Microsoft Edge headless. Aufruf aus dem Repository-Stamm:
+// npm ci --prefix project/tools/kopfbild && node project/tools/kopfbild/render-header.mjs
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const assets = path.join(ROOT, 'project', 'assets');
 const sources = ['header.html', 'header.svg'].map(name => path.join(assets, name)).filter(existsSync);
 if (sources.length !== 1) {
@@ -21,22 +20,11 @@ const [source] = sources;
 const target = path.join(assets, 'header.png');
 
 function loadPlaywright() {
-  const manifests = execFileSync('git', ['ls-files', '-z', '--', '*package.json'], { cwd: ROOT })
-    .toString('utf8').split('\0').filter(Boolean);
-  for (const manifest of manifests) {
-    const file = path.join(ROOT, manifest);
-    const data = JSON.parse(readFileSync(file, 'utf8'));
-    // @playwright/test liefert dasselbe chromium; ein Repository braucht dafür keine zweite Abhängigkeit.
-    for (const name of ['playwright', '@playwright/test']) {
-      if (!data.dependencies?.[name] && !data.devDependencies?.[name]) continue;
-      try {
-        return createRequire(file)(name);
-      } catch {
-        // In diesem Bereich nicht installiert; nächsten versuchen.
-      }
-    }
+  try {
+    return createRequire(import.meta.url)('playwright');
+  } catch {
+    throw new Error('Playwright fehlt: zuerst npm ci --prefix project/tools/kopfbild.');
   }
-  throw new Error('Kein installiertes Playwright gefunden: zuerst npm ci in einem Bereich mit Playwright-Abhängigkeit.');
 }
 
 const { chromium } = loadPlaywright();

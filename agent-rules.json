@@ -2,13 +2,13 @@
   "schema_version": 1,
   "standard_source": {
     "file_name": "Standards für Github.json",
-    "version": 15,
-    "sha256": "9af8de0766c31b21f68f97400713f45b77d51b58f62d3c23f7c06a0aa6e4c6dd",
-    "common_standard_sha256": "816237f2b05b7399b75da23bb4b69606b3e540b6d852d15ddf0af4e616148a0b"
+    "version": 16,
+    "sha256": "4d332a3031cf4d4e4bf16840f2b957dedc730e02745062e43eed3fe069792bec",
+    "common_standard_sha256": "5a7f78a662545f2ede3b6efae7ee270eed0b5dce21d1dd9de24f5170c1eedf65"
   },
   "common_standard": {
     "name": "Verbindlicher vollständiger Repository-, Projekt-, Qualitäts-, Pflege- und Auslieferungsstandard",
-    "version": 15,
+    "version": 16,
     "binding_framework": "Dieser Standard definiert den verbindlichen vollständigen Grundaufbau und die Arbeitsweise für alle beauftragten Repository-Arten, bestehende wie künftige Technologien und deren Kombinationen. Bei jeder Repository-Neuerstellung wird er einmalig vollständig in die lokale agent-rules.json übernommen; die einzige AGENTS.md im Stamm weist ausdrücklich deren Lesen im festgelegten Umfang und Befolgen an. Danach sind alle Regeln lokal verfügbar und werden bei jeder Planung, Prüfung, Änderung und jedem Abschluss angewandt. Die zentrale Quelldatei wird nicht bei jeder Arbeit erneut benötigt oder automatisch synchronisiert. Spätere Standardübernahmen in bestehende Repositories erfolgen auf entsprechenden Auftrag. Ausdrückliche Nutzerentscheidungen, Auftragsgrenzen, bestätigte Projekt-, Sicherheits-, Versions- und Auslieferungsverträge sowie begründete Abweichungen bleiben maßgeblich. Vereinbare projektspezifische Regeln werden in der lokalen JSON erhalten. Bei einem reinen Prüfauftrag wird die Einhaltung geprüft, ohne Dateien zu ändern. Der Standard allein beauftragt keine Commits, Pushes, Veröffentlichungen oder produktiven Bereitstellungen.",
     "prompt": {
       "task": "Erstelle, prüfe oder pflege das Repository im beauftragten Umfang nach diesem vollständigen Standard. Er dient nicht nur einer README-Überarbeitung, sondern bestimmt Repository-Aufbau, Agentenanweisungen, Dokumentation, Ressourcen, Codequalität, Konfiguration, Abhängigkeiten, Sicherheit, Daten, CI, Auslieferung und lokale sowie versionierte Ordnung. Wende die gemeinsamen Pflichten immer und die Technologie- und Fähigkeitsprofile nach tatsächlicher Relevanz an. Stimme alle Dateien, Verweise, Build-, Start-, Prüf- und Auslieferungswege aufeinander und auf den tatsächlichen Code ab. Bei einem reinen Prüfauftrag liefere Befunde und passende Korrekturen, ohne Dateien zu ändern. Neue Produktfunktionen oder Veröffentlichungen benötigen einen entsprechenden Auftrag.",
@@ -624,9 +624,9 @@
           },
           {
             "name": "kopfbild",
-            "files": "project/tools/render-header.mjs",
+            "files": "project/tools/kopfbild/ (render-header.mjs mit package.json und package-lock.json, die Playwright festlegen)",
             "leading": "Apps-Normal",
-            "purpose": "Erzeugt project/assets/header.png aus header.svg beziehungsweise header.html."
+            "purpose": "Erzeugt project/assets/header.png aus header.svg beziehungsweise header.html; jedes Repository bringt Playwright über den Baustein selbst mit. Aufruf: npm ci --prefix project/tools/kopfbild, dann node project/tools/kopfbild/render-header.mjs."
           },
           {
             "name": "android-store-inhalte",
@@ -1383,6 +1383,13 @@
         "date": "2026-12-04",
         "changes": [
           "Profil inhalte: Das bestätigte Ablageschema darf einen Themenordner für bewusst abgeschlossene, weiter sichtbare Inhalte führen (etwa Archiv/); file_catalog.not_allowed und repository_and_local_hygiene betreffen dort nur Sicherungs- und Altkopien."
+        ]
+      },
+      {
+        "version": 16,
+        "date": "2026-12-04",
+        "changes": [
+          "Baustein kopfbild liegt in project/tools/kopfbild/ und legt Playwright in eigenem package.json mit package-lock.json fest; ein frischer Klon erzeugt sein Kopfbild ohne Abhängigkeit aus einem Bereich."
         ]
       }
     ],

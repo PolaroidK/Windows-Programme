@@ -33,8 +33,16 @@
       "leading": "Apps-Normal",
       "files": [
         {
-          "path": "project/tools/render-header.mjs",
-          "sha256": "7a57e18974f6815469e9beb5129a2dea3f5eab3301284c9468b77e78d0efe06f"
+          "path": "project/tools/kopfbild/package-lock.json",
+          "sha256": "25a9769f2d48db63b8906dbe19f2c5d553be18bd9466e60876ec9714b27082d1"
+        },
+        {
+          "path": "project/tools/kopfbild/package.json",
+          "sha256": "c7e08093f6410982c5f247526fce285da02f1d995845a664ef6db67225582d24"
+        },
+        {
+          "path": "project/tools/kopfbild/render-header.mjs",
+          "sha256": "e2ea90a56b31f908ef60e293e773771293a57d2ee463816935b978e56881103e"
         }
       ]
     },

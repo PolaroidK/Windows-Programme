@@ -98,7 +98,7 @@ Stands. Die Stammprüfung schlägt fehl, sobald eine Datei davon abweicht.
   GitHub-Release per Größe, SHA-256 und GitHub-Digest mit der gebauten MSI ab.
 - `cleanup-artifacts.cjs` (Baustein `artefaktbereinigung`): entfernt die kurzlebigen Actions-Artefakte der
   Release-Läufe.
-- `render-header.mjs` (Baustein `kopfbild`): erzeugt das Kopfbild, siehe [Vorschau](#vorschau).
+- `kopfbild/render-header.mjs` (Baustein `kopfbild`, Playwright über `npm ci --prefix project/tools/kopfbild`): erzeugt das Kopfbild, siehe [Vorschau](#vorschau).
 
 ## Vorschau
 
@@ -106,7 +106,8 @@ Das Kopfbild der README `project/assets/header.png` entsteht aus `project/assets
 bindet die Quelle direkt aus den Bereichen ein. Aufruf aus dem Repository-Stamm:
 
 ```powershell
-node project/tools/render-header.mjs
+npm ci --prefix project/tools/kopfbild
+node project/tools/kopfbild/render-header.mjs
 ```
 
 Der Baustein rendert mit Microsoft Edge headless über Playwright aus dem ersten versionierten `package.json` mit
