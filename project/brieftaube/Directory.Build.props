@@ -1,7 +1,7 @@
 <Project>
   <!-- Versionsstelle und Produktdaten von Brieftaube; temporäre Ausgaben liegen unter build/brieftaube/. -->
   <PropertyGroup>
-    <Version>1.0</Version>
+    <Version>1.1</Version>
     <Product>Brieftaube</Product>
     <ReleaseAsset>Brieftaube-$(Version).msi</ReleaseAsset>
     <Company>Solvex</Company>

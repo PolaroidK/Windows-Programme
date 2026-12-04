@@ -4,19 +4,19 @@
 
 Fünf unabhängig versionierte Windows-Werkzeuge für Menschen, die Dateien organisieren, Markdown und JSON bearbeiten, Sprache erzeugen, Softwareversionen vergleichen oder veröffentlichte Releases automatisch sammeln möchten. Alle Programme erscheinen unter dem Hersteller Solvex. Die Bereiche enthalten jeweils Quellcode, Anleitung und lokale Build- und Prüfwege.
 
-![Windows x64](https://img.shields.io/badge/Plattform-Windows%20x64-0078D6) ![AblageLotse 1.1](https://img.shields.io/badge/AblageLotse-1.1-996B45) ![MD ReadEdit 1.0](https://img.shields.io/badge/MD%20ReadEdit-1.0-512BD4) ![SprecherAI 1.0](https://img.shields.io/badge/SprecherAI-1.0-7B68EE) ![UpdateChecker 1.0](https://img.shields.io/badge/UpdateChecker-1.0-512BD4) ![Brieftaube 1.0](https://img.shields.io/badge/Brieftaube-1.0-2F6F9F)
+![Windows x64](https://img.shields.io/badge/Plattform-Windows%20x64-0078D6) ![AblageLotse 1.2](https://img.shields.io/badge/AblageLotse-1.2-996B45) ![MD ReadEdit 1.1](https://img.shields.io/badge/MD%20ReadEdit-1.1-512BD4) ![SprecherAI 1.1](https://img.shields.io/badge/SprecherAI-1.1-7B68EE) ![UpdateChecker 1.1](https://img.shields.io/badge/UpdateChecker-1.1-512BD4) ![Brieftaube 1.1](https://img.shields.io/badge/Brieftaube-1.1-2F6F9F)
 
-Das Monorepository liegt lokal und privat auf GitHub vor. Für AblageLotse, MD ReadEdit, SprecherAI und UpdateChecker sind Releases veröffentlicht und die Installer in der persönlichen Releaseablage hinterlegt; Brieftaube ist noch nicht veröffentlicht. Die Arbeitsstände von AblageLotse 1.2, MD ReadEdit 1.1, SprecherAI 1.1 und UpdateChecker 1.1 mit der Solvex-Kennung sind noch nicht veröffentlicht. Downloads aus dem privaten Repository erfordern eine GitHub-Anmeldung mit entsprechender Berechtigung.
+Das Monorepository liegt auf GitHub vor. Alle fünf Programme sind veröffentlicht; Brieftaube holt die Installer aus den GitHub-Releases in die persönliche Releases-Ablage.
 
 ## Programme auf einen Blick
 
 | Programm | Zweck und Zielgruppe | Aktueller Download | Ausführlicher Überblick |
 | --- | --- | --- | --- |
-| AblageLotse | Eigene Dokumente ordnen, wiederfinden und mit einem privaten Git-Archiv abgleichen | [Release 1.1](https://github.com/PolaroidK/Windows-Programme/releases/tag/ablage-lotse/v1.1) | [AblageLotse](project/ablage-lotse/UEBERBLICK.md) |
-| MD ReadEdit | Markdown und JSON lesen und bearbeiten; JSON-Funktionen noch nicht vollständig ausgereift | [Release 1.0](https://github.com/PolaroidK/Windows-Programme/releases/tag/md-readedit/v1.0) | [MD ReadEdit](project/md-readedit/UEBERBLICK.md) |
-| SprecherAI | Sprache mit ElevenLabs erzeugen und Beiträge zusammenstellen | [Release 1.0](https://github.com/PolaroidK/Windows-Programme/releases/tag/sprecherai/v1.0) | [SprecherAI](project/sprecherai/UEBERBLICK.md) |
-| UpdateChecker | Installierte Windows-Programme und lokale Android-Pakete mit Solvex vergleichen | [Release 1.0](https://github.com/PolaroidK/Windows-Programme/releases/tag/update-checker/v1.0) | [UpdateChecker](project/update-checker/UEBERBLICK.md) |
-| Brieftaube | Veröffentlichte Releases aller eigenen GitHub-Repositories geprüft in der Releases-Ablage sammeln und Knuddels-UserApps freigeben | noch kein Release | [Brieftaube](project/brieftaube/UEBERBLICK.md) |
+| AblageLotse | Eigene Dokumente ordnen, wiederfinden und mit einem privaten Git-Archiv abgleichen | [Release 1.2](https://github.com/PolaroidK/Windows-Programme/releases/tag/ablage-lotse/v1.2) | [AblageLotse](project/ablage-lotse/UEBERBLICK.md) |
+| MD ReadEdit | Markdown und JSON lesen und bearbeiten; JSON-Funktionen noch nicht vollständig ausgereift | [Release 1.1](https://github.com/PolaroidK/Windows-Programme/releases/tag/md-readedit/v1.1) | [MD ReadEdit](project/md-readedit/UEBERBLICK.md) |
+| SprecherAI | Sprache mit ElevenLabs erzeugen und Beiträge zusammenstellen | [Release 1.1](https://github.com/PolaroidK/Windows-Programme/releases/tag/sprecherai/v1.1) | [SprecherAI](project/sprecherai/UEBERBLICK.md) |
+| UpdateChecker | Installierte Windows-Programme und lokale Android-Pakete mit Solvex vergleichen | [Release 1.1](https://github.com/PolaroidK/Windows-Programme/releases/tag/update-checker/v1.1) | [UpdateChecker](project/update-checker/UEBERBLICK.md) |
+| Brieftaube | Veröffentlichte Releases aller eigenen GitHub-Repositories geprüft in der Releases-Ablage sammeln und Knuddels-UserApps freigeben | [Release 1.1](https://github.com/PolaroidK/Windows-Programme/releases/tag/brieftaube/v1.1) | [Brieftaube](project/brieftaube/UEBERBLICK.md) |
 
 Vorschauen und die einzelnen Installationsschritte stehen im jeweiligen Bereichsüberblick.
 

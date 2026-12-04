@@ -1,5 +1,9 @@
 # Änderungen
 
+## Version 1.1 – 4. Dezember 2026
+
+- Anmeldung mit „Mit GitHub anmelden“ per Gerätecode freigeschaltet (GitHub-App „Brieftaube (Solvex)“); der Fine-grained Token bleibt als Alternative.
+
 ## Version 1.0 – 4. Dezember 2026
 
 - Erste Version: Programm im Infobereich, das veröffentlichte Releases aller Repositories des angemeldeten GitHub-Kontos beim Start und im eingestellten Abstand geprüft in der Releases-Ablage ablegt.

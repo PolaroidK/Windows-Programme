@@ -1,4 +1,6 @@
-Brieftaube 1.0
+Brieftaube 1.1
+
+Neu in 1.1: „Mit GitHub anmelden“ funktioniert jetzt. Ein Klick zeigt einen Code, den du auf github.com bestätigst; einen Token musst du dafür nicht mehr anlegen. Ein bereits gespeicherter Token gilt weiter.
 
 Brieftaube legt die veröffentlichten Releases aller Repositories deines GitHub-Kontos automatisch und geprüft in der Releases-Ablage ab. Es läuft im Infobereich, prüft beim Start und alle 30 Minuten, kontrolliert jede Datei gegen den SHA-256-Digest von GitHub und überschreibt nie eine abweichende vorhandene Datei. Neue Repositories werden ohne Programmänderung erkannt; Hinweise zeigen, wo Brieftaube Angaben ergänzen musste.
 
