@@ -61,7 +61,8 @@ function New-Category([string]$Name, [bool]$Required) { [pscustomobject]@{ Name 
 $categories = @(switch ($Stufe) {
     1 { New-Category 'Grundlagen' $false }
     2 { New-Category 'Grundtest' $true }
-    3 { foreach ($unit in Get-SelectedUnits) { New-Category "Funktion:$unit" $true } }
+    # Gemischte Produkte: Eine Einheit mit npm-Funktionstests (tests/funktionen/<einheit>/) braucht keinen .NET-Test.
+    3 { foreach ($unit in Get-SelectedUnits) { New-Category "Funktion:$unit" (-not (Test-Path -LiteralPath (Join-Path $product "tests/funktionen/$unit"))) } }
     4 { New-Category 'Abnahme' $false }
 })
 if (-not $categories.Count) { Write-Host "Keine Funktionstests für project/$Bereich ausgewählt."; return }
