@@ -36,7 +36,7 @@ public sealed class ZugaengeTests
 
     private static string Zugang(string root, string name) => Path.Combine(root, ArchiveAreas.Access, name);
 
-    [Fact(DisplayName = "Archiv aus GNU tar wird gelesen, Einträge außerhalb von Zugänge werden abgelehnt")]
+    [Fact(DisplayName = "Archiv aus GNU tar und pax mit Kopfeintrag wird gelesen, Einträge außerhalb von Zugänge werden abgelehnt")]
     public async Task ArchivformatUndPfadgrenzen()
     {
         // Gleicher Aufbau wie der dokumentierte Aufruf „tar -c Zugänge | gpg --symmetric“ mit Git für Windows.
@@ -53,6 +53,18 @@ public sealed class ZugaengeTests
         var gelesen = CredentialArchive.Unpack(gnu.ToArray());
         Assert.Equal(["Android-Signierung/test.bin", "Grüße ß.md"], gelesen.Files.Keys.Order(StringComparer.Ordinal));
         Pruefe(CredentialArchive.Unpack(CredentialArchive.Pack(gelesen)).SameAs(gelesen), "Rundlauf muss Inhalt erhalten");
+
+        // Ein pax-Archiv mit globalem Kopfeintrag (wie aus Python tarfile) ist ebenfalls zulässig.
+        using (var pax = new MemoryStream())
+        {
+            using (var writer = new TarWriter(pax, TarEntryFormat.Pax, true))
+            {
+                writer.WriteEntry(new PaxGlobalExtendedAttributesTarEntry(new Dictionary<string, string> { ["comment"] = "synthetisch" }));
+                writer.WriteEntry(new PaxTarEntry(TarEntryType.Directory, "Zugänge/"));
+                writer.WriteEntry(new PaxTarEntry(TarEntryType.RegularFile, "Zugänge/x.md") { DataStream = new MemoryStream([1]) });
+            }
+            Assert.Equal(["x.md"], CredentialArchive.Unpack(pax.ToArray()).Files.Keys);
+        }
 
         foreach (var name in new[] { "Zugänge/../Radio/x.md", "Radio/x.md", "/Zugänge/x.md" })
         {

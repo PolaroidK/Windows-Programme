@@ -84,6 +84,8 @@ public static class CredentialArchive
         {
             var name = entry.Name.Replace('\\', '/');
             if (name.StartsWith("./", StringComparison.Ordinal)) name = name[2..];
+            // Globale pax-Kopfeinträge (etwa von Python oder git archive) tragen nur Metadaten und keine Datei.
+            if (entry.EntryType is TarEntryType.GlobalExtendedAttributes) continue;
             if (entry.EntryType is TarEntryType.Directory) { if (name.TrimEnd('/') == Folder || Valid(name.TrimEnd('/'))) continue; }
             else if (entry.EntryType is TarEntryType.RegularFile or TarEntryType.V7RegularFile && Valid(name))
             {
