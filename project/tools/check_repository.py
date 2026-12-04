@@ -538,10 +538,11 @@ def triggers(text):
 
 
 def trigger_paths(text, event):
-    match = re.search(r'(?ms)^  ' + event + r':\n((?:    .*\n|\s*\n)*)', text)
+    # Ohne DOTALL: .* darf nicht über das Zeilenende hinaus lesen, sonst verschluckt die Listenform Folgezeilen.
+    match = re.search(r'(?m)^  ' + event + r':\n((?:    .*\n|\s*\n)*)', text)
     if not match:
         return None
-    paths = re.search(r'(?ms)^    paths:\s*(?:\[([^\]]*)\]|\n((?:      - .*\n)+))', match.group(1))
+    paths = re.search(r'(?m)^    paths:\s*(?:\[([^\]]*)\]|\n((?:      - .*\n)+))', match.group(1))
     if not paths:
         return None
     raw = paths.group(1).split(',') if paths.group(1) is not None else [line.strip()[2:] for line in paths.group(2).splitlines()]

@@ -200,5 +200,17 @@ class StammpruefungTest(unittest.TestCase):
         self.assertEqual(self.messages(self.repository(profile='einzelrepo', tag='v1.0')), [])
 
 
+class TriggerPathsTest(unittest.TestCase):
+    def test_listenform_und_inlineform_lesen_nur_ihre_pfade(self):
+        listen = ("on:\n  push:\n    branches: ['**']\n    paths:\n      - 'project/a/**'\n      - '.github/workflows/a-check.yml'\n"
+                  "  pull_request:\n    paths:\n      - 'project/a/**'\n      - '.github/workflows/a-check.yml'\n  workflow_call:\njobs:\n")
+        erwartet = ['project/a/**', '.github/workflows/a-check.yml']
+        self.assertEqual(check.trigger_paths(listen, 'push'), erwartet)
+        self.assertEqual(check.trigger_paths(listen, 'pull_request'), erwartet)
+        inline = "on:\n  push:\n    paths: ['project/a/**', '.github/workflows/a-check.yml']\n  pull_request:\n    paths: ['project/a/**']\n"
+        self.assertEqual(check.trigger_paths(inline, 'push'), erwartet)
+        self.assertEqual(check.trigger_paths(inline, 'pull_request'), ['project/a/**'])
+
+
 if __name__ == '__main__':
     unittest.main()
