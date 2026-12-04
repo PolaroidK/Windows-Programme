@@ -2,13 +2,13 @@
   "schema_version": 1,
   "standard_source": {
     "file_name": "Standards für Github.json",
-    "version": 14,
-    "sha256": "a591990b450d19061c803f0eef8cc0d27934142d2f15faecf14aa102fd958bc7",
-    "common_standard_sha256": "f041d27620a6ff07db9e1ab68f03a2ab98dd1307ea96080ac82d9ff943971bd5"
+    "version": 15,
+    "sha256": "9af8de0766c31b21f68f97400713f45b77d51b58f62d3c23f7c06a0aa6e4c6dd",
+    "common_standard_sha256": "816237f2b05b7399b75da23bb4b69606b3e540b6d852d15ddf0af4e616148a0b"
   },
   "common_standard": {
     "name": "Verbindlicher vollständiger Repository-, Projekt-, Qualitäts-, Pflege- und Auslieferungsstandard",
-    "version": 14,
+    "version": 15,
     "binding_framework": "Dieser Standard definiert den verbindlichen vollständigen Grundaufbau und die Arbeitsweise für alle beauftragten Repository-Arten, bestehende wie künftige Technologien und deren Kombinationen. Bei jeder Repository-Neuerstellung wird er einmalig vollständig in die lokale agent-rules.json übernommen; die einzige AGENTS.md im Stamm weist ausdrücklich deren Lesen im festgelegten Umfang und Befolgen an. Danach sind alle Regeln lokal verfügbar und werden bei jeder Planung, Prüfung, Änderung und jedem Abschluss angewandt. Die zentrale Quelldatei wird nicht bei jeder Arbeit erneut benötigt oder automatisch synchronisiert. Spätere Standardübernahmen in bestehende Repositories erfolgen auf entsprechenden Auftrag. Ausdrückliche Nutzerentscheidungen, Auftragsgrenzen, bestätigte Projekt-, Sicherheits-, Versions- und Auslieferungsverträge sowie begründete Abweichungen bleiben maßgeblich. Vereinbare projektspezifische Regeln werden in der lokalen JSON erhalten. Bei einem reinen Prüfauftrag wird die Einhaltung geprüft, ohne Dateien zu ändern. Der Standard allein beauftragt keine Commits, Pushes, Veröffentlichungen oder produktiven Bereitstellungen.",
     "prompt": {
       "task": "Erstelle, prüfe oder pflege das Repository im beauftragten Umfang nach diesem vollständigen Standard. Er dient nicht nur einer README-Überarbeitung, sondern bestimmt Repository-Aufbau, Agentenanweisungen, Dokumentation, Ressourcen, Codequalität, Konfiguration, Abhängigkeiten, Sicherheit, Daten, CI, Auslieferung und lokale sowie versionierte Ordnung. Wende die gemeinsamen Pflichten immer und die Technologie- und Fähigkeitsprofile nach tatsächlicher Relevanz an. Stimme alle Dateien, Verweise, Build-, Start-, Prüf- und Auslieferungswege aufeinander und auf den tatsächlichen Code ab. Bei einem reinen Prüfauftrag liefere Befunde und passende Korrekturen, ohne Dateien zu ändern. Neue Produktfunktionen oder Veröffentlichungen benötigen einen entsprechenden Auftrag.",
@@ -475,7 +475,7 @@
             ".gitattributes, .editorconfig und SECURITY.md unterhalb des Stamms.",
             "Skripte (.ps1, .py, .mjs, .cjs, .js, .sh, .cmd, .bat) in der Wurzel einer Produkteinheit außer den Gradle-Wrappern; sie liegen in tools/ beziehungsweise project/tools/.",
             "Dokumentnamen außerhalb von document_names, insbesondere Synonyme und Namen in Klein- oder gemischter Schreibung wie Bedienung.md.",
-            "archive/-, old/- und backup/-Ordner, ZIP-Sicherungen und alte Dateiversionen.",
+            "archive/-, old/- und backup/-Ordner, ZIP-Sicherungen und alte Dateiversionen. Im Profil inhalte darf das bestätigte Ablageschema einen Themenordner für bewusst abgeschlossene, weiter sichtbare Inhalte führen (etwa Archiv/); unzulässig bleiben dort Sicherungs- und Altkopien.",
             "Signiersicherungen, Schlüssel und Zugangsdaten im versionierten Bestand, auch verschlüsselt."
           ],
           "base_contents": {
@@ -1172,7 +1172,7 @@
           "Prüfe vor dem Aufräumen Git-Status einschließlich unversionierter und ignorierter Dateien sowie Herkunft, Verwendung und lokale Änderungen betroffener Dateien. Eine fehlende Textreferenz allein beweist keine Entbehrlichkeit; beachte dynamische Ressourcenauflösung, Paketierung und externe Verträge.",
           "Entferne nicht mehr relevante Planungsdaten, erledigte Übergangsnotizen, veraltete Verweisdaten und Referenzkopien, ersetzte Dokumentation, doppelte Assets, Screenshots alter Oberflächen, unnötige Exporte, Logs, ZIP-Kopien und Rückstände eigener Prüfungen aus dem aktiven Bestand.",
           "Pflicht ist, was gebraucht wird; Unnötiges bleibt nicht im aktiven Bestand. Dazu gehören ungenutzte oder durch neuere Fassungen ersetzte Assets, besonders wenn sie mit ausgeliefert würden, einmalige Generator- und Hilfsskripte ohne laufende Verwendung, nie ausgeführte Tests, tote Schalter und Umgebungsvariablen, Kopien zentraler Dateien oder Dokumente, datierte Prüf- und Abnahmeangaben in Dokumenten, in Bereichsdateien wiederholte Stammregeln wie .gitignore- oder .gitattributes-Zeilen sowie Prüfungen, die eine zentrale Prüfung bereits abdeckt. Eine beauftragte Pflege sucht gezielt danach. Was nachweislich gebraucht wird oder ausdrücklich gewollt ist, bleibt; der Grund steht dann in den lokalen Regeln oder der Fachdokumentation.",
-          "Nicht mehr benötigte Dateien und Ordner werden direkt gelöscht; ein Papierkorb ist nicht erforderlich. Versionierte Dateien bleiben über die Git-Historie nachvollziehbar. Kein archive/-, old/- oder backup/-Sammelordner im Repository.",
+          "Nicht mehr benötigte Dateien und Ordner werden direkt gelöscht; ein Papierkorb ist nicht erforderlich. Versionierte Dateien bleiben über die Git-Historie nachvollziehbar. Kein archive/-, old/- oder backup/-Sammelordner im Repository. Ausgenommen ist ein im Profil inhalte bestätigter Themenordner für abgeschlossene Inhalte nach file_catalog.not_allowed.",
           "Prüfe vor rekursiven Löschungen die aufgelösten absoluten Pfade und begrenze sie auf bestätigte Auftragsbereiche. Folge keinen Verknüpfungen in fremde Datenbereiche.",
           "Auf CI-Runnern betrifft die Bereinigung nur selbst erzeugte temporäre Jobdateien, keine dauerhaft eingebundenen Volumes, eigenen Runner-Arbeitsbestände oder fremden Nutzerdaten.",
           "Erhalte fremde lokale Arbeit, ungesicherte Änderungen, offene Pläne, benötigte Konfiguration, Schlüsselmaterial, Nutzerdaten und aktuelle geprüfte Auslieferungen. Bei unklarer Relevanz erst Nutzung und Zuständigkeit klären; fehlende Sicherheit ist kein Löschgrund.",
@@ -1376,6 +1376,13 @@
         "date": "2026-12-04",
         "changes": [
           "Neuer Baustein release-abgleich (project/tools/release_assets.py): Der Release-Weg lädt nach dem Veröffentlichen die Assets erneut von GitHub und vergleicht SHA-256 und GitHub-Digest mit der gebauten Auslieferung; Abweichungen, fehlende oder zusätzliche Assets lassen den Lauf fehlschlagen. Nachweisregel für Auslieferungen mit GitHub-Release und release_workflow entsprechend ergänzt."
+        ]
+      },
+      {
+        "version": 15,
+        "date": "2026-12-04",
+        "changes": [
+          "Profil inhalte: Das bestätigte Ablageschema darf einen Themenordner für bewusst abgeschlossene, weiter sichtbare Inhalte führen (etwa Archiv/); file_catalog.not_allowed und repository_and_local_hygiene betreffen dort nur Sicherungs- und Altkopien."
         ]
       }
     ],
