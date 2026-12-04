@@ -2,13 +2,13 @@
   "schema_version": 1,
   "standard_source": {
     "file_name": "Standards für Github.json",
-    "version": 16,
-    "sha256": "4d332a3031cf4d4e4bf16840f2b957dedc730e02745062e43eed3fe069792bec",
-    "common_standard_sha256": "5a7f78a662545f2ede3b6efae7ee270eed0b5dce21d1dd9de24f5170c1eedf65"
+    "version": 17,
+    "sha256": "c70eca9484cbee39fcd8e19fb0036e36a92545d96e7a4dd8d9e6ce352df0f3e9",
+    "common_standard_sha256": "948a460d2062d2472ed30e8fb10f99aebbc89f4c614a06ce5996ff843842e0ab"
   },
   "common_standard": {
     "name": "Verbindlicher vollständiger Repository-, Projekt-, Qualitäts-, Pflege- und Auslieferungsstandard",
-    "version": 16,
+    "version": 17,
     "binding_framework": "Dieser Standard definiert den verbindlichen vollständigen Grundaufbau und die Arbeitsweise für alle beauftragten Repository-Arten, bestehende wie künftige Technologien und deren Kombinationen. Bei jeder Repository-Neuerstellung wird er einmalig vollständig in die lokale agent-rules.json übernommen; die einzige AGENTS.md im Stamm weist ausdrücklich deren Lesen im festgelegten Umfang und Befolgen an. Danach sind alle Regeln lokal verfügbar und werden bei jeder Planung, Prüfung, Änderung und jedem Abschluss angewandt. Die zentrale Quelldatei wird nicht bei jeder Arbeit erneut benötigt oder automatisch synchronisiert. Spätere Standardübernahmen in bestehende Repositories erfolgen auf entsprechenden Auftrag. Ausdrückliche Nutzerentscheidungen, Auftragsgrenzen, bestätigte Projekt-, Sicherheits-, Versions- und Auslieferungsverträge sowie begründete Abweichungen bleiben maßgeblich. Vereinbare projektspezifische Regeln werden in der lokalen JSON erhalten. Bei einem reinen Prüfauftrag wird die Einhaltung geprüft, ohne Dateien zu ändern. Der Standard allein beauftragt keine Commits, Pushes, Veröffentlichungen oder produktiven Bereitstellungen.",
     "prompt": {
       "task": "Erstelle, prüfe oder pflege das Repository im beauftragten Umfang nach diesem vollständigen Standard. Er dient nicht nur einer README-Überarbeitung, sondern bestimmt Repository-Aufbau, Agentenanweisungen, Dokumentation, Ressourcen, Codequalität, Konfiguration, Abhängigkeiten, Sicherheit, Daten, CI, Auslieferung und lokale sowie versionierte Ordnung. Wende die gemeinsamen Pflichten immer und die Technologie- und Fähigkeitsprofile nach tatsächlicher Relevanz an. Stimme alle Dateien, Verweise, Build-, Start-, Prüf- und Auslieferungswege aufeinander und auf den tatsächlichen Code ab. Bei einem reinen Prüfauftrag liefere Befunde und passende Korrekturen, ohne Dateien zu ändern. Neue Produktfunktionen oder Veröffentlichungen benötigen einen entsprechenden Auftrag.",
@@ -402,7 +402,7 @@
             "ENTWICKLUNG.md verwendet, soweit zutreffend, die Abschnitte Voraussetzungen, Einrichtung, Aufbau, Bauen, Prüfen, Vorschau, Version und Release, CI in dieser Reihenfolge; besondere Abschnitte folgen danach.",
             "Dokumente beschreiben den aktuellen Stand. Erledigte Auftragsnotizen, datierte Prüfergebnisse und widersprüchliche Doppelfassungen werden bei einer beauftragten Pflege entfernt beziehungsweise anhand des Codes geklärt.",
             "CHANGELOG.md beginnt mit der Überschrift „# Änderungen“. Abschnitte heißen „## Noch nicht veröffentlicht“ oder „## Version <Version> – <Datum>“, jeweils optional mit „ – <Thema>“; Datumsangaben werden ausgeschrieben, etwa „30. November 2026“. Neue Einträge stehen oben.",
-            "Es gibt keine zweite Änderungshistorie: keine eingebetteten Changelogs, Versionsübersichten oder Änderungsfenster im Produkt. Eine schlichte Versionsangabe im Produkt bleibt zulässig. Zulässig ist die beim Build aus dem obersten Abschnitt von CHANGELOG.md erzeugte Store-Ressource nach dem Baustein android-store-inhalte; sie ist eine erzeugte Kopie, keine gepflegte Historie.",
+            "Es gibt keine zweite Änderungshistorie: keine eingebetteten Changelogs, Versionsübersichten oder Änderungsfenster im Produkt. Eine schlichte Versionsangabe im Produkt bleibt zulässig. Zulässig ist die beim Build aus dem obersten Versionsabschnitt von CHANGELOG.md erzeugte Store-Ressource nach dem Baustein android-store-inhalte; sie ist eine erzeugte Kopie, keine gepflegte Historie.",
             "Der Einstieg jeder Produkteinheit (README im Profil einzelrepo, Bereichsüberblick im Profil monorepo) zeigt das Statusbadge ihres CI-Workflows, sofern einer besteht.",
             "Keine Startdateien (.cmd, .bat oder gleichwertige Verknüpfungsskripte) in der Wurzel einer Produkteinheit. Der Quellstart steht als Befehl in ENTWICKLUNG.md."
           ],
@@ -462,7 +462,7 @@
           ],
           "product_docs": [
             "Die Dokumente nach document_names.docs und weitere Fachdokumente nach den Namensregeln von document_names.",
-            "docs/screenshots/: Vorschaubilder und andere Bilder der Dokumentation; ihr Erzeugungsweg steht in docs/VORSCHAU.md.",
+            "docs/screenshots/: Vorschaubilder und andere Bilder der Dokumentation; ihr Erzeugungsweg steht in docs/VORSCHAU.md. Bilder, die in ein Paket oder einen Store-Eintrag eingehen, liegen ausschließlich in docs/screenshots/store/ (Uhr-Apps docs/screenshots/store/wear/); alle übrigen Bilder unter docs/screenshots/ gehen nicht ins Paket.",
             "Je Objektart mit stabiler Kennung ein Unterordner mit sprechendem Namen, etwa docs/spiele/<kennung>.md, nach document_names.",
             "Keine Daten-, Konfigurations-, Installer- oder Werkzeugdateien unter docs/; sie gehören nach contracts/, installer/ beziehungsweise tools/."
           ],
@@ -600,9 +600,9 @@
           },
           {
             "name": "pruef-workflows",
-            "files": ".github/workflows/repository-android-check.yml, repository-firebase-check.yml, repository-web-check.yml",
+            "files": ".github/workflows/repository-android-check.yml, repository-dotnet-check.yml, repository-firebase-check.yml, repository-web-check.yml",
             "leading": "Apps-Normal",
-            "purpose": "Wiederverwendbare Prüfabläufe je Technik."
+            "purpose": "Wiederverwendbare Prüfabläufe je Technik. repository-dotnet-check.yml führt mit der Eingabe area die Stufen 1 bis 3 einer .NET-Produkteinheit über dotnet-tests aus (SDK aus global.json des Bereichs, Testauswahl gegen TEST_BASIS mit voller Historie)."
           },
           {
             "name": "npm-tests",
@@ -632,7 +632,7 @@
             "name": "android-store-inhalte",
             "files": "project/gradle/android-store-inhalte.gradle",
             "leading": "Apps-Normal",
-            "purpose": "Erzeugt beim Build die Store-Inhalte im Paket: Beschreibung aus dem Abschnitt „Beschreibung“ des Bereichsüberblicks, Änderungen aus dem obersten Abschnitt von CHANGELOG.md, Store-Icon aus den Ressourcen des App-Moduls und Store-Bilder aus docs/screenshots/. Je App nur die Einbindung, keine eigene Erzeugung."
+            "purpose": "Erzeugt beim Build die Store-Inhalte im Paket: Beschreibung aus dem Abschnitt „Beschreibung“ des Bereichsüberblicks, Änderungen aus dem obersten Versionsabschnitt von CHANGELOG.md (ein „## Noch nicht veröffentlicht“ darüber wird übersprungen; die Überschrift muss „## Version <versionName> – …“ der gebauten Version lauten), Store-Icon aus den Ressourcen des App-Moduls und Store-Bilder aus docs/screenshots/store/ (Uhr-Apps docs/screenshots/store/wear/). Je App nur die Einbindung, keine eigene Erzeugung."
           }
         ],
         "verification": [
@@ -1390,6 +1390,15 @@
         "date": "2026-12-04",
         "changes": [
           "Baustein kopfbild liegt in project/tools/kopfbild/ und legt Playwright in eigenem package.json mit package-lock.json fest; ein frischer Klon erzeugt sein Kopfbild ohne Abhängigkeit aus einem Bereich."
+        ]
+      },
+      {
+        "version": 17,
+        "date": "2026-12-04",
+        "changes": [
+          "Baustein android-store-inhalte: der Abschnitt „Noch nicht veröffentlicht“ im CHANGELOG wird übersprungen, Store-Bilder liegen fest unter docs/screenshots/store/ (Uhr: store/wear/).",
+          "Baustein pruef-workflows enthält .github/workflows/repository-dotnet-check.yml (Teststufen 1 bis 3 für .NET-Bereiche über workflow_call).",
+          "Baustein android-release sucht die Signiersicherung standardmäßig unter .local/signing/; funktionstests.gradle verträgt Module mit nur Funktionstests unter Gradle 9."
         ]
       }
     ],
