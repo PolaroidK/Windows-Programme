@@ -212,5 +212,16 @@ class TriggerPathsTest(unittest.TestCase):
         self.assertEqual(check.trigger_paths(inline, 'pull_request'), ['project/a/**'])
 
 
+class SharedSourceTest(unittest.TestCase):
+    def test_pfadfilter_auf_benannte_gemeinsame_quelle_ist_erlaubt(self):
+        from types import SimpleNamespace
+        repo = SimpleNamespace(rules={'repository_rules': {'sections': [{'title': 'Gemeinsame Quellen', 'content': [
+            'Laufzeit: project/emulator/Emulator/ (server.js), genutzt von app.', 'Vorgabe project/radio/assets/x.json, genutzt von app.']}]}})
+        self.assertTrue(check.shared_source(repo, 'project/emulator/Emulator/**'))
+        self.assertTrue(check.shared_source(repo, 'project/radio/assets/x.json'))
+        self.assertFalse(check.shared_source(repo, 'project/emulator/**'))
+        self.assertFalse(check.shared_source(repo, 'project/radio/**'))
+
+
 if __name__ == '__main__':
     unittest.main()

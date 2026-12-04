@@ -623,6 +623,15 @@ def workflow_findings(repo):
     return out
 
 
+def shared_source(repo, item):
+    """Wahr, wenn ein Pfadfilter in einem anderen Bereich eine in „Gemeinsame Quellen“ benannte Quelle beobachtet."""
+    base = item.rstrip('*').rstrip('/')
+    lines = [line for section in repo.rules.get('repository_rules', {}).get('sections', []) if section.get('title') == 'Gemeinsame Quellen'
+             for line in section.get('content', [])]
+    named = {match.rstrip('/.,;:)') for line in lines for match in re.findall(r'project/[^\s,;()]+', line)}
+    return any(base == source or base.startswith(source + '/') for source in named if source.count('/') >= 2)
+
+
 def path_filter_findings(repo, path, text, owner):
     out = []
     rule = ('monorepo', 'ci') if repo.profile == 'monorepo' else ('einzelrepo', 'ci')
@@ -643,7 +652,7 @@ def path_filter_findings(repo, path, text, owner):
         if item in (RULES_FILE, 'README.md', 'AGENTS.md'):
             out.append(Finding(rule, path, f'{path}: Pfadfilter enthält {item}'))
         other = re.match(r'project/([^/*]+)', item)
-        if owner and other and other.group(1) not in (owner, *PROJECT_DIRS):
+        if owner and other and other.group(1) not in (owner, *PROJECT_DIRS) and not shared_source(repo, item):
             out.append(Finding(rule, path, f'{path}: Pfadfilter enthält fremden Bereich {item}'))
         flow = re.match(r'\.github/workflows/(.+)$', item)
         if flow and flow.group(1) not in called | {PurePosixPath(path).name}:
