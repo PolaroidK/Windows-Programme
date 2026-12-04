@@ -2,7 +2,7 @@
 
 # AblageLotse
 
-![Version 1.2](https://img.shields.io/badge/Version-1.2-996B45) ![Windows](https://img.shields.io/badge/Plattform-Windows-0078D6)
+![Version 1.3](https://img.shields.io/badge/Version-1.3-996B45) ![Windows](https://img.shields.io/badge/Plattform-Windows-0078D6)
 
 [Zurück zur Übersicht aller Windows-Programme](../../README.md)
 
@@ -108,7 +108,7 @@ Verschlüsselt wird mit GnuPG (AES-256) aus Git für Windows oder Gpg4win; fehlt
 
 ## Voraussetzungen und Installation
 
-[Installer für Version 1.1 herunterladen](https://github.com/PolaroidK/Windows-Programme/releases/download/ablage-lotse/v1.1/AblageLotse-Setup-1.1-win-x64.exe). Der Download aus dem privaten Repository erfordert eine GitHub-Anmeldung mit Zugriffsberechtigung. Der Installer lässt sich auch lokal bauen. Eine portable Ausgabe gibt es nicht. Ab Version 1.2 ist der Installer eine MSI (`AblageLotse-<Version>.msi`); sie installiert fest unter `C:\Program Files\Solvex\AblageLotse` und benötigt Administratorrechte. Eine frühere Installation bis Version 1.1 (Standardordner `C:\Program Files\AblageLotse`) entfernt die MSI dabei selbst. Die App läuft danach mit normalen Benutzerrechten. Windows 10/11 x64 und die enthaltene .NET-Laufzeit sind die Grundlage; GitHub-Funktionen benötigen zusätzlich [Git für Windows](https://git-scm.com/download/win); dessen GnuPG oder ein installiertes [Gpg4win](https://gpg4win.org/) verschlüsselt die Zugänge.
+[Installer für Version 1.3 herunterladen](https://github.com/PolaroidK/Windows-Programme/releases/download/ablage-lotse/v1.3/AblageLotse-1.3.msi); Brieftaube legt ihn auch automatisch in der Releases-Ablage ab. Der Download aus dem privaten Repository erfordert eine GitHub-Anmeldung mit Zugriffsberechtigung. Der Installer lässt sich auch lokal bauen. Eine portable Ausgabe gibt es nicht. Der Installer ist eine MSI (`AblageLotse-<Version>.msi`); sie installiert fest unter `C:\Program Files\Solvex\AblageLotse` und benötigt Administratorrechte. Eine frühere Installation bis Version 1.1 (Standardordner `C:\Program Files\AblageLotse`) entfernt die MSI dabei selbst. Die App läuft danach mit normalen Benutzerrechten. Windows 10/11 x64 und die enthaltene .NET-Laufzeit sind die Grundlage; GitHub-Funktionen benötigen zusätzlich [Git für Windows](https://git-scm.com/download/win); dessen GnuPG oder ein installiertes [Gpg4win](https://gpg4win.org/) verschlüsselt die Zugänge.
 
 ## Erste Schritte
 
@@ -131,7 +131,7 @@ pwsh -NoProfile -File project/tools/dotnet-tests/Test-Stufen.ps1 -Bereich ablage
 dotnet build project/ablage-lotse/installer/AblageLotse.Installer.wixproj -c Release -o build/ablage-lotse/delivery
 ```
 
-Stufe 2 führt Fachtests und unsichtbare WPF-Prüfungen aus. Quellen liegen unter `project/ablage-lotse/`, Bauzwischenstände unter `build/ablage-lotse/`. Der MSI-Build erzeugt `build/ablage-lotse/delivery/AblageLotse-1.2.msi`; eine Veröffentlichung löst er nicht aus. Beauftragte fertige Auslieferungen werden getrennt davon im Ordner `Releases\Windows\AblageLotse` der eigenen Dokumente abgelegt. Frische geprüfte Screenshots aus `build/ablage-lotse/screenshots/` werden nach `project/ablage-lotse/docs/screenshots/` übernommen. Der Windows-Releaseworkflow wurde für Version 1.1 erfolgreich ausgeführt; weitere Veröffentlichungen bleiben ein eigener Schritt.
+Stufe 2 führt Fachtests und unsichtbare WPF-Prüfungen aus. Quellen liegen unter `project/ablage-lotse/`, Bauzwischenstände unter `build/ablage-lotse/`. Der MSI-Build erzeugt `build/ablage-lotse/delivery/AblageLotse-<Version>.msi`; eine Veröffentlichung löst er nicht aus. Veröffentlicht wird nur auf GitHub; Brieftaube legt den Release im Ordner `Releases\Windows\AblageLotse` der eigenen Dokumente ab. Frische geprüfte Screenshots aus `build/ablage-lotse/screenshots/` werden nach `project/ablage-lotse/docs/screenshots/` übernommen.
 
 Der lokale Release-Build benötigt weder private Archivdaten noch GitHub-Secrets oder Signierschlüssel. Die MSI wird derzeit ohne Authenticode-Signierung erzeugt; eine offizielle Signieridentität ist nicht eingerichtet. Ein frischer Checkout benötigt die genannten Werkzeuge und Zugriff auf die deklarierten NuGet-Pakete. Der Datenzugriff in der gestarteten App setzt weiterhin einen eigenen zugänglichen privaten Datenklon und dessen bestehende Git-Anmeldung voraus.
 

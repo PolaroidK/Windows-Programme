@@ -1,5 +1,9 @@
 # Änderungen
 
+## Version 1.3 – 4. Dezember 2026
+
+- Zugänge: Archive mit globalem pax-Kopfeintrag (etwa aus Python oder `git archive`) werden gelesen; bisher brach das Abgleichen mit „unzulässiger Eintrag“ ab.
+
 ## Version 1.2 – 4. Dezember 2026
 
 - Eingang und Archiv sind feste, bei Bedarf angelegte Sonderordner: Sie funktionieren auch, wenn das Datenarchiv sie leer nicht enthält.
