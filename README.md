@@ -1,4 +1,4 @@
-<p align="center"><img src="project/docs/header.png" alt="Windows-Programme: AblageLotse, MD ReadEdit, SprecherAI, UpdateChecker und Brieftaube" width="100%"></p>
+<p align="center"><img src="project/assets/header.png" alt="Windows-Programme: AblageLotse, MD ReadEdit, SprecherAI, UpdateChecker und Brieftaube" width="100%"></p>
 
 # Windows-Programme
 
@@ -39,10 +39,10 @@ Push-Location project/brieftaube; dotnet build installer/Brieftaube.Installer.wi
 
 Die Ausgaben liegen unter `build/<bereich>/`. Die veröffentlichten Versionen wurden auf GitHub gebaut und geprüft; lokale Änderungen nach einem Versions-Tag sind davon getrennt zu beurteilen. Weiterführend: [AblageLotse](project/ablage-lotse/docs/ENTWICKLUNG.md), [SprecherAI](project/sprecherai/docs/ENTWICKLUNG.md), [UpdateChecker](project/update-checker/docs/ENTWICKLUNG.md), [Brieftaube](project/brieftaube/docs/ENTWICKLUNG.md) und [MD ReadEdit](project/md-readedit/docs/ENTWICKLUNG.md).
 
-Releases werden nur auf GitHub gebaut und veröffentlicht. Releases-Ablage: Brieftaube ruft den veröffentlichten GitHub-Release nach `<Dokumente>\Releases\Windows\<Product>\` ab; lokale Builds bleiben unter `build/<bereich>/`. Die [GitHub-Anleitung](project/docs/GITHUB.md) erklärt die bereichsbezogenen Abläufe und Ausnahmen.
+Releases werden nur auf GitHub gebaut und veröffentlicht. Releases-Ablage: Brieftaube ruft den veröffentlichten GitHub-Release nach `<Dokumente>\Releases\Windows\<Product>\` ab; lokale Builds bleiben unter `build/<bereich>/`. Die [gemeinsame Entwicklungsanleitung](project/docs/ENTWICKLUNG.md) beschreibt Stammprüfung, Teststufen, gemeinsame Bausteine, Workflows und den Release-Ablauf.
 
 ## Hilfe, Mitwirken und Lizenz
 
-Die jeweiligen Bereichsübersichten verlinken Bedienung und Fehlerhilfe. Fehler mit Bereich, Version und nachvollziehbaren Schritten melden; keine Zugangsdaten oder persönlichen Dokumente beilegen. Änderungen mit dem Maintainer abstimmen und die relevanten lokalen Prüfungen ausführen. Der Agenteneinstieg und die Regeln stehen in [AGENTS.md](AGENTS.md) und [agent-rules.json](agent-rules.json).
+Die jeweiligen Bereichsübersichten verlinken Bedienung und Fehlerhilfe. Fehler mit Bereich, Version und nachvollziehbaren Schritten melden; keine Zugangsdaten oder persönlichen Dokumente beilegen. Änderungen mit dem Maintainer abstimmen und die relevanten lokalen Prüfungen ausführen. Sicherheitslücken bitte nach der [Sicherheitsrichtlinie](SECURITY.md) privat melden. Der Agenteneinstieg und die Regeln stehen in [AGENTS.md](AGENTS.md) und [agent-rules.json](agent-rules.json).
 
 Für den eigenen Quellcode der fünf Programme ist derzeit keine allgemeine Lizenzfreigabe festgelegt. Enthaltene Drittanbieter behalten ihre jeweiligen Lizenzen; die Hinweise stehen in den Produktbereichen. Verantwortlich ist Solvex ([PolaroidK](https://github.com/PolaroidK)).

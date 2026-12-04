@@ -1,0 +1,20 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="src/SprecherAI.App/SprecherAI.App.csproj" />
+    <Project Path="src/SprecherAI.Application/SprecherAI.Application.csproj" />
+    <Project Path="src/SprecherAI.Domain/SprecherAI.Domain.csproj" />
+    <Project Path="src/SprecherAI.Engine.ElevenLabs/SprecherAI.Engine.ElevenLabs.csproj" />
+    <Project Path="src/SprecherAI.Infrastructure/SprecherAI.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SprecherAI.Tests/SprecherAI.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/ScreenshotCapture/ScreenshotCapture.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,11 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/tests/">
+    <Project Path="tests/UpdateChecker.Tests/UpdateChecker.Tests.csproj" />
+  </Folder>
+  <Project Path="src/UpdateChecker/UpdateChecker.csproj" />
+</Solution>

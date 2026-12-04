@@ -28,7 +28,7 @@ Das Repository klonen und die folgenden Befehle im Repository-Stamm ausführen.
 | `project/update-checker/src/UpdateChecker/Assets` | Unveränderte Logoquellen für Anwendung, README und Setup |
 | `project/update-checker/src/UpdateChecker/Styles/Theme.xaml` | Gemeinsames Design mit Bahnschrift |
 | `project/update-checker/tests/UpdateChecker.Tests` | xUnit-Tests der Stufen 1 bis 3 mit synthetischen Paketen, simuliertem HTTP und echten WPF-Fenstern |
-| `project/update-checker/tools` | Strukturprüfung und Teststufen 1 bis 3 über den Baustein dotnet-tests |
+| `project/update-checker/tools` | `test.ps1`: Teststufen 1 bis 3 über den Baustein dotnet-tests |
 | `project/update-checker/installer` | WiX-Projekt der MSI |
 | `project/update-checker/licenses` | Unveränderte Microsoft-Texte aus den offiziellen Laufzeitpaketen 10.0.14 |
 | `project/update-checker/docs/screenshots` | Echte Vorschau mit synthetischen Beispieldaten |
@@ -53,9 +53,9 @@ pwsh project/tools/dotnet-tests/Test-Stufen.ps1 -Bereich update-checker -Stufe 3
 pwsh project/tools/dotnet-tests/Test-Stufen.ps1 -Bereich update-checker -Stufe 4
 ```
 
-Das einzige Testprojekt ist `tests/UpdateChecker.Tests/` (xUnit); jeder Test trägt genau eine Kategorie (`[Trait("Category", …)]`). `tools/test.ps1` führt die Strukturprüfung und die Stufen 1, 2 und 3 mit `-Alle` nacheinander aus.
+Das einzige Testprojekt ist `tests/UpdateChecker.Tests/` (xUnit); jeder Test trägt genau eine Kategorie (`[Trait("Category", …)]`). `tools/test.ps1` führt die Stufen 1, 2 und 3 mit `-Alle` nacheinander aus.
 
-- Stufe 1 (`Grundlagen`): Einstellungen speichern und laden, beschädigte Einstellungen, DPAPI-geschützte Anmeldung ohne Klartext sowie die Übernahme der Daten aus Version 1.0 nach `de.solvex.updatechecker`.
+- Stufe 1 (`Grundlagen`): Einstellungen speichern und laden, beschädigte Einstellungen, DPAPI-geschützte Anmeldung ohne Klartext sowie die Übernahme der Daten aus Version 1.0 nach `de.solvex.updatechecker`; dazu die bereichseigenen Eingaben (Projektdateien, Logo, Installerdefinition, Vorschau, `global.json`, `NuGet.Config`) und dass neben den Quellen weder persönliche Einstellungen, Token-Dateien noch Build-Ausgaben in `bin/` oder `obj/` liegen.
 - Stufe 2 (`Grundtest`): ein Abgleich im echten Hauptfenster mit synthetischen App-/Watch-Paketen und simuliertem Solvex, danach ein Neustart mit demselben Profil, in dem Einstellungen und gemerkte Anmeldung erhalten bleiben und der Abgleich erneut gelingt.
 - Stufe 3 (`Funktion:<einheit>`): wählt über `testplan.json` gegen `TEST_BASIS`, sonst `origin/main`, die Einheiten `abgleich` (Versionsvergleich, Windows-Katalog, APK-Manifeste, App-/Watch-Zuordnung), `solvex` (Anmeldung, Tokenerneuerung, Paginierung, Fehler ohne Antwortinhalte, Abbruch), `filter` (Ergebnisfilter) und `oberflaeche` (Eingabefelder, Kontrast, Tabellenlayout, Navigation und Suche). `-Alle` wählt alle Einheiten.
 - Stufe 4 (`Abnahme`): baut mit dem Baustein windows-release (`project/tools/windows-release/Test-WindowsInstaller.ps1`) die MSI der Version 0.0.1 und der aktuellen Version. Installiert, aktualisiert und deinstalliert wird nur auf einem gehosteten GitHub-Runner; lokal endet die Stufe nach dem Bau mit einem Hinweis.

@@ -62,4 +62,4 @@ Beiträge vorab mit dem Maintainer abstimmen und passende Funktionstests mitlief
 
 ## Lizenz und Verantwortliche
 
-Maintainer: [PolaroidK](https://github.com/PolaroidK). Für den eigenen Quellcode ist keine Lizenzfreigabe hinterlegt. Die Lizenz und Drittanbieterhinweise der mitgelieferten .NET-Laufzeit liegen unter [project/update-checker/licenses](licenses/) und werden im Programmordner unter `Lizenzen/` mitinstalliert.
+Maintainer: [PolaroidK](https://github.com/PolaroidK). Für den eigenen Quellcode ist keine Lizenzfreigabe hinterlegt. Die [Drittanbieterhinweise](THIRD_PARTY_NOTICES.md) nennen die mitgelieferte .NET-Laufzeit; ihre Lizenztexte liegen unter [licenses](licenses/) und werden im Programmordner unter `Lizenzen/` mitinstalliert.

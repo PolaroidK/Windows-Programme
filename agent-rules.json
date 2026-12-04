@@ -1413,16 +1413,7 @@
           "project/tools/release_assets.py mit project/tools/test_release_assets.py (Baustein release-abgleich): gleicht im Job publish der Release-Workflows aller fünf Bereiche nach gh release create die veröffentlichte MSI mit der gebauten Datei ab; Abweichungen, fehlende oder zusätzliche Assets lassen den Lauf fehlschlagen.",
           "project/tools/select_tests.py mit project/tools/test_select_tests.py: pfadbezogene Testauswahl (Baustein testauswahl) für alle fünf Bereiche; jeder Bereich führt seine Einheiten in project/<bereich>/testplan.json; die Prüfworkflows der Bereiche nehmen die Datei in ihre Pfadfilter auf.",
           "project/tools/dotnet-tests/Test-Stufen.ps1 und Test-DotnetStufen.ps1 (Baustein dotnet-tests) mit project/tools/windows-release/Test-WindowsInstaller.ps1 und Test-WindowsInstallerProbe.ps1 (Baustein windows-release): Teststufen 1 bis 4 nach Kategorien und testplan.json sowie MSI-Installerprüfung für alle fünf Bereiche; die Prüf- und Release-Workflows der Bereiche rufen ihn auf; geprüft im Job windows_werkzeuge von .github/workflows/repository-check.yml.",
-          "project/docs/GITHUB.md: gemeinsame Beschreibung von Repository, Prüf- und Releasewegen; project/docs/header.png mit Quelle project/docs/header.svg: Kopfbild der README."
-        ],
-        "sections": []
-      },
-      {
-        "title": "Benannte Abweichungen",
-        "content": [
-          "shared_building_blocks: Der Baustein kopfbild (render-header.mjs) fehlt. Grund: Bestand vor Standardversion 9. Abbau: auf Auftrag.",
-          "project_directory_standard.file_catalog.repository_root: SECURITY.md fehlt im Stamm, obwohl UpdateChecker Solvex-Konten anmeldet. Grund: Bestand vor Standardversion 9. Abbau: auf Auftrag.",
-          "project_directory_standard.document_names.repository_level und file_catalog.project_level: Das gemeinsame Dokument heißt project/docs/GITHUB.md statt project/docs/ENTWICKLUNG.md; das Kopfbild liegt als project/docs/header.png und header.svg unter project/docs/ statt unter project/assets/. Grund: Bestand vor Standardversion 9. Abbau: auf Auftrag."
+          "project/docs/ENTWICKLUNG.md: gemeinsame Entwicklungsanleitung mit Voraussetzungen, Stammprüfung, Teststufen und Bausteinen, Workflows, Secrets und Release-Ablauf. project/tools/render-header.mjs (Baustein kopfbild) erzeugt project/assets/header.png, das Kopfbild der README, aus project/assets/header.html; die Quelle bindet die Produktlogos aus den fünf Bereichen ein. SECURITY.md im Stamm: Geltung und privater Meldeweg für UpdateChecker (Solvex-Anmeldung) und Brieftaube (GitHub-Anmeldung)."
         ],
         "sections": []
       }
@@ -1524,7 +1515,7 @@
           "title": "Bereich und Auslieferung",
           "content": [
             "Produkt: MD ReadEdit. Bereichswurzel: project/md-readedit/.",
-            "Komponenten: project/md-readedit/src/MDReadEdit/ (Anwendung), tests/MDReadEdit.UnitTests/ (xUnit, Stufen 2 und 3), testplan.json, installer/MDReadEdit.Installer.wixproj mit installer/Package.wxs, installer/licenses/ und dem WebView2-Bootstrapper installer/prerequisites/MicrosoftEdgeWebView2Setup.exe (SHA-256 im WiX-Projekt festgelegt). Die MSI registriert „Öffnen mit“ für .md, .markdown und .json über die ProgIDs de.solvex.mdreadedit.markdown und de.solvex.mdreadedit.json (OpenWithProgids, keine globale Standard-App).",
+            "Komponenten: project/md-readedit/src/MDReadEdit/ (Anwendung), tests/MDReadEdit.UnitTests/ (xUnit, Stufen 2 und 3), testplan.json, installer/MDReadEdit.Installer.wixproj mit installer/Package.wxs und dem WebView2-Bootstrapper installer/prerequisites/MicrosoftEdgeWebView2Setup.exe (SHA-256 im WiX-Projekt festgelegt) sowie THIRD_PARTY_NOTICES.md mit licenses/. Die MSI registriert „Öffnen mit“ für .md, .markdown und .json über die ProgIDs de.solvex.mdreadedit.markdown und de.solvex.mdreadedit.json (OpenWithProgids, keine globale Standard-App).",
             "Versionsstelle: project/md-readedit/Directory.Build.props, <Version>.",
             "Release-Titel: „MD ReadEdit <Version>“. Auslieferung: unsignierte MSI MDReadEdit-<Version>.msi aus installer/MDReadEdit.Installer.wixproj (WiX), Installation für alle Benutzer nach C:\\Program Files\\Solvex\\MD ReadEdit, Hersteller Solvex.",
             "Fester UpgradeCode der MSI: {9695EDCB-6CAC-4C45-B6A7-826346CA6E8B}; er bleibt für alle Versionen gleich. Übergang: Eine frühere Inno-Setup-Installation bis Version 1.0 wird über den UninstallString unter HKLM (64 und 32 Bit) …\\Uninstall\\{92336C9A-E40E-4E81-AB47-5A20AA845EB8}_is1 gefunden und vor der Installation still entfernt (/VERYSILENT /SUPPRESSMSGBOXES /NORESTART; gewartet wird, bis der Eintrag verschwunden ist; nicht bei Deinstallation).",
@@ -1585,13 +1576,6 @@
             "Die Installation selbst wird ausschließlich in Stufe 4 (project/tools/windows-release/Test-WindowsInstaller.ps1) auf wegwerfbaren GitHub-hosted Windows-Runnern geprüft; lokal keine Probeinstallation am produktiven Rechner. Ein konfigurierter CI-Schritt ist noch kein bestandener Lauf."
           ],
           "sections": []
-        },
-        {
-          "title": "Benannte Abweichungen",
-          "content": [
-            "project_directory_standard.document_names.product_root: Die Lizenztexte liegen unter project/md-readedit/installer/licenses/ statt unter licenses/ in der Bereichswurzel. Grund: Bestand vor Standardversion 9. Abbau: auf Auftrag."
-          ],
-          "sections": []
         }
       ]
     },
@@ -1603,7 +1587,7 @@
           "title": "Bereich und Auslieferung",
           "content": [
             "Produkt: SprecherAI. Bereichswurzel: project/sprecherai/.",
-            "Komponenten: project/sprecherai/SprecherAI.sln mit src/SprecherAI.App/, src/SprecherAI.Application/, src/SprecherAI.Domain/, src/SprecherAI.Engine.ElevenLabs/ und src/SprecherAI.Infrastructure/, tests/SprecherAI.Tests/ (xUnit, Stufen 1 bis 3; Einheiten stimmen, erzeugung, api, audio, beitraege und wiedergabe nach testplan.json), installer/SprecherAI.Installer.wixproj mit installer/Package.wxs, assets/branding/, licenses/ sowie tools/prepare-mp3rgain.ps1, tools/Capture-Screenshot.ps1 und tools/ScreenshotCapture/.",
+            "Komponenten: project/sprecherai/SprecherAI.slnx mit src/SprecherAI.App/, src/SprecherAI.Application/, src/SprecherAI.Domain/, src/SprecherAI.Engine.ElevenLabs/ und src/SprecherAI.Infrastructure/, tests/SprecherAI.Tests/ (xUnit, Stufen 1 bis 3; Einheiten stimmen, erzeugung, api, audio, beitraege und wiedergabe nach testplan.json), installer/SprecherAI.Installer.wixproj mit installer/Package.wxs und den Installer-Beilagen installer/ANLEITUNG.txt und installer/INSTALL-LICENSE.txt, assets/branding/, licenses/ sowie tools/prepare-mp3rgain.ps1, tools/Capture-Screenshot.ps1 und tools/ScreenshotCapture/.",
             "Versionsstelle: project/sprecherai/Directory.Build.props, <Version>.",
             "Release-Titel: „SprecherAI <Version>“. Auslieferung: unsignierte MSI SprecherAI-<Version>.msi aus installer/SprecherAI.Installer.wixproj (WiX), Installation für alle Benutzer nach C:\\Program Files\\Solvex\\SprecherAI, Hersteller Solvex.",
             "Fester UpgradeCode der MSI: {2EB6A9B4-E156-4E2E-8A99-C963A3A4A94B}; er bleibt für alle Versionen gleich. Übergang: Eine frühere Inno-Setup-Installation bis Version 1.0 wird über den UninstallString unter HKLM (64 und 32 Bit) …\\Uninstall\\{D72BC85D-8440-43B2-985A-642CC1A12B8C}_is1 gefunden und vor der Installation still entfernt (/VERYSILENT /SUPPRESSMSGBOXES /NORESTART; gewartet wird, bis der Eintrag verschwunden ist; nicht bei Deinstallation).",
@@ -1676,14 +1660,6 @@
             "Installation und Deinstallation dürfen nur auf einem frischen gehosteten GitHub-Runner geprüft werden."
           ],
           "sections": []
-        },
-        {
-          "title": "Benannte Abweichungen",
-          "content": [
-            "project_directory_standard.file_catalog.product_root (Technikdateien .NET): Die Projektmappe heißt project/sprecherai/SprecherAI.sln statt SprecherAI.slnx. Grund: Bestand vor Standardversion 9. Abbau: auf Auftrag.",
-            "project_directory_standard.file_catalog.product_docs: Die Installer-Beilage project/sprecherai/docs/ANLEITUNG.txt liegt unter docs/ statt unter installer/; installer/Package.wxs verwendet diesen Pfad. Grund: Bestand vor Standardversion 9. Abbau: auf Auftrag."
-          ],
-          "sections": []
         }
       ]
     },
@@ -1695,11 +1671,11 @@
           "title": "Bereich und Auslieferung",
           "content": [
             "Produkt: UpdateChecker. Bereichswurzel: project/update-checker/.",
-            "Komponenten: project/update-checker/UpdateChecker.sln mit src/UpdateChecker/ (Anwendung), tests/UpdateChecker.Tests/ (xUnit, Stufen 1 bis 3), installer/UpdateChecker.Installer.wixproj mit installer/Package.wxs, licenses/ sowie tools/test.ps1 und tools/check-structure.ps1.",
+            "Komponenten: project/update-checker/UpdateChecker.slnx mit src/UpdateChecker/ (Anwendung), tests/UpdateChecker.Tests/ (xUnit, Stufen 1 bis 3; die bereichseigenen Eingaben und die Trennung persönlicher Daten prüft Stufe 1), installer/UpdateChecker.Installer.wixproj mit installer/Package.wxs, THIRD_PARTY_NOTICES.md mit licenses/ sowie tools/test.ps1.",
             "Versionsstelle: project/update-checker/Directory.Build.props, <Version>.",
             "Release-Titel: „UpdateChecker <Version>“. Auslieferung: unsignierte MSI UpdateChecker-<Version>.msi aus installer/UpdateChecker.Installer.wixproj (WiX), Installation für alle Benutzer nach C:\\Program Files\\Solvex\\UpdateChecker, Hersteller Solvex.",
             "Fester UpgradeCode der MSI: {8899D256-274B-4E38-AD8E-0EC2BC55A1A6}; er bleibt für alle Versionen gleich. Übergang: Eine frühere Inno-Setup-Installation bis Version 1.0 wird über den UninstallString unter HKCU …\\Uninstall\\{BD84E0AC-1BBC-4DCF-A110-E3C7EC0C95CE}_is1 (Entfernen im Benutzerkontext, Impersonate=yes) gefunden und vor der Installation still entfernt (/VERYSILENT /SUPPRESSMSGBOXES /NORESTART; gewartet wird, bis der Eintrag verschwunden ist; nicht bei Deinstallation).",
-            "Kennung und Hersteller: Kennung de.solvex.updatechecker für Datenordner %LOCALAPPDATA%\\de.solvex.updatechecker mit DPAPI-Tokendatei (übernimmt beim ersten Start %LOCALAPPDATA%\\UpdateChecker), User-Agent de.solvex.updatechecker/<Version>; Hersteller Solvex (Company in Directory.Build.props und AppPublisher im Installer); Installation unter C:\\Program Files\\Solvex\\UpdateChecker. Die Installer-AppId bleibt unverändert; das Setup entfernt eine frühere Installation derselben AppId in einem anderen Ordner.",
+            "Kennung und Hersteller: Kennung de.solvex.updatechecker für Datenordner %LOCALAPPDATA%\\de.solvex.updatechecker mit DPAPI-Tokendatei (übernimmt beim ersten Start %LOCALAPPDATA%\\UpdateChecker), User-Agent de.solvex.updatechecker/<Version>; Hersteller Solvex (Company in Directory.Build.props und Manufacturer im Installer); Installation unter C:\\Program Files\\Solvex\\UpdateChecker. Eine frühere Installation entfernt die MSI selbst (siehe Übergang).",
             "Releases-Ablage: Brieftaube ruft den veröffentlichten GitHub-Release nach <Dokumente>\\Releases\\Windows\\UpdateChecker\\ ab; lokale Builds bleiben unter build/update-checker/.",
             "Kopplungen: keine an andere Bereiche; nutzt die gemeinsamen Quellen nach repository_rules. Fachlich gekoppelt an den Katalog und die Anmeldung von Solvex."
           ],
@@ -1721,17 +1697,8 @@
           "title": "Ergänzende Auslieferungsverträge",
           "content": [
             "Das Logo unter project/update-checker/src/UpdateChecker/Assets/ bleibt für Anwendung und Installer erhalten.",
-            "Die beauftragte Auslieferung ist ausschließlich die feste Setup-EXE; keine portable Ausgabe oder PDB-, ZIP-, JSON- oder Prüfsummenbeilagen. Erforderliche Laufzeitlizenzen werden mitinstalliert.",
+            "Die Auslieferung ist ausschließlich die unsignierte MSI <ReleaseAsset>; keine portable Ausgabe oder PDB-, ZIP-, JSON- oder Prüfsummenbeilagen. Erforderliche Laufzeitlizenzen werden mitinstalliert.",
             "Vor Abschluss betroffener Änderungen project/update-checker/tools/test.ps1 und den lokalen Installer-Build prüfen."
-          ],
-          "sections": []
-        },
-        {
-          "title": "Benannte Abweichungen",
-          "content": [
-            "project_directory_standard.file_catalog.product_root (Technikdateien .NET): Die Projektmappe heißt project/update-checker/UpdateChecker.sln statt UpdateChecker.slnx. Grund: Bestand vor Standardversion 9. Abbau: auf Auftrag.",
-            "project_directory_standard.document_names.product_root: project/update-checker/licenses/ besteht ohne THIRD_PARTY_NOTICES.md in der Bereichswurzel. Grund: Bestand vor Standardversion 9. Abbau: auf Auftrag.",
-            "shared_building_blocks und file_catalog.product_root (tools/): tools/check-structure.ps1 ist eine bereichseigene Strukturprüfung neben der Stammprüfung. Grund: Bestand vor Standardversion 9. Abbau: auf Auftrag."
           ],
           "sections": []
         }

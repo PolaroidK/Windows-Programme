@@ -61,7 +61,7 @@
         <Exclude Files="$(var.PublishDir)SprecherAI.App.exe" />
       </Files>
       <File Source="$(var.AreaDir)\THIRD_PARTY_NOTICES.md" />
-      <File Source="$(var.AreaDir)\docs\ANLEITUNG.txt" />
+      <File Source="$(var.AreaDir)\installer\ANLEITUNG.txt" />
       <File Source="$(var.AreaDir)\installer\INSTALL-LICENSE.txt" />
       <Files Directory="LICENSEFOLDER" Include="$(var.AreaDir)\licenses\*.txt" />
     </ComponentGroup>

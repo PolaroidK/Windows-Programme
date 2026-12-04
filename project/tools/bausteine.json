@@ -29,6 +29,16 @@
       ]
     },
     {
+      "name": "kopfbild",
+      "leading": "Apps-Normal",
+      "files": [
+        {
+          "path": "project/tools/render-header.mjs",
+          "sha256": "7a57e18974f6815469e9beb5129a2dea3f5eab3301284c9468b77e78d0efe06f"
+        }
+      ]
+    },
+    {
       "name": "release-abgleich",
       "leading": "Apps-Normal",
       "files": [

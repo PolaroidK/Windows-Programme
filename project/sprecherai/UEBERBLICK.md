@@ -67,7 +67,7 @@ Versionshinweise stehen im [Änderungsprotokoll](CHANGELOG.md).
 
 Audio-Tags werden mit dem Text an ElevenLabs übertragen. Die Erzeugung benötigt Internetzugriff und wird gemäß dem Konto abgerechnet. Verfügbare Stimmen und Modelle richten sich nach Konto und Angebot des Dienstes.
 
-Für einen zusammengesetzten Beitrag oben **Beitrag zusammenstellen** öffnen. Unter **Jingle-Bibliothek** Dateien importieren und zum Ablauf hinzufügen. **Sprachbeitrag hinzufügen** legt einen Teil mit eigenem Text, eigener Stimme und Modell an; **Aktuelle Aufnahme** übernimmt die Aufnahme des Hauptfensters. Nach dem Anordnen Übergänge einstellen, den Beitrag vorhören und exportieren. **Speichern** erhält den Ablauf für spätere Sendungen. Die ausführliche Bedienung steht in der [Kurzanleitung](docs/ANLEITUNG.txt).
+Für einen zusammengesetzten Beitrag oben **Beitrag zusammenstellen** öffnen. Unter **Jingle-Bibliothek** Dateien importieren und zum Ablauf hinzufügen. **Sprachbeitrag hinzufügen** legt einen Teil mit eigenem Text, eigener Stimme und Modell an; **Aktuelle Aufnahme** übernimmt die Aufnahme des Hauptfensters. Nach dem Anordnen Übergänge einstellen, den Beitrag vorhören und exportieren. **Speichern** erhält den Ablauf für spätere Sendungen. Die ausführliche Bedienung steht in der [Kurzanleitung](installer/ANLEITUNG.txt).
 
 **Singen (experimentell)** fügt `[sings]` ein. Das Ergebnis hängt von Stimme und Kontext ab; feste Melodien oder musikalische Begleitung werden nicht garantiert. Fertige Jingles können unabhängig davon importiert werden.
 
@@ -101,7 +101,7 @@ isolierte UI-Prüfungen, Paketinhalt und Fork-Konfiguration stehen in der
 
 ## Hilfe und Mitwirken
 
-- [Bedienungsanleitung, Daten und Fehlerhilfe](docs/ANLEITUNG.txt)
+- [Bedienungsanleitung, Daten und Fehlerhilfe](installer/ANLEITUNG.txt)
 - [Dienst- und Modellübersicht](docs/MODELLE.md)
 - [Änderungen](CHANGELOG.md)
 - Fehler und Beiträge mit dem Verantwortlichen abstimmen: Version, reproduzierbare Schritte und bereinigte Diagnoseinformationen nennen; keine API-Schlüssel oder persönlichen Texte veröffentlichen.

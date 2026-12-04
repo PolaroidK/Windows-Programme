@@ -64,7 +64,7 @@
       <Files Include="$(var.PublishDir)**">
         <Exclude Files="$(var.PublishDir)MDReadEdit.exe" />
       </Files>
-      <Files Directory="LICENSEFOLDER" Include="$(var.AreaDir)\installer\licenses\*.txt" />
+      <Files Directory="LICENSEFOLDER" Include="$(var.AreaDir)\licenses\*.txt" />
     </ComponentGroup>
 
     <!-- Dateitypkennungen nach Solvex-Kennung: de.solvex.mdreadedit.markdown und de.solvex.mdreadedit.json. „Öffnen mit“

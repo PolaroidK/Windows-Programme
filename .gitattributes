@@ -24,4 +24,3 @@
 *.ogg binary
 # Unverändert übernommene Fremdlizenztexte behalten ihre ursprünglichen Leerzeichen.
 project/*/licenses/** -whitespace
-project/md-readedit/installer/licenses/** -whitespace
