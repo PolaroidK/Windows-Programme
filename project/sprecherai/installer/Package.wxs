@@ -1,0 +1,85 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <!-- Installation für alle Benutzer unter Programme\Solvex\SprecherAI. Projekte, Exporte und Einstellungen liegen unter
+       %ProgramData%\de.solvex.sprecherai und bleiben bei Update und Deinstallation erhalten. -->
+  <Package Name="$(var.ProductName)" Manufacturer="$(var.Manufacturer)" Version="$(var.ProductVersion)" UpgradeCode="2EB6A9B4-E156-4E2E-8A99-C963A3A4A94B" Language="1031" Codepage="1252" Scope="perMachine">
+    <MajorUpgrade DowngradeErrorMessage="Eine neuere Version von [ProductName] ist bereits installiert." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <Icon Id="AppIcon.ico" SourceFile="$(var.AreaDir)\assets\branding\SprecherAI.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <!-- Übergang vom früheren Inno-Setup (bis Version 1.0 unter Programme\SprecherAI): Es wird mit seinem eigenen Deinstallationsprogramm still
+         entfernt, damit kein zweiter Eintrag unter „Installierte Apps“ bleibt. Gesucht wird der Eintrag {D72BC85D-8440-43B2-985A-642CC1A12B8C}_is1 in der
+         64- und 32-Bit-Ansicht von HKLM sowie in HKCU (Installation nur für das Konto). Die erste Phase des
+         Inno-Deinstallationsprogramms kehrt vor dem eigentlichen Entfernen zurück; gewartet wird deshalb, bis sein Eintrag
+         verschwunden ist (höchstens eine Minute), damit es die gleichnamige neue Startmenüverknüpfung nicht nachträglich
+         löscht. Persönliche Daten bleiben erhalten; das Programm übernimmt sie beim ersten Start. -->
+    <StandardDirectory Id="System64Folder" />
+    <Property Id="OLDSETUPKEY" Value="HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\{D72BC85D-8440-43B2-985A-642CC1A12B8C}_is1" />
+    <Property Id="OLDUSERSETUPKEY" Value="HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\{D72BC85D-8440-43B2-985A-642CC1A12B8C}_is1" />
+    <Property Id="OLDSETUPUNINSTALL" Secure="yes">
+      <RegistrySearch Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\Uninstall\{D72BC85D-8440-43B2-985A-642CC1A12B8C}_is1" Name="UninstallString" Type="raw" Bitness="always64" />
+      <RegistrySearch Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\Uninstall\{D72BC85D-8440-43B2-985A-642CC1A12B8C}_is1" Name="UninstallString" Type="raw" Bitness="always32" />
+    </Property>
+    <Property Id="OLDUSERSETUPUNINSTALL" Secure="yes">
+      <RegistrySearch Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Uninstall\{D72BC85D-8440-43B2-985A-642CC1A12B8C}_is1" Name="UninstallString" Type="raw" />
+    </Property>
+    <CustomAction Id="RemoveOldSetup" Directory="System64Folder" Execute="deferred" Impersonate="no" Return="ignore"
+                  ExeCommand="&quot;[System64Folder]cmd.exe&quot; /d /c &quot;[OLDSETUPUNINSTALL] /VERYSILENT /SUPPRESSMSGBOXES /NORESTART&amp;for /l %i in (1,1,60) do @((reg query &quot;[OLDSETUPKEY]&quot; /reg:64||reg query &quot;[OLDSETUPKEY]&quot; /reg:32||exit /b 0)&gt;nul 2&gt;&amp;1&amp;ping -n 2 127.0.0.1&gt;nul)&quot;" />
+    <CustomAction Id="RemoveOldUserSetup" Directory="System64Folder" Execute="deferred" Impersonate="yes" Return="ignore"
+                  ExeCommand="&quot;[System64Folder]cmd.exe&quot; /d /c &quot;[OLDUSERSETUPUNINSTALL] /VERYSILENT /SUPPRESSMSGBOXES /NORESTART&amp;for /l %i in (1,1,60) do @((reg query &quot;[OLDUSERSETUPKEY]&quot;||exit /b 0)&gt;nul 2&gt;&amp;1&amp;ping -n 2 127.0.0.1&gt;nul)&quot;" />
+    <InstallExecuteSequence>
+      <Custom Action="RemoveOldSetup" After="InstallInitialize" Condition="OLDSETUPUNINSTALL AND NOT REMOVE" />
+      <Custom Action="RemoveOldUserSetup" After="RemoveOldSetup" Condition="OLDUSERSETUPUNINSTALL AND NOT REMOVE" />
+    </InstallExecuteSequence>
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="SOLVEXFOLDER" Name="Solvex">
+        <Directory Id="INSTALLFOLDER" Name="SprecherAI">
+          <Directory Id="LICENSEFOLDER" Name="licenses" />
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+    <!-- Gemeinsamer Datenordner: alle Benutzer dürfen ändern; er bleibt bei der Deinstallation erhalten. -->
+    <StandardDirectory Id="CommonAppDataFolder">
+      <Directory Id="DATAFOLDER" Name="de.solvex.sprecherai">
+        <Directory Id="PROJECTSFOLDER" Name="projects" />
+        <Directory Id="LOGSFOLDER" Name="logs" />
+        <Directory Id="OUTPUTFOLDER" Name="output" />
+      </Directory>
+    </StandardDirectory>
+
+    <ComponentGroup Id="ApplicationFiles" Directory="INSTALLFOLDER">
+      <Component>
+        <File Id="ApplicationExe" Source="$(var.PublishDir)SprecherAI.App.exe" KeyPath="yes">
+          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="SprecherAI"
+                    Description="Sprache mit ElevenLabs erzeugen" WorkingDirectory="INSTALLFOLDER" Advertise="no" />
+        </File>
+      </Component>
+      <Files Include="$(var.PublishDir)**">
+        <Exclude Files="$(var.PublishDir)SprecherAI.App.exe" />
+      </Files>
+      <File Source="$(var.AreaDir)\THIRD_PARTY_NOTICES.md" />
+      <File Source="$(var.AreaDir)\docs\ANLEITUNG.txt" />
+      <File Source="$(var.AreaDir)\installer\INSTALL-LICENSE.txt" />
+      <Files Directory="LICENSEFOLDER" Include="$(var.AreaDir)\licenses\*.txt" />
+    </ComponentGroup>
+
+    <ComponentGroup Id="DataFolders">
+      <Component Id="DataFolder" Directory="DATAFOLDER" Permanent="yes" Guid="5B0E3F0B-6C7A-4E52-9C55-3D8E2A1F7B41">
+        <CreateFolder>
+          <PermissionEx Sddl="D:AI(A;OICI;0x1301bf;;;BU)(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICIIO;FA;;;CO)" />
+        </CreateFolder>
+      </Component>
+      <Component Id="ProjectsFolder" Directory="PROJECTSFOLDER" Permanent="yes" Guid="0F6B5A2E-8D1C-4B7E-A3F2-6E9D4C1B8A52"><CreateFolder /></Component>
+      <Component Id="LogsFolder" Directory="LOGSFOLDER" Permanent="yes" Guid="7C2D9E4A-1B3F-4A6C-8E5D-2F7A9B0C3D63"><CreateFolder /></Component>
+      <Component Id="OutputFolder" Directory="OUTPUTFOLDER" Permanent="yes" Guid="9E4F1A6B-3C5D-4E8F-A7B2-4D6C8E0F1A74"><CreateFolder /></Component>
+    </ComponentGroup>
+
+    <Feature Id="Main">
+      <ComponentGroupRef Id="ApplicationFiles" />
+      <ComponentGroupRef Id="DataFolders" />
+    </Feature>
+  </Package>
+</Wix>

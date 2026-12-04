@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using AblageLotse.Core;
 
 namespace AblageLotse.App;
 
@@ -39,6 +40,8 @@ internal sealed class PreviewPane : DockPanel, IDisposable
         {
             // Beim schnellen Blättern mit den Pfeiltasten werden Zwischenschritte nicht geladen.
             if (delay > TimeSpan.Zero) await Task.Delay(delay, token);
+            // Geschützte Dateien, auch Bilder, werden nie intern gelesen.
+            if (FileFormats.IsSensitive(path)) { text.Text = "Geschützter Inhalt. Bitte extern öffnen."; text.Visibility = Visibility.Visible; format.Text = "Geschützt"; return; }
             format.Text = "Vorschau wird geladen …";
             if (Pictures.Contains(Path.GetExtension(path)) && size <= 32 * 1024 * 1024)
             {

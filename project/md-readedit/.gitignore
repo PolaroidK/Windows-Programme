@@ -1,9 +1,0 @@
-/build/
-/dist/
-**/bin/
-**/obj/
-.vs/
-*.user
-__pycache__/
-*.py[cod]
-Standards für Github.json

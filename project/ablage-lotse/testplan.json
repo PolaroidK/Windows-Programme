@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "einheiten": {
+    "archiv": [
+      "src/AblageLotse.Core/ArchiveModel.cs",
+      "tests/AblageLotse.Tests/ArchivTests.cs",
+      "tests/AblageLotse.Tests/UmzugTests.cs",
+      "tests/AblageLotse.Tests/OrdnungTests.cs"
+    ],
+    "regeln": [
+      "src/AblageLotse.Core/RuleEngine.cs",
+      "tests/AblageLotse.Tests/RegelTests.cs"
+    ],
+    "papierkorb": [
+      "src/AblageLotse.Core/WindowsRecycleBin.cs",
+      "src/AblageLotse.Core/ArchiveRepository.Entries.cs",
+      "tests/AblageLotse.Tests/PapierkorbTests.cs"
+    ],
+    "verschieben": [
+      "src/AblageLotse.Core/ArchiveMoves.cs",
+      "src/AblageLotse.Core/ArchiveRepository.Entries.cs",
+      "tests/AblageLotse.Tests/VerschiebenTests.cs"
+    ],
+    "ordner": [
+      "src/AblageLotse.Core/ArchiveRepository.Entries.cs",
+      "tests/AblageLotse.Tests/OrdnerTests.cs"
+    ],
+    "kopie": [
+      "src/AblageLotse.Core/ArchiveRepository.Entries.cs",
+      "tests/AblageLotse.Tests/KopieTests.cs"
+    ],
+    "ansicht": [
+      "src/AblageLotse.Core/ArchiveBrowser.cs",
+      "tests/AblageLotse.Tests/AnsichtTests.cs"
+    ],
+    "namen": [
+      "src/AblageLotse.Core/ArchiveModel.cs",
+      "src/AblageLotse.Core/ArchiveRepository.cs",
+      "tests/AblageLotse.Tests/NamenTests.cs"
+    ],
+    "import": [
+      "src/AblageLotse.Core/ArchiveRepository.cs",
+      "src/AblageLotse.Core/ImportCatalog.cs",
+      "tests/AblageLotse.Tests/ImportTests.cs"
+    ],
+    "dokumente": [
+      "src/AblageLotse.Core/ContentReader.cs",
+      "src/AblageLotse.Reader/**",
+      "tests/AblageLotse.Tests/DokumentTests.cs"
+    ],
+    "leseprozess": [
+      "src/AblageLotse.Core/DocumentReaderClient.cs",
+      "src/AblageLotse.Reader/**",
+      "tests/AblageLotse.Tests/LeseprozessTests.cs"
+    ],
+    "ueberwachung": [
+      "src/AblageLotse.Core/ArchiveMonitor.cs",
+      "src/AblageLotse.Core/WatchedFolders.cs",
+      "tests/AblageLotse.Tests/UeberwachungTests.cs"
+    ],
+    "git": [
+      "src/AblageLotse.Core/GitService.cs",
+      "src/AblageLotse.Core/GitService.Sync.cs",
+      "src/AblageLotse.Core/GitStatusText.cs",
+      "tests/AblageLotse.Tests/GitTests.cs"
+    ],
+    "verlauf": [
+      "src/AblageLotse.Core/GitService.History.cs",
+      "tests/AblageLotse.Tests/VerlaufTests.cs"
+    ],
+    "favoriten": [
+      "src/AblageLotse.Core/Favorites.cs",
+      "tests/AblageLotse.Tests/FavoritenTests.cs"
+    ],
+    "suche": [
+      "src/AblageLotse.Core/ContentSearchIndex.cs",
+      "tests/AblageLotse.Tests/SucheTests.cs"
+    ],
+    "bearbeitung": [
+      "src/AblageLotse.Core/TextDocument.cs",
+      "src/AblageLotse.Core/AtomicFiles.cs",
+      "tests/AblageLotse.Tests/BearbeitungTests.cs"
+    ],
+    "oberflaeche": [
+      "src/AblageLotse.App/**",
+      "tests/AblageLotse.UiTests/**",
+      "tools/capture.ps1"
+    ],
+    "profil": [
+      "src/AblageLotse.Core/LegacyDataMigration.cs",
+      "tests/AblageLotse.Tests/ProfilTests.cs"
+    ]
+  },
+  "ignoriert": [
+    "docs/**",
+    "UEBERBLICK.md",
+    "CHANGELOG.md"
+  ]
+}

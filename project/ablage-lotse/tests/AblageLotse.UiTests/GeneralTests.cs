@@ -22,7 +22,7 @@ internal sealed class GeneralTests(MainWindow window) : MainWindowDriver(window)
             var background = new DrawingVisual(); using (var drawing = background.RenderOpen()) drawing.DrawRectangle((Brush)FindResource("CanvasBrush"), null, new Rect(0, 0, width, height));
             bitmap.Render(background); bitmap.Render(content);
             var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(bitmap));
-            using var output = File.Create(Path.Combine(settingsStore.DirectoryPath, name + ".png")); encoder.Save(output);
+            using var output = File.Create(Testarchiv.ImagePath(settingsStore.DirectoryPath, name)); encoder.Save(output);
         }
         Check(FontSize == 14 && Foreground is SolidColorBrush foreground && foreground.Color == ((SolidColorBrush)FindResource("TextBrush")).Color, "Designsystem nicht übernommen.");
         Check(RestoreCollectionsButton.IsEnabled, "Wiederherstellung ist nach dem Verbinden ohne vorherigen Vorgang gesperrt.");

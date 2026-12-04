@@ -4,7 +4,8 @@ namespace SprecherAI.Tests;
 
 public sealed class PlaybackSessionTests
 {
-    [Fact]
+    [Fact(DisplayName = "Pause und Fortsetzen behalten Quelle und Position, ohne neu zu laden")]
+    [Trait("Category", "Funktion:wiedergabe")]
     public void PauseAndResume_PreserveSourceAndExactPositionWithoutReloading()
     {
         var device = new FakeDevice();
@@ -29,7 +30,8 @@ public sealed class PlaybackSessionTests
         Assert.True(playback.CanPause);
     }
 
-    [Fact]
+    [Fact(DisplayName = "Erneutes Abspielen nach dem Ende beginnt von vorn, ohne die Quelle neu zu laden")]
+    [Trait("Category", "Funktion:wiedergabe")]
     public void ReplayAfterEnd_RestartsExistingSourceWithoutReloading()
     {
         var device = new FakeDevice();

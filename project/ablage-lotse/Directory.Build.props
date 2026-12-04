@@ -5,11 +5,12 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AnalysisLevel>latest</AnalysisLevel>
-    <Version>1.1</Version>
+    <Version>1.2</Version>
+    <ReleaseAsset>AblageLotse-$(Version).msi</ReleaseAsset>
     <FileVersion>$(Version)</FileVersion>
     <InformationalVersion>$(Version)</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
-    <Company>Alex</Company>
+    <Company>Solvex</Company>
     <Product>AblageLotse</Product>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)..\..\build\ablage-lotse\obj\$(MSBuildProjectName)\</BaseIntermediateOutputPath>

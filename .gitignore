@@ -13,3 +13,8 @@
 !**/.env.example
 **/*.user
 **/__pycache__/
+# Editor- und Agentenordner sowie lokale Konfiguration
+.vs/
+.vscode/
+.claude/
+.local/

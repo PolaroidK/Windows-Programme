@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "einheiten": {
+    "dateien": [
+      "src/MDReadEdit/TextFile.cs",
+      "tests/MDReadEdit.UnitTests/TextFileTests.cs"
+    ],
+    "links": [
+      "src/MDReadEdit/DocumentLinks.cs",
+      "src/MDReadEdit/MarkdownDocumentRenderer.cs",
+      "tests/MDReadEdit.UnitTests/DocumentLinksTests.cs"
+    ],
+    "json": [
+      "src/MDReadEdit/JsonDocumentRenderer.cs",
+      "src/MDReadEdit/JsonFieldLabels.cs",
+      "src/MDReadEdit/JsonEditorFormatter.cs",
+      "tests/MDReadEdit.UnitTests/JsonDocumentTests.cs"
+    ],
+    "editor": [
+      "src/MDReadEdit/MarkdownEditorCommands.cs",
+      "tests/MDReadEdit.UnitTests/MarkdownEditorTests.cs"
+    ],
+    "profil": [
+      "src/MDReadEdit/LegacyDataMigration.cs",
+      "tests/MDReadEdit.UnitTests/LegacyDataMigrationTests.cs"
+    ]
+  },
+  "ignoriert": [
+    "docs/**",
+    "UEBERBLICK.md",
+    "CHANGELOG.md"
+  ]
+}

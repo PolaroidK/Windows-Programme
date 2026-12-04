@@ -1,0 +1,104 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <!-- Installation für alle Benutzer unter Programme\Solvex\MD ReadEdit. Dokumente und Einstellungen
+       (%LOCALAPPDATA%\de.solvex.mdreadedit) liegen außerhalb und bleiben bei Update und Deinstallation erhalten. -->
+  <Package Name="$(var.ProductName)" Manufacturer="$(var.Manufacturer)" Version="$(var.ProductVersion)" UpgradeCode="9695EDCB-6CAC-4C45-B6A7-826346CA6E8B" Language="1031" Codepage="1252" Scope="perMachine">
+    <MajorUpgrade DowngradeErrorMessage="Eine neuere Version von [ProductName] ist bereits installiert." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <Icon Id="AppIcon.ico" SourceFile="$(var.AreaDir)\src\MDReadEdit\Assets\md-readedit.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <!-- Übergang vom früheren Inno-Setup (bis Version 1.0 unter Programme\MD ReadEdit): Es wird mit seinem eigenen Deinstallationsprogramm still
+         entfernt, damit kein zweiter Eintrag unter „Installierte Apps“ bleibt. Gesucht wird der Eintrag {92336C9A-E40E-4E81-AB47-5A20AA845EB8}_is1 in der
+         64- und 32-Bit-Ansicht von HKLM sowie in HKCU (Installation nur für das Konto). Die erste Phase des
+         Inno-Deinstallationsprogramms kehrt vor dem eigentlichen Entfernen zurück; gewartet wird deshalb, bis sein Eintrag
+         verschwunden ist (höchstens eine Minute), damit es die gleichnamige neue Startmenüverknüpfung nicht nachträglich
+         löscht. Persönliche Daten bleiben erhalten; das Programm übernimmt sie beim ersten Start. -->
+    <StandardDirectory Id="System64Folder" />
+    <Property Id="OLDSETUPKEY" Value="HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\{92336C9A-E40E-4E81-AB47-5A20AA845EB8}_is1" />
+    <Property Id="OLDUSERSETUPKEY" Value="HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\{92336C9A-E40E-4E81-AB47-5A20AA845EB8}_is1" />
+    <Property Id="OLDSETUPUNINSTALL" Secure="yes">
+      <RegistrySearch Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\Uninstall\{92336C9A-E40E-4E81-AB47-5A20AA845EB8}_is1" Name="UninstallString" Type="raw" Bitness="always64" />
+      <RegistrySearch Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\Uninstall\{92336C9A-E40E-4E81-AB47-5A20AA845EB8}_is1" Name="UninstallString" Type="raw" Bitness="always32" />
+    </Property>
+    <Property Id="OLDUSERSETUPUNINSTALL" Secure="yes">
+      <RegistrySearch Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Uninstall\{92336C9A-E40E-4E81-AB47-5A20AA845EB8}_is1" Name="UninstallString" Type="raw" />
+    </Property>
+    <CustomAction Id="RemoveOldSetup" Directory="System64Folder" Execute="deferred" Impersonate="no" Return="ignore"
+                  ExeCommand="&quot;[System64Folder]cmd.exe&quot; /d /c &quot;[OLDSETUPUNINSTALL] /VERYSILENT /SUPPRESSMSGBOXES /NORESTART&amp;for /l %i in (1,1,60) do @((reg query &quot;[OLDSETUPKEY]&quot; /reg:64||reg query &quot;[OLDSETUPKEY]&quot; /reg:32||exit /b 0)&gt;nul 2&gt;&amp;1&amp;ping -n 2 127.0.0.1&gt;nul)&quot;" />
+    <CustomAction Id="RemoveOldUserSetup" Directory="System64Folder" Execute="deferred" Impersonate="yes" Return="ignore"
+                  ExeCommand="&quot;[System64Folder]cmd.exe&quot; /d /c &quot;[OLDUSERSETUPUNINSTALL] /VERYSILENT /SUPPRESSMSGBOXES /NORESTART&amp;for /l %i in (1,1,60) do @((reg query &quot;[OLDUSERSETUPKEY]&quot;||exit /b 0)&gt;nul 2&gt;&amp;1&amp;ping -n 2 127.0.0.1&gt;nul)&quot;" />
+
+    <!-- WebView2 Runtime: Fehlt sie, richtet der mitgelieferte Microsoft-Bootstrapper sie still ein (Internet nötig);
+         scheitert das, bricht die Installation mit Rücknahme ab, wie bisher. -->
+    <Property Id="WEBVIEW2MACHINE">
+      <RegistrySearch Root="HKLM" Key="SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" Name="pv" Type="raw" Bitness="always64" />
+    </Property>
+    <Property Id="WEBVIEW2USER">
+      <RegistrySearch Root="HKCU" Key="Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" Name="pv" Type="raw" />
+    </Property>
+    <Binary Id="WebView2Setup" SourceFile="$(var.AreaDir)\installer\prerequisites\MicrosoftEdgeWebView2Setup.exe" />
+    <CustomAction Id="InstallWebView2" BinaryRef="WebView2Setup" ExeCommand="/silent /install" Execute="deferred" Impersonate="no" Return="check" />
+    <InstallExecuteSequence>
+      <Custom Action="RemoveOldSetup" After="InstallInitialize" Condition="OLDSETUPUNINSTALL AND NOT REMOVE" />
+      <Custom Action="RemoveOldUserSetup" After="RemoveOldSetup" Condition="OLDUSERSETUPUNINSTALL AND NOT REMOVE" />
+      <Custom Action="InstallWebView2" After="RemoveOldUserSetup" Condition="NOT WEBVIEW2MACHINE AND NOT WEBVIEW2USER AND NOT REMOVE" />
+    </InstallExecuteSequence>
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="SOLVEXFOLDER" Name="Solvex">
+        <Directory Id="INSTALLFOLDER" Name="MD ReadEdit">
+          <Directory Id="LICENSEFOLDER" Name="licenses" />
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <ComponentGroup Id="ApplicationFiles" Directory="INSTALLFOLDER">
+      <Component>
+        <File Id="ApplicationExe" Source="$(var.PublishDir)MDReadEdit.exe" KeyPath="yes">
+          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="MD ReadEdit"
+                    Description="Markdown und JSON lesen und bearbeiten" WorkingDirectory="INSTALLFOLDER" Advertise="no" />
+        </File>
+      </Component>
+      <Files Include="$(var.PublishDir)**">
+        <Exclude Files="$(var.PublishDir)MDReadEdit.exe" />
+      </Files>
+      <Files Directory="LICENSEFOLDER" Include="$(var.AreaDir)\installer\licenses\*.txt" />
+    </ComponentGroup>
+
+    <!-- Dateitypkennungen wie bisher: MDReadEdit.Markdown und MDReadEdit.Json bleiben unverändert, damit eine gewählte
+         Standard-App erhalten bleibt. „Öffnen mit“ wird ergänzt; die bestehende Standard-App wird nicht verändert. -->
+    <ComponentGroup Id="FileTypes" Directory="INSTALLFOLDER">
+      <Component Id="ProgIdMarkdown">
+        <RegistryKey Root="HKLM" Key="Software\Classes\MDReadEdit.Markdown">
+          <RegistryValue Type="string" Value="Markdown-Datei" KeyPath="yes" />
+          <RegistryValue Key="DefaultIcon" Type="string" Value="[INSTALLFOLDER]MDReadEdit.exe,0" />
+          <RegistryValue Key="shell\open\command" Type="string" Value="&quot;[INSTALLFOLDER]MDReadEdit.exe&quot; &quot;%1&quot;" />
+        </RegistryKey>
+      </Component>
+      <Component Id="ProgIdJson">
+        <RegistryKey Root="HKLM" Key="Software\Classes\MDReadEdit.Json">
+          <RegistryValue Type="string" Value="JSON-Datei" KeyPath="yes" />
+          <RegistryValue Key="DefaultIcon" Type="string" Value="[INSTALLFOLDER]MDReadEdit.exe,0" />
+          <RegistryValue Key="shell\open\command" Type="string" Value="&quot;[INSTALLFOLDER]MDReadEdit.exe&quot; &quot;%1&quot;" />
+        </RegistryKey>
+      </Component>
+      <Component Id="OpenWith">
+        <RegistryKey Root="HKLM" Key="Software\Classes\Applications\MDReadEdit.exe\SupportedTypes">
+          <RegistryValue Name=".md" Type="string" Value="" KeyPath="yes" />
+          <RegistryValue Name=".markdown" Type="string" Value="" />
+          <RegistryValue Name=".json" Type="string" Value="" />
+        </RegistryKey>
+        <RegistryValue Root="HKLM" Key="Software\Classes\.md\OpenWithProgids" Name="MDReadEdit.Markdown" Type="string" Value="" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\.markdown\OpenWithProgids" Name="MDReadEdit.Markdown" Type="string" Value="" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\.json\OpenWithProgids" Name="MDReadEdit.Json" Type="string" Value="" />
+      </Component>
+    </ComponentGroup>
+
+    <Feature Id="Main">
+      <ComponentGroupRef Id="ApplicationFiles" />
+      <ComponentGroupRef Id="FileTypes" />
+    </Feature>
+  </Package>
+</Wix>

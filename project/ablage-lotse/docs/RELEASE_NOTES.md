@@ -1,3 +1,3 @@
-AblageLotse 1.1
+AblageLotse 1.2
 
-AblageLotse unterstützt beim Ordnen und Wiederfinden von Dateien in einem eigenen Archiv.
+AblageLotse tritt jetzt einheitlich als Solvex-Programm auf: Hersteller Solvex, Installation unter Programme\Solvex\AblageLotse. Einstellungen und gemerkte Zuordnungen werden beim ersten Start automatisch übernommen; eine bisherige Installation im alten Ordner entfernt das Setup selbst. Archiv und Profil bleiben erhalten.

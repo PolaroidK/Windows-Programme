@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>Brieftaube</AssemblyName>
+    <RootNamespace>Brieftaube.App</RootNamespace>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <RuntimeFrameworkVersion>10.0.14</RuntimeFrameworkVersion>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\Brieftaube.ico</ApplicationIcon>
+    <DebugType>none</DebugType>
+    <!-- LibraryImport erzeugt den Aufruf von SetCurrentProcessExplicitAppUserModelID zur Übersetzungszeit. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- System.Windows.Forms nur für das Symbol im Infobereich; WPF und WinForms teilen sich sonst keine Namen. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <!-- WPF lässt diese Namensräume aus den impliziten Usings weg. -->
+    <Using Include="System.IO" />
+    <Using Include="System.Net.Http" />
+    <Resource Include="Assets\Brieftaube.ico" />
+    <AssemblyMetadata Include="GitHubClientId" Value="$(GitHubClientId)" />
+    <ProjectReference Include="..\Brieftaube.Core\Brieftaube.Core.csproj" />
+  </ItemGroup>
+</Project>

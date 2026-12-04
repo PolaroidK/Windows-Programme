@@ -2,13 +2,13 @@
   "schema_version": 1,
   "standard_source": {
     "file_name": "Standards für Github.json",
-    "version": 6,
-    "sha256": "96295be3f7817004f941acbfd152c00c2402d5989ca43a69fff36a476b161ff5",
-    "common_standard_sha256": "9e00c5e75539147c06c925c4220f31324bd1e224cc79f9f53f9c60d1daea85aa"
+    "version": 13,
+    "sha256": "3906c257fd699d349ace938007c7ecd630f4c01cb737f19efcb8bedf48566952",
+    "common_standard_sha256": "156da6be9912bfacc19d19f2a4e8e907663ee25bfd42c668d2c0ba80b0ede1e8"
   },
   "common_standard": {
     "name": "Verbindlicher vollständiger Repository-, Projekt-, Qualitäts-, Pflege- und Auslieferungsstandard",
-    "version": 6,
+    "version": 13,
     "binding_framework": "Dieser Standard definiert den verbindlichen vollständigen Grundaufbau und die Arbeitsweise für alle beauftragten Repository-Arten, bestehende wie künftige Technologien und deren Kombinationen. Bei jeder Repository-Neuerstellung wird er einmalig vollständig in die lokale agent-rules.json übernommen; die einzige AGENTS.md im Stamm weist ausdrücklich deren Lesen im festgelegten Umfang und Befolgen an. Danach sind alle Regeln lokal verfügbar und werden bei jeder Planung, Prüfung, Änderung und jedem Abschluss angewandt. Die zentrale Quelldatei wird nicht bei jeder Arbeit erneut benötigt oder automatisch synchronisiert. Spätere Standardübernahmen in bestehende Repositories erfolgen auf entsprechenden Auftrag. Ausdrückliche Nutzerentscheidungen, Auftragsgrenzen, bestätigte Projekt-, Sicherheits-, Versions- und Auslieferungsverträge sowie begründete Abweichungen bleiben maßgeblich. Vereinbare projektspezifische Regeln werden in der lokalen JSON erhalten. Bei einem reinen Prüfauftrag wird die Einhaltung geprüft, ohne Dateien zu ändern. Der Standard allein beauftragt keine Commits, Pushes, Veröffentlichungen oder produktiven Bereitstellungen.",
     "prompt": {
       "task": "Erstelle, prüfe oder pflege das Repository im beauftragten Umfang nach diesem vollständigen Standard. Er dient nicht nur einer README-Überarbeitung, sondern bestimmt Repository-Aufbau, Agentenanweisungen, Dokumentation, Ressourcen, Codequalität, Konfiguration, Abhängigkeiten, Sicherheit, Daten, CI, Auslieferung und lokale sowie versionierte Ordnung. Wende die gemeinsamen Pflichten immer und die Technologie- und Fähigkeitsprofile nach tatsächlicher Relevanz an. Stimme alle Dateien, Verweise, Build-, Start-, Prüf- und Auslieferungswege aufeinander und auf den tatsächlichen Code ab. Bei einem reinen Prüfauftrag liefere Befunde und passende Korrekturen, ohne Dateien zu ändern. Neue Produktfunktionen oder Veröffentlichungen benötigen einen entsprechenden Auftrag.",
@@ -24,8 +24,39 @@
         "Der Standard gilt gleichermaßen für Windows, Android, Web, Dienste, Bibliotheken, CLIs, Skripte, Spiele, Infrastruktur, Datenprojekte und jede weitere Repository-Art. Beispiele sind keine Begrenzung seines Geltungsbereichs.",
         "Ein sauberes Repository enthält nur aktuell benötigte, nachvollziehbar zugeordnete Projektdateien. Auch der lokale Arbeitsbereich wird nach jedem Umsetzungsauftrag aufgeräumt. Geprüfte Auslieferungen, notwendige Konfiguration und fremde oder offene Arbeit bleiben erhalten.",
         "Wende bedingte Anforderungen aufgrund tatsächlicher Fähigkeiten und Verträge an. Erzwinge keine Signierung für Dokumentationsprojekte ohne entsprechenden Vertrag, keine GUI-Prüfung für reine Bibliotheken und keine leeren Vorsorgeordner. Fehlende Pflichtnachweise bleiben dagegen ausdrücklich offen.",
-        "Ein frischer Klon ist ein vollwertiger Arbeitsstand: Alle nicht geheimen notwendigen Quellen, Ressourcen, Werkzeugeinstellungen und Anleitungen sind enthalten oder über deklarierte reproduzierbare Bezugswege verfügbar. Entwicklungs-, Prüf- und lokale Release-Wege dürfen nicht vom ursprünglichen Rechner oder dessen GitHub-Secrets abhängen. Erforderliche externe Rechte und Geheimnisse bleiben ausdrücklich benannte Voraussetzungen."
+        "Ein frischer Klon ist ein vollwertiger Arbeitsstand: Alle nicht geheimen notwendigen Quellen, Ressourcen, Werkzeugeinstellungen und Anleitungen sind enthalten oder über deklarierte reproduzierbare Bezugswege verfügbar. Entwicklungs-, Prüf- und lokale Release-Wege dürfen nicht vom ursprünglichen Rechner oder dessen GitHub-Secrets abhängen. Erforderliche externe Rechte und Geheimnisse bleiben ausdrücklich benannte Voraussetzungen.",
+        "Einheitlichkeit vor Eigenlösung: Gleichartiges wird überall gleich gelöst – Aufbau, Dokumente, Werkzeuge, Befehle, Tests, CI, Release und Namen. Wiederkehrendes liegt einmal als gemeinsamer Baustein vor und wird nicht je Bereich, Produkt oder Repository nachgebaut. Eine Abweichung benötigt einen fachlichen Grund, der in den lokalen Projekt- beziehungsweise Bereichsregeln steht; die Herkunft aus einem früheren Repository oder eine gewachsene Gewohnheit ist kein Grund. Wo Einheitlichkeit prüfbar ist, wird sie automatisch erzwungen, im Profil monorepo durch die Stammprüfung."
       ],
+      "uniformity": {
+        "purpose": "Alle Repositories des Nutzers, die diesen Standard übernommen haben, lösen Gleichartiges identisch. Der Standard entscheidet abschließend; eine fehlende Festlegung wird im Standard geschlossen, nie im einzelnen Repository.",
+        "rules": [
+          "Gleichartiges ist über Repository-Grenzen hinweg gleich: Dateiarten, Namen, Orte, Formate, Werkzeuge, Befehle, Teststufen, Workflows, Versionsstellen, Release-Ablauf, Signierung und Dokumentaufbau. Ein Repository, das als erstes eine Lösung erhält, setzt damit keinen Maßstab; maßgeblich wird sie erst durch ihre Aufnahme in diesen Standard.",
+          "Beispiele (etwa, zum Beispiel, wie) erläutern den Geltungsbereich und eröffnen keine Auswahl. Trifft dieser Standard eine Festlegung, gibt es dazu keine gleichwertige Alternative. Nennt eine Stelle mehrere Möglichkeiten, ohne zu entscheiden, ist das eine Lücke nach gap_procedure.",
+          "repository_rules und area_rules enthalten ausschließlich Projektangaben und benannte Abweichungen. Projektangaben sind Produktliste, Bereichs- und Produktnamen, konkrete Pfade, Versionsstellen, Release-Titel, Auslieferungsart und Releases-Ablage, Kopplungen und gemeinsame Quellen, Namen benötigter Secrets sowie bestätigte fachliche Produktverträge. Eigene Konventionen für Gleichartiges, etwa Datei-, Ordner-, Werkzeug- oder Workflow-Namen, Befehle, Testaufbau oder Dokumentformen, legen sie nicht fest.",
+          "Benannte Abweichungen stehen gesammelt im Abschnitt „Benannte Abweichungen“ der repository_rules beziehungsweise des betroffenen area_rules-Eintrags. Jede nennt die betroffene Regel, den tatsächlichen Stand, den fachlichen oder technischen Grund und ob sie dauerhaft ist oder auf Auftrag abgebaut wird. Herkunft aus einem früheren Repository, Gewohnheit oder Aufwand begründen keine dauerhafte Abweichung.",
+          "Statusberichte, erledigte Aufträge, Prüfergebnisse, aktuelle Tags und Auslieferungsverläufe gehören nicht in die Regeln. Sie stehen in Git, CHANGELOG.md, RELEASE_NOTES.md und den GitHub-Releases.",
+          "Die Stammprüfung erzwingt, was prüfbar ist: Dateikatalog, Namen, Workflow-Katalog, Bausteingleichheit und die Gliederung der lokalen Regeln nach diesem Abschnitt."
+        ],
+        "gap_procedure": {
+          "purpose": "Vorgehen, wenn dieser Standard zu einer Dateiart, einem Ort, Namen, Format, Werkzeug, Befehl, Workflow oder Ablauf keine eindeutige Festlegung trifft.",
+          "rules": [
+            "Keine lokale Festlegung treffen, weder durch eine neue Regel in repository_rules oder area_rules noch durch eine stillschweigende Annahme. Der Auftrag wird ohne die offene Festlegung so weit wie möglich erfüllt; vorhandener Bestand bleibt dafür unverändert.",
+            "Die Lücke wird im Ergebnis benannt: betroffenes Thema, bekannter Stand in den eigenen Repositories, ein Vorschlag, der dem verbreitetsten tragfähigen Stand folgt, und die Folgen für vorhandene Repositories.",
+            "Nach Entscheidung des Nutzers wird die Festlegung in den zentralen Standard aufgenommen und dessen Version erhöht. Erst danach gilt sie und wird in die Repositories übernommen.",
+            "Duldet ein Auftrag keinen Aufschub, wird die vom Nutzer bestätigte vorläufige Lösung als benannte Abweichung mit Verweis auf die offene Standardentscheidung festgehalten und bei deren Aufnahme angeglichen."
+          ]
+        },
+        "adoption": [
+          "Eine neue Standardversion wird auf Auftrag in die Repositories übernommen (common_standard und standard_source). Dabei entfallen lokale Regeln, die die neue Fassung selbst trifft. Verbleibende Unterschiede zum neuen Stand werden als benannte Abweichungen mit Abbau auf Auftrag eingetragen.",
+          "Die Übernahme gleicht auch die Bausteine nach shared_building_blocks auf den Stand ihres führenden Repositorys an und prüft den Bestand gegen den Dateikatalog."
+        ],
+        "rules_structure": [
+          "repository_rules.sections enthält genau diese Abschnitte in dieser Reihenfolge; leere entfallen: „Produkte und Bereiche“ (ein Satz zum Repository, dann je Bereich eine Zeile „project/<bereich>: <Produktname> – <Zweck in einem Satz> (<Technik>).“), „Gemeinsame Quellen“ (Ort, Zweck, Verantwortung und nutzende Bereiche je gemeinsamer Quelle), „Secrets“ (nur Namen und Zweck), „Bestätigte Entscheidungen“ (gültige Nutzerentscheidungen ohne Datum, die der Standard nicht selbst trifft) und „Benannte Abweichungen“.",
+          "Jeder area_rules-Eintrag einer Bereichswurzel beginnt mit dem Abschnitt „Bereich und Auslieferung“: Produktname, Komponenten mit Pfaden, Versionsstelle, Release-Titel, Auslieferungsart, Releases-Ablage und Kopplungen an andere Bereiche. Danach folgen die fachlichen Produktverträge mit sachlichen Titeln ohne Datum, Auftrag oder Status, zuletzt „Benannte Abweichungen“. Einträge tiefer liegender Teilbereiche enthalten nur Produktverträge und Abweichungen.",
+          "Eine benannte Abweichung ist eine Zeile im Format „<Regel des Standards mit Schlüsselpfad>: <tatsächlicher Stand mit Pfaden>. Grund: <Grund>. Abbau: auf Auftrag.“; bei technisch zwingendem Grund endet sie mit „Dauerhaft.“. Gleichartige Fälle werden je Thema zusammengefasst.",
+          "Die Stammprüfung prüft diese Gliederung, die Abschnittstitel und das Format der Abweichungen."
+        ]
+      },
       "agent_instructions": {
         "purpose": "Jedes Repository besitzt genau einen automatisch erkennbaren Einstieg für Agentenanweisungen und eine vollständig lokal verfügbare Regeldatei. Der zentrale Standard wird bei Neuerstellung einmalig vollständig übernommen; die lokale Fassung bestimmt die laufende Arbeit auch ohne die zentrale Datei.",
         "entry_file": {
@@ -94,7 +125,7 @@
         ],
         "decision_rules": [
           "Unterscheide Prüfung, Umsetzung und Veröffentlichung. Bestehende Autorisierung gilt im beauftragten Umfang; fordere keine erneute Bestätigung für bereits beauftragte Schritte.",
-          "Verwende sinnvolle, reversible Annahmen für Routineentscheidungen. Frage nur bei wesentlichen fehlenden Produktentscheidungen oder nicht autorisierten folgenreichen Schritten nach.",
+          "Verwende sinnvolle, reversible Annahmen für Routineentscheidungen. Namen, Orte, Formate, Dateiarten, Werkzeuge, Befehle und Workflows sind keine Routineentscheidungen: Fehlt dazu eine Festlegung, gilt uniformity.gap_procedure. Frage nur bei wesentlichen fehlenden Produktentscheidungen oder nicht autorisierten folgenreichen Schritten nach.",
           "Ordne relevante Anforderungen im Ergebnis als erfüllt, offen, blockiert oder begründet nicht anwendbar ein. Nicht ausgeführt bedeutet nicht bestanden; ein fehlendes Gerät oder Werkzeug macht eine zutreffende Anforderung nicht unanwendbar.",
           "Unterscheide Geltung des Standards, beauftragten Prüfumfang und erlaubte Änderungen. Eine außerhalb des Auftrags liegende Umsetzung hebt die betreffende Qualitätsanforderung nicht auf. Erkannte Abweichungen bleiben Abweichungen; nicht geprüfte Bereiche gelten nicht als bestanden. Eine begrenzte Auftragsabnahme ist keine vollständige Standardkonformität des gesamten Repositories.",
           "Skaliere Nachweise nach Änderungswirkung und Produktreife. Reine Textänderungen brauchen passende Inhalts- und Linkprüfungen; Änderungen an Daten, Berechtigungen, Paketierung oder Laufzeitverhalten benötigen entsprechende fachliche Nachweise.",
@@ -119,7 +150,7 @@
           "area_root": [
             "Jeder Produktbereich besitzt genau eine Bereichswurzel project/<bereich>/. <bereich> ist ein stabiler, eindeutiger ASCII-Name in Kleinbuchstaben mit Bindestrichen, etwa live-studio oder android-radio. Derselbe Name wird einheitlich für Tagpräfix, build/<bereich>/, Workflow-Dateinamen beziehungsweise -Gruppen und den scope der area_rules verwendet.",
             "Innerhalb der Bereichswurzel gelten die allgemeinen Verzeichnis-, Modul- und Architekturregeln wie in einem eigenen Repository. Zielstruktur ist eine flache Bereichswurzel: Module, Quellen, Tests, Dokumentation und Ressourcen liegen direkt unter project/<bereich>/ ohne weitere innere project/-Ebene. Eine aus einem früher eigenständigen Repository übernommene innere project/-Ebene ist nur als vorübergehende dokumentierte Abweichung zulässig; area_rules benennen sie samt Arbeitsverzeichnis. Neue Bereiche entstehen flach, und keine weiteren Verschachtelungsebenen hinzufügen. Die Abflachung erfolgt auf Auftrag je Bereich gemeinsam mit allen Build-, Workflow-, Skript-, Hosting- und Dokumentationspfaden und wird mit den Prüfungen des Bereichs nachgewiesen.",
-            "Bereichsübergreifend genutzte Dokumentation, Werkzeuge und Verträge liegen an einem klar benannten gemeinsamen Ort, etwa project/docs/ oder project/tools/, oder in der Bereichswurzel ihrer führenden Quelle. Gemeinsame Bestandteile werden nicht still in einen Bereich gelegt, der sie nicht verantwortet.",
+            "Bereichsübergreifend genutzte Dokumentation, Werkzeuge und Verträge liegen an ihrem gemeinsamen Ort nach project_directory_standard.file_catalog (project/docs/, project/tools/, project/contracts/, project/assets/, project/gradle/) oder in der Bereichswurzel ihrer führenden Quelle. Gemeinsame Bestandteile werden nicht still in einen Bereich gelegt, der sie nicht verantwortet.",
             "Im Repository-Stamm liegen README.md, AGENTS.md, die Regeldatei, Git-/GitHub-Dateien und .github/workflows/ genau einmal für alle Bereiche. Technisch erforderliche bereichseigene Werkzeugdateien wie global.json, Wrapper, Paketmanifeste oder eine ergänzende .gitignore dürfen in der Bereichswurzel liegen. Keine bereichseigenen README.md, AGENTS.md oder Regeldateien; ein Bereichsüberblick erhält einen Fachnamen, etwa UEBERBLICK.md."
           ],
           "area_integration": {
@@ -128,7 +159,8 @@
               "Vor der Aufnahme Bestand, ungepushte und unversionierte Arbeit, Secrets, Submodule, Releases, Tags, Downloadadressen, Updatekennungen und externe Verweise des Ursprungs erfassen. Quellen werden vollständig und ohne Geheimnisse, Werkzeugausgaben und zweite Einstiege übernommen.",
               "README wird zum Bereichsüberblick, Agentenregeln zum area_rules-Eintrag, Workflows erhalten Bereichspräfix und eigene Pfadfilter, Pfade und Verweise werden gemeinsam angepasst. Produktidentität, Signatur, Updatekette, Nutzerdaten und veröffentlichte Kennungen bleiben erhalten.",
               "Übernahme der Historie, Umbenennung von Tags, Umzug von Releases sowie Archivierung oder Löschung des Ursprungs sind getrennte ausdrückliche Entscheidungen. Der Ursprung wird erst nach nachgewiesener Vollständigkeit, grüner CI und erreichbaren neuen Downloads entfernt.",
-              "Nach Abschluss entfallen Übergangshinweise, alte Repository-Namen und erledigte Aufträge aus den Regeln. Technische Kennungen, die einen alten Namen enthalten und stabil bleiben müssen, werden als solche benannt."
+              "Nach Abschluss entfallen Übergangshinweise, alte Repository-Namen und erledigte Aufträge aus den Regeln. Technische Kennungen, die einen alten Namen enthalten und stabil bleiben müssen, werden als solche benannt.",
+              "Nach der Aufnahme ist dieses Repository die einzige Quelle des Bereichs. Regeln, die seine Pflege einem früheren Repository, einer lokalen Kopie oder einer anderen Arbeitssitzung zuweisen, entfallen. Repositories Dritter bleiben nur lesende Referenzen unter project/extern/."
             ]
           },
           "area_overview": {
@@ -136,7 +168,8 @@
             "rules": [
               "Jeder Bereich besitzt genau einen Bereichsüberblick mit einheitlicher Leserführung. Logo, Produktname als einzige Hauptüberschrift, passende Badges einschließlich des CI-Statusbadges eines Workflows des Bereichs und ein bis drei Sätze mit Rückverweis auf die README im Stamm stehen am Anfang.",
               "Danach folgen, soweit zutreffend, in dieser Reihenfolge und mit diesen Überschriften: Vorschau; Funktionen; Voraussetzungen und Installation; Erste Schritte; Konfiguration und Daten; Entwicklung; Hilfe und Mitwirken; Lizenz und Verantwortliche. Nicht zutreffende Abschnitte entfallen; besondere Inhalte stehen als Unterabschnitt im passenden Abschnitt.",
-              "Bestehende Überblicke werden auf Auftrag oder bei einer ohnehin beauftragten inhaltlichen Überarbeitung angeglichen; dabei werden Inhalte nur umgeordnet, nicht erfunden. Bis dahin ist die abweichende Gliederung eine benannte Abweichung."
+              "Bestehende Überblicke werden auf Auftrag oder bei einer ohnehin beauftragten inhaltlichen Überarbeitung angeglichen; dabei werden Inhalte nur umgeordnet, nicht erfunden. Bis dahin ist die abweichende Gliederung eine benannte Abweichung.",
+              "Eine Produkteinheit mit Store-Auslieferung führt anstelle von „Funktionen“ den Abschnitt „Beschreibung“. Er ist die einzige Quelle der Store-Beschreibung, die der Baustein android-store-inhalte beim Build in das Paket übernimmt; er steht deshalb nicht als Abweichung in den Regeln."
             ]
           },
           "outputs": [
@@ -147,7 +180,7 @@
             "Jeder Produktbereich besitzt seine eigene Produktversion und wird unabhängig von den anderen Bereichen versioniert. Eine Version eines Bereichs wird nicht allein wegen Änderungen in einem anderen Bereich erhöht.",
             "Gekoppelte Komponenten, die als ein Produkt gemeinsam ausgeliefert werden, etwa App und Watch-Begleitapp oder Programm und mitgelieferter Hilfsprozess, teilen sich Produktversion, Buildnummer, Tag und Release. Die gemeinsame Versionsquelle ist eindeutig, etwa eine gemeinsame Build-Eigenschaft. Eine getrennte Versionierung gekoppelter Komponenten benötigt eine ausdrückliche Entscheidung und eigenen Bereich beziehungsweise dokumentierten Versionsvertrag.",
             "Der Versions-Tag lautet <bereich>/v<Produktversion>, etwa android-radio/v1.1 oder verwaltung/v1.0. Keine unpräfixierten Versions-Tags neu anlegen; bestehende Alt-Tags nur auf Auftrag ändern.",
-            "Alle Tag-Pflichten aus release_and_delivery, completion_and_evidence, change_control und implementation_steps gelten für den präfixierten Tag am geprüften Versionscommit des jeweiligen Bereichs. Release-Workflows filtern auf ihr eigenes Präfix; ein Tag löst ausschließlich Build und Release seines Bereichs aus. Der Release-Titel nennt Produkt und Version.",
+            "Alle Tag-Pflichten aus release_and_delivery, completion_and_evidence, change_control und implementation_steps gelten für den präfixierten Tag am geprüften Versionscommit des jeweiligen Bereichs. Ein Tag startet keinen Workflow. Der Release eines Bereichs wird nach ci_and_code_review.workflow_catalog.release_workflow manuell mit seinem Tag gestartet und prüft, baut und veröffentlicht nur diesen Bereich. Der Release-Titel nennt Produkt und Version.",
             "Die aktuelle Produktversion jedes Bereichs steht an genau einer maßgeblichen Stelle im Code beziehungsweise in der Buildkonfiguration. Regeln, README und Dokumentation verweisen darauf oder werden bei Versionsänderungen gemeinsam nachgeführt; veraltete Versionsangaben in Regeln gelten als Abweichung.",
             "Beim beauftragten Commit oder Push wird nur für Bereiche mit neuer Produktversion ein Versions-Tag erstellt. Änderungen ohne neue Version, an gemeinsamen Dateien, Regeln, Dokumentation oder CI benötigen keinen Tag. Ein vorhandener Tag bleibt am ausgelieferten Commit; spätere Änderungen desselben Bereichs sind unveröffentlichter Stand und werden erst mit einer beauftragten neuen Version ausgeliefert.",
             "Enthält der unveröffentlichte Stand eine für Nutzer relevante Sicherheits- oder Fehlerkorrektur, wird dies im Ergebnis als offene Auslieferung genannt. Die Version wird nicht ungefragt erhöht."
@@ -170,14 +203,14 @@
             ]
           },
           "ci": [
-            "Jeder Bereich besitzt Prüf- und Release-Workflows für seine Komponenten. Workflow-Dateien heißen <bereich>-<zweck>.yml; übergreifende Workflows tragen das Präfix repository-. Prüfung und Release dürfen in einer Datei liegen. Vorhandene eindeutige Zwecknamen bleiben gültig; Umbenennungen passen Badges, Auslöser und Verweise gemeinsam an.",
+            "Jeder Bereich besitzt Prüf- und Release-Workflows für seine Komponenten. Namen, Auslöser und Aufbau folgen ci_and_code_review.workflow_catalog; Umbenennungen passen Badges, Auslöser und Verweise gemeinsam an.",
             "Pfadfilter umfassen die Bereichswurzel, die tatsächlich genutzten gemeinsamen Eingaben, die führenden Verträge, von denen der Bereich abhängt, und die eigenen Workflow-Dateien einschließlich aufgerufener wiederverwendbarer Workflows. push und pull_request verwenden dieselben Pfade.",
             "Regeldatei, README, AGENTS.md, fremde Workflow-Dateien und andere Bereiche starten keine Bereichsläufe. Sie prüft die gemeinsame Stammprüfung. Ein Bereichstest, der diese Dateien auswertet, gehört in die Stammprüfung.",
-            "Die Stammprüfung ist ein gemeinsames Werkzeug, das lokal und in einem eigenen Workflow läuft. Sie prüft mindestens Einstiege und Regeldatei einschließlich doppelter Schlüssel, Abschnittsformat und Herkunftshash, Bereichswurzeln und area_rules, erlaubte Stammdateien, README-Verweise, Versionsangaben und Tags je Bereich sowie Workflow-Namen, Pfadfilter, concurrency, Action-Pins, Rechte, Artefaktfristen und Bereinigungsauslöser. Bereiche wiederholen diese Prüfungen nicht.",
+            "Die Stammprüfung ist ein gemeinsames Werkzeug, das lokal und in einem eigenen Workflow bei jedem Push und Pull Request läuft, unabhängig davon, welcher Bereich geändert wurde. Sie prüft mindestens Einstiege und Regeldatei einschließlich doppelter Schlüssel, Abschnittsformat und Herkunftshash, Bereichswurzeln und area_rules, erlaubte Stammdateien, README-Verweise, Versionsangaben und Tags je Bereich sowie Workflow-Namen, Pfadfilter, concurrency, Action-Pins, Rechte, Artefaktfristen und Bereinigungsauslöser. Bereiche wiederholen diese Prüfungen nicht. Sie ist der Baustein stammpruefung (project/tools/check_repository.py), läuft in repository-check.yml und prüft zusätzlich file_catalog und shared_building_blocks.",
             "Jeder Workflow begrenzt parallele Läufe: überholte Prüfläufe desselben Branches oder Pull Requests werden abgelöst, Release-Läufe nicht. Wird ein Lauf auf dem Standardbranch als Nachweis oder Artefaktquelle eines Releases benötigt, bleibt er vollständig.",
-            "Ein Tag-Lauf prüft und veröffentlicht nur seinen Bereich und wiederholt die Prüfung dieses Bereichs oder übernimmt nachweislich das Ergebnis desselben Commits.",
+            "Ein Release-Lauf prüft und veröffentlicht nur seinen Bereich und führt dessen Prüfweg über workflow_call vollständig erneut aus.",
             "Bereichsübergreifende Werkzeuge wie die Artefaktbereinigung liegen an einem gemeinsamen Ort und ordnen jeden Lauf eindeutig einem Bereich zu, etwa über Workflow-Präfix oder ausdrückliche Gruppenkennzeichnung. Die Bereinigung erfolgt je Bereich nach ci_and_code_review.permissions_and_artifacts.",
-            "Externe Actions werden repositoryweit einheitlich und an überprüfte Commit-SHAs gebunden gepflegt; abweichende Versionen in einzelnen Bereichen benötigen einen Grund. Bei mehreren eigenen Repositories wird derselbe Stand angestrebt."
+            "Externe Actions werden repositoryweit einheitlich und an überprüfte Commit-SHAs gebunden gepflegt; abweichende Versionen in einzelnen Bereichen benötigen einen Grund. In allen eigenen Repositories gilt derselbe Stand; er wird gemeinsam nach shared_building_blocks aktualisiert."
           ],
           "rules_and_documentation": [
             "Neue Produkte, die thematisch zu einem vorhandenen Monorepo gehören, werden dort als Bereich aufgenommen statt als weiteres Einzel-Repository angelegt, sofern der Nutzer nichts anderes entscheidet. Ein fehlender Themenbezug ist kein Grund für eine künstliche Zusammenlegung.",
@@ -207,9 +240,9 @@
             "Ein Versions-Tag wird nur bei neuer Produktversion erstellt. Spätere Änderungen ohne neue Version sind unveröffentlichter Stand."
           ],
           "ci": [
-            "Ein Prüfweg für Standardbranch und Pull Requests, ein Release-Weg für Versions-Tags; beide dürfen in einer Datei liegen. Getrennte Workflows je Modul nur, wenn Laufzeit, Runner oder Auslöser es rechtfertigen; dann Pfadfilter auf das Modul, seine gemeinsamen Eingaben und die eigene Workflow-Datei.",
+            "Prüfweg check.yml und Release-Weg release.yml nach ci_and_code_review.workflow_catalog. Getrennte Prüfwege je Komponente nur, wenn Laufzeit, Runner oder Pfadfilter es erfordern; dann check-<komponente>.yml.",
             "Überholte Prüfläufe werden abgelöst, Release-Läufe nicht. Reine Regel- und Dokumentationsänderungen lösen keine vollständigen Produktbuilds aus, soweit sie keine Eingabe des Produkts sind.",
-            "Die Prüfung von Einstiegen, Regeldatei, README-Verweisen, Version und Workflow-Vorgaben ist Teil des Prüfwegs; ein eigenes Stammwerkzeug ist nur bei Bedarf nötig."
+            "Die Prüfung von Einstiegen, Regeldatei, README-Verweisen, Version und Workflow-Vorgaben ist Teil des Prüfwegs; sie verwendet denselben Baustein stammpruefung wie das Profil monorepo und läuft als eigener Job in check.yml."
           ],
           "verification": [
             "Prüfe Übereinstimmung von Produktversion, Versions-Tag, README, Download und Paketmetadaten sowie das Fehlen einer künstlichen Bereichsebene."
@@ -293,7 +326,7 @@
         "scope": "Dieser Abschnitt regelt den einzigen selbst gepflegten README-Einstieg, seine Inhalte und Reihenfolge. required_order bestimmt die Leserführung, possible_sections beschreibt passende Inhalte; nicht benötigte Abschnitte entfallen nach tailoring.",
         "file_policy": [
           "Es gibt genau eine selbst gepflegte README-Datei: README.md im Repository-Stamm. Keine weiteren README.md, Readme.md, readme-Dateien, Sprachvarianten oder modulweisen README-Kopien anlegen.",
-          "Modul-, Entwicklungs-, Konfigurations-, Signier- und Betriebsanleitungen erhalten aussagekräftige Fachnamen unter project/docs/ oder im zuständigen Modul, etwa SIGNING.md oder DEVELOPMENT.md. Verlinke sie aus der einzigen README, wenn sie für deren Leser relevant sind.",
+          "Modul-, Entwicklungs-, Konfigurations-, Signier- und Betriebsanleitungen erhalten Namen und Orte nach project_directory_standard.document_names, etwa ENTWICKLUNG.md oder SIGNIERUNG.md. Verlinke sie aus der einzigen README, wenn sie für deren Leser relevant sind.",
           "Führe gültige Inhalte vorhandener eigener README-Dateien zusammen oder übertrage ausführliche Fachinhalte in passend benannte Dokumente. Passe Verweise an und lösche ersetzte Dateien erst nach Prüfung ihrer Inhalte.",
           "Unveränderte fremde Abhängigkeiten und rechtlich oder technisch notwendige fremde README-Dateien sind keine selbst gepflegten README-Einstiege. Verändere Fremdpakete nicht nur zur Dateizählung; halte unnötige lokale Abhängigkeiten und Fremdkopien außerhalb des versionierten Bestands."
         ],
@@ -330,7 +363,7 @@
         "placement_rules": [
           "Selbst gepflegte Projektinhalte und notwendige Eingaben gehören nach project/: neben Quellcode und Build-Eingaben auch Dokumentquellen, Vorlagen und bewusst versionierte geeignete Datensätze. Technisch oder rechtlich erforderliche Stammdateien bleiben am vorgeschriebenen Ort.",
           "Vorübergehend erzeugte Build-Dateien gehören nach build/.",
-          "Fertige Dateien für beauftragte Auslieferungen gehören verbindlich in den passenden Unterordner von <Dokumente>\\Releases nach release_and_delivery. Ein zusätzlicher dist/-Ordner im Repository ist nicht vorgeschrieben und wird nicht als zweite dauerhafte Auslieferungsablage angelegt. Technisch erforderliche temporäre Werkzeugausgaben bleiben bis zur geprüften Bereitstellung zulässig.",
+          "Fertige Auslieferungen liegen nach release_and_delivery im passenden Unterordner von <Dokumente>\\Releases; Datei-Assets von GitHub-Releases legt dort ausschließlich Brieftaube ab, Repositories und Build-Skripte nicht. Ein zusätzlicher dist/-Ordner im Repository ist nicht vorgeschrieben und wird nicht als zweite dauerhafte Auslieferungsablage angelegt. Technisch erforderliche temporäre Werkzeugausgaben bleiben bis zur geprüften Bereitstellung zulässig.",
           "Vermische diese Bereiche nicht.",
           "Lege die Verzeichnisse im Projektstamm an, wenn sie für einen nachvollziehbaren, konsistenten Aufbau benötigt werden.",
           "Falls ein Verzeichnis in einem Projekt tatsächlich nicht anwendbar ist, erkläre die Abweichung kurz, statt Dateien falsch einzuordnen.",
@@ -339,42 +372,47 @@
           "Ordne Tests, Fixtures, Dokumentation, Screenshots, Markenressourcen und Entwicklungswerkzeuge unter project/ nachvollziehbar den Komponenten oder einem gemeinsamen Bereich zu. Erhalte bei einer Umordnung vorhandene Links oder passe sie an. Prüfe ignorierte Dateien mit; .gitignore entfernt bereits versionierte Dateien nicht aus Git.",
           "Lege fest, welche erzeugten Dateien bewusst versioniert werden, etwa installierbare Userscripts oder Knuddels-Uploadausgaben. Erhalte bestehende Verträge und prüfe solche Dateien durch Neuerzeugung und Vergleich. Caches, lokale Installationen und geheime Konfiguration werden dadurch nicht zu Versionsbestandteilen.",
           "Benötigte Bilder, Logos, Icons, Schriften, Medien und andere Assets erhalten einen eindeutigen Ort unter project/assets/ oder im zuständigen Modul. Plattformtypische Ressourcenordner wie Android res/, .NET Resources/ oder Web public/ bleiben bei technischer Notwendigkeit erhalten. Keine parallelen Kopien ohne konkreten Buildgrund pflegen.",
-          "README-Screenshots können in project/assets/screenshots/ oder einem klar zugeordneten Dokumentationsbereich liegen. Produktressourcen, Dokumentationsbilder, Test-Fixtures und erzeugte Ausgaben sind ihrem Zweck entsprechend unterscheidbar. Passe Ressourcenauflösung und Paketierung gemeinsam mit Verschiebungen an.",
+          "Vorschaubilder liegen ausschließlich in docs/screenshots/ der Produkteinheit; ihr Erzeugungsweg steht in docs/VORSCHAU.md. Produktressourcen, Dokumentationsbilder, Test-Fixtures und erzeugte Ausgaben sind ihrem Zweck entsprechend unterscheidbar. Passe Ressourcenauflösung und Paketierung gemeinsam mit Verschiebungen an.",
           "Halte den Stamm übersichtlich: einzige README.md, einzige AGENTS.md, agent-rules.json, erforderliche Git-/GitHub- und Werkzeugdateien sowie rechtlich oder technisch erforderliche Stammdateien dürfen dort liegen. Quellcode, lose Bilder, Pläne, Prüfprotokolle, ZIP-Sicherungen und alte Dateiversionen gehören nicht als ungeordnete Sammlung in den Stamm.",
           "Keine leeren Vorratsordner, künstlichen .gitkeep-Dateien oder vorsorglichen Module anlegen. Wenn ein Werkzeug ein leeres Laufzeitverzeichnis benötigt, lasse es nachvollziehbar erzeugen oder begründe dessen versionierte Anlage.",
-          "build/ und technisch erforderliche weitere Werkzeugausgaben sind grundsätzlich lokale erzeugte Ausgaben und passend ignoriert. Bewusst versionierte installierbare Skripte oder andere bestehende Ausgabeverträge bleiben begründete Ausnahmen. Die verbindliche fertige Auslieferungsablage liegt unter <Dokumente>\\Releases; beauftragte Veröffentlichungen nutzen daneben den vorgesehenen Release-Kanal.",
+          "build/ und technisch erforderliche weitere Werkzeugausgaben sind grundsätzlich lokale erzeugte Ausgaben und passend ignoriert. Bewusst versionierte installierbare Skripte oder andere bestehende Ausgabeverträge bleiben begründete Ausnahmen. Die fertige Auslieferungsablage liegt unter <Dokumente>\\Releases und wird für Datei-Assets von GitHub-Releases ausschließlich von Brieftaube befüllt; beauftragte Veröffentlichungen nutzen den vorgesehenen Release-Kanal.",
           "Erhalte funktionale Paket- und Ökosystemkonventionen. Paketmanifeste, Workspace-Dateien, Wrapper, Lizenz- und von GitHub erkannte Gemeinschaftsdateien dürfen am technisch vorgesehenen Ort liegen. Eine Umordnung nach project/ darf Auffindbarkeit, Installation und Paketveröffentlichung nicht brechen; erforderliche konkret begründete Abweichungen in den lokalen Regeln festhalten.",
           "Für große Binärressourcen, Modelle und Datensätze wähle je nach Bedarf Git LFS oder eine geeignete externe, versioniert referenzierte Ablage. Prüfe Zugriff, Herkunft, Integrität, Lizenz und vollständige Verfügbarkeit im frischen Checkout beziehungsweise beim dokumentierten Download. Keine großen generierten Pakete oder doppelten Datenbestände als bequeme Git-Sicherung aufnehmen.",
           "Falls Submodule, Fremdquellen oder generierte Quellen benötigt werden, dokumentiere ihren konkreten Ursprung und festgelegten Stand sowie den Wiederherstellungs- oder Erzeugungsweg. Bewahre erforderliche Änderungen als nachvollziehbare Patches statt unbemerkter paralleler Kopien. LFS und Submodule nur einsetzen, wenn sie mit dem tatsächlichen Hosting-, Vorlagen-, Paket- und Auslieferungsweg kompatibel sind.",
-          "Berücksichtige bei behaupteter Mehrplattform-Unterstützung Groß-/Kleinschreibung, ausführbare Dateirechte, Zeilenenden, symbolische Links und Pfadsyntax. Gleichnamige Dateien mit bloß anderer Schreibweise dürfen keinen plattformabhängigen Checkout erzeugen. UTF-8 und echte deutsche Umlaute in Texten bleiben die Vorgabe; Codebezeichner und Dateinamen können ASCII bleiben."
+          "Berücksichtige bei behaupteter Mehrplattform-Unterstützung Groß-/Kleinschreibung, ausführbare Dateirechte, Zeilenenden, symbolische Links und Pfadsyntax. Gleichnamige Dateien mit bloß anderer Schreibweise dürfen keinen plattformabhängigen Checkout erzeugen. UTF-8 und echte deutsche Umlaute in Texten bleiben die Vorgabe; Codebezeichner und Dateinamen können ASCII bleiben.",
+          "Zulässige Dateien und Orte legt file_catalog abschließend fest; die übrigen Regeln dieses Abschnitts erläutern ihn."
         ],
         "document_names": {
           "purpose": "Gleichartige Dokumente heißen und liegen in jeder Produkteinheit und in jedem Repository gleich. Eigene Benennungen je Bereich sind nicht zulässig.",
           "product_root": [
-            "UEBERBLICK.md nur im Profil monorepo als Einstieg des Bereichs; CHANGELOG.md als Pflicht für jede Produkteinheit und einzige Änderungshistorie; LICENSE, THIRD_PARTY_NOTICES.md und SECURITY.md, soweit vorhanden. Im Profil einzelrepo liegen sie im Repository-Stamm, im Profil monorepo in der Bereichswurzel."
+            "UEBERBLICK.md nur im Profil monorepo als Einstieg des Bereichs; CHANGELOG.md als Pflicht für jede Produkteinheit und einzige Änderungshistorie; LICENSE nur bei geklärter eigener Lizenz; THIRD_PARTY_NOTICES.md als Pflicht, sobald fremde Bestandteile mitgeliefert werden, mit den vollständigen Lizenztexten unter licenses/ (Kopien in Paketressourcen werden beim Build daraus erzeugt oder per Gleichheitsprüfung abgesichert). SECURITY.md steht unter den Voraussetzungen von file_catalog.repository_root genau einmal im Repository-Stamm und gilt für alle Produkteinheiten; Bereiche führen keine eigene. Im Profil einzelrepo liegen sie im Repository-Stamm, im Profil monorepo in der Bereichswurzel."
           ],
           "docs": {
             "ENTWICKLUNG.md": "Voraussetzungen, Einrichtung, Aufbau, Bauen, Prüfen, Version und Release, CI. Für jede Produkteinheit mit eigenen Quellen verbindlich.",
             "BEDIENUNG.md": "Nutzung für Anwender, soweit der Einstieg dafür nicht genügt.",
             "ARCHITEKTUR.md": "Technische Struktur, soweit ENTWICKLUNG.md dafür nicht genügt.",
             "VORSCHAU.md": "Wiederholbarer Aufnahme- oder Erzeugungsweg der Vorschaubilder.",
-            "RELEASE_NOTES.md": "Pflicht für jede Produkteinheit mit Versions-Tag. Text des aktuellen Releases; er wird unverändert als Text des GitHub-Release übernommen (--notes-file) und beginnt deshalb ohne Markdown-Überschrift mit einer Zeile, die Produkt und Version nennt. Ältere Fassungen stehen in CHANGELOG.md.",
+            "RELEASE_NOTES.md": "Pflicht für jede Produkteinheit mit Versions-Tag. Text des aktuellen Releases; er wird unverändert als Text des GitHub-Release übernommen (--notes-file) und beginnt deshalb ohne Markdown-Überschrift mit der Zeile „<Produktname> <Version>“, optional ergänzt um „ – <Thema>“. Ältere Fassungen stehen in CHANGELOG.md.",
             "UPDATES.md": "Update- und Aktivierungsablauf am Ziel, soweit vorhanden."
           },
           "rules": [
-            "Diese Dateien liegen im Dokumentordner der Produkteinheit; nicht benötigte entfallen. Synonyme wie BUILD.md, DEVELOPMENT.md, USAGE.md, VERWENDUNG.md, PREVIEW.md, ARCHITECTURE.md, RELEASE.md oder RELEASE-<Version>.md werden nicht verwendet.",
+            "Diese Dateien liegen im Dokumentordner der Produkteinheit (im Profil monorepo project/<bereich>/docs/, im Profil einzelrepo project/docs/); nicht benötigte entfallen. Synonyme wie BUILD.md, DEVELOPMENT.md, USAGE.md, VERWENDUNG.md, PREVIEW.md, ARCHITECTURE.md, RELEASE.md oder RELEASE-<Version>.md werden nicht verwendet.",
             "Weitere Fachdokumente tragen sprechende Namen in Großbuchstaben, ASCII, mit Bindestrich, deutsch oder mit eingeführtem Fachbegriff, etwa FTP-PROFILE.md. Unterstriche nur in RELEASE_NOTES.md und THIRD_PARTY_NOTICES.md. Dokumente je Objekt mit stabiler Kennung dürfen in einem eigenen Unterordner den Namen dieser Kennung tragen.",
             "Fachdokumente liegen im Dokumentordner, nicht verstreut neben Quellen. Ausgenommen sind Dokumente, die ein Werkzeug, Paket oder Vertrag nachweislich an anderer Stelle benötigt; die Ausnahme steht mit Grund in den lokalen Regeln.",
             "ENTWICKLUNG.md verwendet, soweit zutreffend, die Abschnitte Voraussetzungen, Einrichtung, Aufbau, Bauen, Prüfen, Vorschau, Version und Release, CI in dieser Reihenfolge; besondere Abschnitte folgen danach.",
             "Dokumente beschreiben den aktuellen Stand. Erledigte Auftragsnotizen, datierte Prüfergebnisse und widersprüchliche Doppelfassungen werden bei einer beauftragten Pflege entfernt beziehungsweise anhand des Codes geklärt.",
-            "Einheitlichkeit gilt auch für gleichartige Werkzeuge, Skriptnamen und Ausgabeorte. Eine Abweichung benötigt einen fachlichen Grund, nicht die Herkunft aus einem früheren Repository.",
             "CHANGELOG.md beginnt mit der Überschrift „# Änderungen“. Abschnitte heißen „## Noch nicht veröffentlicht“ oder „## Version <Version> – <Datum>“, jeweils optional mit „ – <Thema>“; Datumsangaben werden ausgeschrieben, etwa „30. November 2026“. Neue Einträge stehen oben.",
-            "Es gibt keine zweite Änderungshistorie: keine eingebetteten Changelogs, Versionsübersichten oder Änderungsfenster im Produkt. Eine schlichte Versionsangabe im Produkt bleibt zulässig.",
+            "Es gibt keine zweite Änderungshistorie: keine eingebetteten Changelogs, Versionsübersichten oder Änderungsfenster im Produkt. Eine schlichte Versionsangabe im Produkt bleibt zulässig. Zulässig ist die beim Build aus dem obersten Abschnitt von CHANGELOG.md erzeugte Store-Ressource nach dem Baustein android-store-inhalte; sie ist eine erzeugte Kopie, keine gepflegte Historie.",
             "Der Einstieg jeder Produkteinheit (README im Profil einzelrepo, Bereichsüberblick im Profil monorepo) zeigt das Statusbadge ihres CI-Workflows, sofern einer besteht.",
             "Keine Startdateien (.cmd, .bat oder gleichwertige Verknüpfungsskripte) in der Wurzel einer Produkteinheit. Der Quellstart steht als Befehl in ENTWICKLUNG.md."
           ],
           "verification": [
             "Im Profil monorepo prüft die Stammprüfung Pflichtdateien, Namen, Ablageorte und die Abschnittsfolge der Bereichsüberblicke."
+          ],
+          "repository_level": [
+            "project/docs/ENTWICKLUNG.md: gemeinsame Voraussetzungen und Einrichtung, Stammprüfung, Teststufen und gemeinsame Bausteine, Workflows, benötigte Secrets (nur Namen) und Release-Ablauf. Pflicht, sobald das Repository gemeinsame Werkzeuge oder Workflows besitzt; ersetzt Dateien wie GITHUB.md, TESTEN.md oder BUILD-KONFIGURATION.md.",
+            "project/docs/SIGNIERUNG.md: gemeinsame Signieridentität, Sicherung, Wiederherstellung und Rotation ohne Geheimniswerte. Pflicht, sobald mehrere Produkteinheiten dieselbe Identität nutzen; Produktdokumente verweisen darauf statt eine eigene SIGNIERUNG.md zu führen.",
+            "Weitere Fachdokumente zu gemeinsamen Verträgen nach den Namensregeln dieses Abschnitts, etwa RAMP-DATENVERTRAG.md."
           ]
         },
         "module_rules": [
@@ -383,12 +421,217 @@
           "Lege nur tatsächlich benötigte Module an. Kleine Projekte mit nur einer Anwendung benötigen keine künstlichen Build- oder Plattformmodule und keine leeren Platzhalter. Die fachliche Trennung innerhalb der Anwendung in geeignete Dateien, Komponenten und Pakete bleibt nach architecture_and_maintainability verbindlich.",
           "Halte modulspezifischen Code im zuständigen Modul. Gemeinsame Verträge, Bibliotheken, Markenressourcen und Werkzeuge erhalten bei tatsächlicher gemeinsamer Nutzung einen klar benannten Ort unter project/ mit eindeutiger Zuständigkeit. Vermeide unnötige Kopien, vermischte Sammelordner und versteckte Abhängigkeiten zwischen Anwendungen.",
           "Mache Modulabhängigkeiten und gemeinsame Build-Eingaben in den vorhandenen Build- und Paketkonfigurationen nachvollziehbar. Jedes Modul erhält die zu seiner Technik passenden Build-, Start- und Prüfwege; eine gemeinsame Orchestrierung ist zulässig. Getrennte Module erfordern weder eigene Repositories noch eigene Workflows für jeden Ordner. Berücksichtige hybride Anwendungen, etwa Electron mit nativer Audioengine oder eine Knuddels-UserApp mit Servercode, HTML-Oberfläche und lokalem Emulator.",
-          "Ordne temporäre Ausgaben bei mehreren Modulen eindeutig unter build/<Modul>/ und fertige Auslieferungen in den passenden Produkt- oder Komponentenunterordnern von <Dokumente>\\Releases zu. Verhindere gegenseitiges Überschreiben. Erhalte vereinbarte Dateinamen, Signierung und Release-Inhalte; interne Prüfdateien werden dadurch nicht zu Auslieferungsbeilagen.",
+          "Ordne temporäre Ausgaben bei mehreren Modulen eindeutig unter build/<Modul>/ zu; fertige Auslieferungen liegen nach release_and_delivery in den passenden Produkt- oder Komponentenunterordnern von <Dokumente>\\Releases. Verhindere gegenseitiges Überschreiben. Erhalte vereinbarte Dateinamen, Signierung und Release-Inhalte; interne Prüfdateien werden dadurch nicht zu Auslieferungsbeilagen.",
           "Trenne lokale Webvorschauen und Testumgebungen eindeutig von den zur Veröffentlichung bestimmten Dateien und Konfigurationen. Benenne die jeweiligen Quell- und Zielpfade. Eine lokale Vorschau oder ein erfolgreicher Build belegt keine produktive Bereitstellung.",
           "Schließe lokale Abhängigkeiten, Caches, Geheimnisse und temporäre Dateien für alle Module passend in .gitignore aus, etwa node_modules/ in sämtlichen vorhandenen JavaScript-Paketen. Leite steuerbare Build-Ausgaben nach build/ um; technisch notwendige werkzeugeigene Ablageorte dürfen keine versehentlichen Git- oder Release-Inhalte werden.",
           "Prüfe vor einer Umordnung Projektanweisungen und lokale Änderungen. Passe betroffene Import-, Ressourcen- und Dateipfade, Build-Konfigurationen, Skripte, Tests, CI-Pfadfilter, Hosting- und Release-Konfigurationen sowie Dokumentationslinks gemeinsam an. Verifiziere die betroffenen Module und ihre Übergänge mit den vorhandenen geeigneten Prüfungen; ein erfolgreicher App-Build allein bestätigt die Web- oder Backend-Struktur nicht."
         ],
-        "scope": "Dieser Abschnitt regelt die Zuordnung von Quellen und temporären Ausgaben zu project/ und build/ sowie die bedarfsgerechte Modulstruktur. Die fachliche innere Gliederung bleibt zusätzlich nach architecture_and_maintainability verbindlich; korrekte Verzeichnisnamen erfüllen diese Anforderung nicht allein. Fertige Auslieferungen liegen nach release_and_delivery unter <Dokumente>\\Releases. Er beschreibt nicht die Gliederung der README."
+        "scope": "Dieser Abschnitt regelt die Zuordnung von Quellen und temporären Ausgaben zu project/ und build/ sowie die bedarfsgerechte Modulstruktur. Die fachliche innere Gliederung bleibt zusätzlich nach architecture_and_maintainability verbindlich; korrekte Verzeichnisnamen erfüllen diese Anforderung nicht allein. Fertige Auslieferungen liegen nach release_and_delivery unter <Dokumente>\\Releases. Er beschreibt nicht die Gliederung der README.",
+        "file_catalog": {
+          "purpose": "Abschließende Liste der zulässigen Dateien und Ordner. Was hier nicht steht, ist nicht zulässig, außer als benannte Abweichung. Eine neue Dateiart wird nach uniformity.gap_procedure in diesen Katalog aufgenommen, bevor sie angelegt wird.",
+          "scope": "Der Katalog regelt den Repository-Stamm, die Ebene project/, die Wurzel jeder Produkteinheit (im Profil monorepo die Bereichswurzel project/<bereich>/, im Profil einzelrepo project/) und deren docs/. Innerhalb von Komponentenordnern gelten die Konventionen der jeweiligen Technik und architecture_and_maintainability. Im Profil inhalte gilt das bestätigte Ablageschema.",
+          "repository_root": [
+            "README.md, AGENTS.md und agent-rules.json: Pflicht, jeweils genau einmal. SECURITY.md: genau einmal, sobald eine Produkteinheit ein eigenes Backend betreibt, sich an Nutzerkonten anmeldet (eigene oder solche eines eigenen Dienstes wie Solvex) oder Daten anderer Personen verarbeitet; Meldeweg und Geltung je Produkt stehen darin. Die bloße Nutzung eines fremden Dienstes mit einem Schlüssel, den der Nutzer selbst einträgt, genügt dafür nicht.",
+            ".gitignore: Pflicht. .gitattributes und .editorconfig: Pflicht, mit dem Grundinhalt aus base_contents.",
+            ".gitmodules: nur bei Submodulen.",
+            ".github/: enthält nur workflows/ nach ci_and_code_review.workflow_catalog und, wenn automatische Abhängigkeitsaktualisierung eingerichtet ist, dependabot.yml.",
+            "project/: Pflicht. build/: Ausgabeort, ignoriert und nicht versioniert.",
+            "Im Profil einzelrepo zusätzlich die Produktdokumente nach document_names.product_root.",
+            "Nicht versioniert und ignoriert: Editor- und Agentenordner wie .vscode/, .idea/ und .claude/ sowie .local/. Lokale Konfiguration, Zugangsdaten und lokal bereitgestellte Sicherungen liegen unter .local/ (im Profil monorepo .local/<bereich>/, Signiersicherungen unter .local/signing/), sofern eine Technik keinen festen Ort verlangt; dann liegen sie ignoriert an diesem Ort mit einer <datei>.example daneben."
+          ],
+          "project_level": [
+            "project/<bereich>/: je Produktbereich genau eine Bereichswurzel (nur Profil monorepo).",
+            "project/tools/: gemeinsame Werkzeuge und Bausteine mit ihren Tests daneben, project/tools/bausteine.json nach shared_building_blocks und je Baustein mit mehreren Dateien ein Unterordner.",
+            "project/docs/: nur die Dokumente nach document_names.repository_level; keine Bilder.",
+            "project/assets/: header.png als Kopfbild der README mit seiner Quelle header.svg oder header.html sowie gemeinsam genutzte Markenressourcen.",
+            "project/contracts/: von mehreren Bereichen genutzte Verträge und Daten, etwa Schemas, Formatbeschreibungen und Fallkataloge, als führende Quelle.",
+            "project/gradle/: von allen Android-Bereichen gemeinsam genutzte Gradle-Eingaben: android.versions.toml mit den gemeinsamen Plattformwerten (minSdk, compileSdk, targetSdk, Java-Version), eingebunden als Version Catalog androidCommon, sowie die Einbindungen der Android-Bausteine (android-grundtest.gradle, android-store-inhalte.gradle). Abhängigkeiten stehen nicht hier, sondern je Produkteinheit.",
+            "project/extern/: unveränderte externe Referenzen als festgelegtes Submodul oder nachvollziehbare Kopie, nur lesend."
+          ],
+          "product_root": [
+            "Dokumente: UEBERBLICK.md (Pflicht im Profil monorepo), CHANGELOG.md (Pflicht) sowie LICENSE und THIRD_PARTY_NOTICES.md mit licenses/ nach document_names.product_root.",
+            "docs/: Pflicht, mindestens ENTWICKLUNG.md; Inhalt nach product_docs.",
+            "testplan.json: Pflicht, sobald die Produkteinheit Funktionstests besitzt; Format nach testing_standard.technique_contracts.",
+            "Komponentenordner nach module_rules mit festen Namen je Technik: Android app/, wear/, core/ beziehungsweise core-<name>/ und build-logic/; .NET src/<Projekt>/ und tests/<Projekt>.Tests/ beziehungsweise tests/<Projekt>.UiTests/; npm src/ und tests/; Python src/<paket>/ und tests/. Technikübergreifend web/ (Weboberfläche), firebase/ (Regeln, Indizes, Functions, Hosting) und installer/ (Installer-Skripte und Installer-Beilagen). Eine weitere eigenständige Komponente erhält einen Ordner mit ihrem kebab-case-Komponentennamen.",
+            "assets/: Markenressourcen der Produkteinheit (Logo, Icon-Quellen); plattformtypische Ressourcenordner bleiben im Modul.",
+            "contracts/: Verträge und Daten der Produkteinheit, die Code, Tests oder Backend gemeinsam lesen.",
+            "signing/release.json: nur die Daten der Produkteinheit für den Baustein android-release; keine Werkzeuge, Schlüssel oder Sicherungen.",
+            "tools/: nur Werkzeuge mit fachlichem Unterschied zu den gemeinsamen Werkzeugen; Gleichartiges liegt in project/tools/.",
+            "dist/: nur mit bestätigtem versioniertem Ausgabevertrag, der im area_rules-Eintrag steht.",
+            "Technikdateien in der Wurzel: Gradle mit Kotlin-DSL (settings.gradle.kts, build.gradle.kts, gradle.properties, gradlew, gradlew.bat, gradle/ mit wrapper/ und libs.versions.toml für die Abhängigkeiten der Produkteinheit); .NET (<Produkt>.slnx, Directory.Build.props, Directory.Packages.props, global.json, NuGet.Config); npm (package.json, package-lock.json und Werkzeugkonfiguration in ihrer vorgesehenen Form); Firebase (firebase.json, .firebaserc); Python (pyproject.toml); eine ergänzende .gitignore nur mit bereichseigenen Mustern; Beispielkonfiguration als <datei>.example neben der ignorierten Zieldatei."
+          ],
+          "product_docs": [
+            "Die Dokumente nach document_names.docs und weitere Fachdokumente nach den Namensregeln von document_names.",
+            "docs/screenshots/: Vorschaubilder und andere Bilder der Dokumentation; ihr Erzeugungsweg steht in docs/VORSCHAU.md.",
+            "Je Objektart mit stabiler Kennung ein Unterordner mit sprechendem Namen, etwa docs/spiele/<kennung>.md, nach document_names.",
+            "Keine Daten-, Konfigurations-, Installer- oder Werkzeugdateien unter docs/; sie gehören nach contracts/, installer/ beziehungsweise tools/."
+          ],
+          "not_allowed": [
+            "Entscheidungsprotokolle (ADR) wie docs/decisions/ oder docs/adr/. Fortgeltende Entscheidungen stehen als aktueller Stand mit knapper Begründung in ARCHITEKTUR.md, Arbeitsweisen als Vertrag in den Regeln; der Verlauf bleibt in Git. Bei der Umstellung wird der fortgeltende Inhalt übertragen und das Protokoll gelöscht.",
+            "Roadmaps, Planungs-, Aufgaben- und Übergabedokumente sowie TODO-Dateien.",
+            "Prüfberichte, Testprotokolle und Prüfbildsammlungen nach repository_and_local_hygiene.",
+            "Kopien gemeinsamer Texte, Werkzeuge, Verträge oder Konfiguration in einzelnen Bereichen, etwa docs/bausteine/; die führende Quelle liegt am gemeinsamen Ort.",
+            "Weitere README- oder AGENTS-Dateien, Regeldateien oder .github-Ordner unterhalb des Stamms.",
+            ".gitattributes, .editorconfig und SECURITY.md unterhalb des Stamms.",
+            "Skripte (.ps1, .py, .mjs, .cjs, .js, .sh, .cmd, .bat) in der Wurzel einer Produkteinheit außer den Gradle-Wrappern; sie liegen in tools/ beziehungsweise project/tools/.",
+            "Dokumentnamen außerhalb von document_names, insbesondere Synonyme und Namen in Klein- oder gemischter Schreibung wie Bedienung.md.",
+            "archive/-, old/- und backup/-Ordner, ZIP-Sicherungen und alte Dateiversionen.",
+            "Signiersicherungen, Schlüssel und Zugangsdaten im versionierten Bestand, auch verschlüsselt."
+          ],
+          "base_contents": {
+            ".gitattributes": [
+              "# Einheitliche Zeilenenden; nur Windows-Batchdateien bleiben CRLF.",
+              "* text=auto eol=lf",
+              "*.bat text eol=crlf",
+              "*.cmd text eol=crlf",
+              "# Binärdateien",
+              "*.png binary",
+              "*.jpg binary",
+              "*.jpeg binary",
+              "*.gif binary",
+              "*.webp binary",
+              "*.ico binary",
+              "*.pdf binary",
+              "*.zip binary",
+              "*.jar binary",
+              "*.exe binary",
+              "*.dll binary",
+              "*.gpg binary",
+              "*.ttf binary",
+              "*.otf binary",
+              "*.woff binary",
+              "*.woff2 binary",
+              "*.mp3 binary",
+              "*.wav binary",
+              "*.ogg binary"
+            ],
+            ".editorconfig": [
+              "root = true",
+              "",
+              "[*]",
+              "charset = utf-8",
+              "end_of_line = lf",
+              "insert_final_newline = true",
+              "trim_trailing_whitespace = true",
+              "indent_style = space",
+              "indent_size = 4",
+              "",
+              "[*.{js,jsx,mjs,cjs,ts,tsx,json,yml,yaml,html,css,scss}]",
+              "indent_size = 2",
+              "",
+              "[*.md]",
+              "trim_trailing_whitespace = false",
+              "",
+              "[*.{bat,cmd}]",
+              "end_of_line = crlf"
+            ],
+            "rules": [
+              "Beide Dateien enthalten genau diesen Grundinhalt. Zulässige Ergänzungen sind weitere Binärmuster sowie -whitespace für unverändert übernommene fremde Lizenztexte, jeweils am Ende.",
+              "Bei der Einführung werden vorhandene Dateien mit git add --renormalize angeglichen und in einem eigenen Commit abgelegt."
+            ]
+          },
+          "tool_names": [
+            "Werkzeugdateien heißen nach der Konvention ihrer Technik: Python in snake_case (check_repository.py, Tests test_<modul>.py), JavaScript in kebab-case (cleanup-artifacts.cjs, Tests <name>.test.mjs beziehungsweise .test.cjs), PowerShell als Verb-Substantiv mit zugelassenem Verb (Test-WindowsInstaller.ps1), Funktionssammlungen als Modul <Name>.psm1. Ordner heißen kebab-case."
+          ],
+          "verification": [
+            "Die Stammprüfung vergleicht den versionierten Bestand von Stamm, project/, jeder Produktwurzel und jedem docs/ mit diesem Katalog und meldet jede nicht aufgeführte Datei, die nicht als benannte Abweichung eingetragen ist."
+          ]
+        }
+      },
+      "shared_building_blocks": {
+        "purpose": "Werkzeuge, wiederverwendbare Workflows, Testhelfer und Vorlagen, die mehrere Repositories gleich brauchen, gibt es genau einmal als Baustein mit einem führenden Repository. Andere Repositories halten eine unveränderte Kopie.",
+        "rules": [
+          "Jeder Baustein hat genau ein führendes Repository. Nur dort wird er geändert und mit seinen eigenen Tests geprüft. Nutzende Repositories halten eine bytegleiche Kopie am selben Pfad.",
+          "Führendes Repository aller Bausteine ist Apps-Normal. Es enthält jeden Baustein mit seinen Tests, auch für Produktarten ohne eigenes Produkt dort (Windows-Programme, Knuddels-UserApps); solche Bausteine prüft es an synthetischen Prüfständen. Nutzende Repositories ändern keinen Baustein, sondern melden Bedarf; er wird in Apps-Normal umgesetzt und von dort übernommen.",
+          "project/tools/bausteine.json führt je Baustein Name, führendes Repository und je Datei den Pfad mit SHA-256 des übernommenen Stands. Die Stammprüfung schlägt fehl, wenn eine Kopie davon abweicht; im führenden Repository wird der Eintrag mit jeder Änderung nachgeführt.",
+          "Unterschiede je Repository oder Bereich entstehen nur über Parameter und Daten (Bereichsname, area_rules, signing/release.json, testplan.json), nie durch Bearbeiten der Kopie. Braucht ein Repository ein anderes Verhalten, wird der Baustein im führenden Repository erweitert.",
+          "Eine Änderung wird bei der nächsten beauftragten Standardübernahme oder auf eigenen Auftrag in alle nutzenden Repositories übertragen. Bis dahin gilt die ältere Kopie weiter und wird im Ergebnis als offen genannt.",
+          "Ein neues gleichartiges Werkzeug wird nicht in einem zweiten Repository nachgebaut. Fehlt ein passender Baustein, gilt uniformity.gap_procedure: Der Baustein wird in catalog aufgenommen und einem führenden Repository zugeordnet.",
+          "Bereichseigene oder repositoryeigene Kopien und Abwandlungen von Bausteinen sind Abweichungen und werden auf Auftrag durch den Baustein ersetzt."
+        ],
+        "catalog": [
+          {
+            "name": "stammpruefung",
+            "files": "project/tools/check_repository.py mit test_check_repository.py",
+            "leading": "Apps-Normal",
+            "purpose": "Stammprüfung nach profiles, file_catalog, document_names, workflow_catalog und shared_building_blocks; liest die Projektangaben aus agent-rules.json. Aufruf python -B project/tools/check_repository.py [--root <repository>], Ausgabe je Befund „FEHLER: <Meldung> [<Schlüsselpfad>]“. Eine benannte Abweichung nimmt genau die Befunde aus, deren Schlüsselpfad sie vor dem ersten Doppelpunkt nennt und deren Pfad (oder einen übergeordneten Ordner) sie aufführt; <…> und * stehen für einen Pfadteil. Repositoryeigene Zusatzprüfungen für in repository_rules benannte Verträge stehen in project/tools/check_repository_local.py als local_findings(repo); Finding stellt der Baustein bereit."
+          },
+          {
+            "name": "artefaktbereinigung",
+            "files": "project/tools/cleanup-artifacts.cjs mit cleanup-artifacts.test.cjs, .github/workflows/repository-artifact-cleanup.yml",
+            "leading": "Apps-Normal",
+            "purpose": "Artefaktbereinigung je Produkteinheit nach ci_and_code_review.permissions_and_artifacts."
+          },
+          {
+            "name": "testauswahl",
+            "files": "project/tools/select_tests.py mit test_select_tests.py",
+            "leading": "Apps-Normal",
+            "purpose": "Wählt Funktionstests anhand von testplan.json und geänderten Pfaden."
+          },
+          {
+            "name": "release-stand",
+            "files": "project/tools/release_state.py mit test_release_state.py",
+            "leading": "Apps-Normal",
+            "purpose": "Prüft, dass ein Bereichstag Vorfahre des Stands ist und die Produkteinheit seit dem Tag unverändert ist (Dokumente unter docs/ außer docs/screenshots/ und UEBERBLICK.md außerhalb von „## Beschreibung“ ausgenommen). Mit --release zusätzlich am Tag: Versionsstelle nach release_and_delivery.version_sources gleich der Tag-Version und erste Zeile von docs/RELEASE_NOTES.md „<Produktname> <Version>“."
+          },
+          {
+            "name": "android-release",
+            "files": "project/tools/android-release/, project/gradle/android-release.gradle",
+            "leading": "Apps-Normal",
+            "purpose": "Signierung, Sicherungsprüfung und Paketprüfung signierter Android-Releases (Signieridentität, Paketdaten, Pflicht-Assets); die geprüften APKs liegen für den Release-Weg unter build/<bereich>/delivery/. Je Produkteinheit nur signing/release.json."
+          },
+          {
+            "name": "android-grundtest",
+            "files": "project/tools/android-grundtest/, project/gradle/android-grundtest.gradle, project/gradle/funktionstests.gradle",
+            "leading": "Apps-Normal",
+            "purpose": "Stufe-2-Grundtest: Start, Kernaktion über eine Schnittstelle, Ergebnis vor und nach Neustart; je App nur die Umsetzung der Kernaktion. funktionstests.gradle schließt die Funktionstests ohne -Pfunktionen aus."
+          },
+          {
+            "name": "android-geraetetest",
+            "files": "project/tools/run_device_tests.py, .github/workflows/repository-device-check.yml",
+            "leading": "Apps-Normal",
+            "purpose": "Stufe-4-Gerätelauf auf isoliertem Emulator: installiert App und Test-APK mit -g (erklärte Laufzeitberechtigungen wie ACCESS_LOCAL_NETWORK), startet bei Firebase-Bereichen die lokalen Emulatoren (Projekt demo-<bereich>) und legt deren Testdaten über das Skript test:device:prepare in firebase/tests an."
+          },
+          {
+            "name": "pruef-workflows",
+            "files": ".github/workflows/repository-android-check.yml, repository-firebase-check.yml, repository-web-check.yml",
+            "leading": "Apps-Normal",
+            "purpose": "Wiederverwendbare Prüfabläufe je Technik."
+          },
+          {
+            "name": "npm-tests",
+            "files": "project/tools/test-runner.mjs mit test-runner.test.mjs, project/tools/testing/",
+            "leading": "Apps-Normal",
+            "purpose": "Testrunner (node:test) und gemeinsame Testhelfer (Pfade, Uhr, Testplan) für npm-Pakete nach technique_contracts.npm."
+          },
+          {
+            "name": "dotnet-tests",
+            "files": "project/tools/dotnet-tests/ (Test-Stufen.ps1 mit Test-DotnetStufen.ps1)",
+            "leading": "Apps-Normal",
+            "purpose": "Gemeinsamer Einstieg der Teststufen für .NET-Produkteinheiten nach technique_contracts.dotnet_powershell."
+          },
+          {
+            "name": "windows-release",
+            "files": "project/tools/windows-release/ (Test-WindowsInstaller.ps1 mit Test an einem synthetischen Prüfstand)",
+            "leading": "Apps-Normal",
+            "purpose": "Installer-Abnahme für MSI aus WiX (Installation, Update, Deinstallation)."
+          },
+          {
+            "name": "kopfbild",
+            "files": "project/tools/render-header.mjs",
+            "leading": "Apps-Normal",
+            "purpose": "Erzeugt project/assets/header.png aus header.svg beziehungsweise header.html."
+          },
+          {
+            "name": "android-store-inhalte",
+            "files": "project/gradle/android-store-inhalte.gradle",
+            "leading": "Apps-Normal",
+            "purpose": "Erzeugt beim Build die Store-Inhalte im Paket: Beschreibung aus dem Abschnitt „Beschreibung“ des Bereichsüberblicks, Änderungen aus dem obersten Abschnitt von CHANGELOG.md, Store-Icon aus den Ressourcen des App-Moduls und Store-Bilder aus docs/screenshots/. Je App nur die Einbindung, keine eigene Erzeugung."
+          }
+        ],
+        "verification": [
+          "Prüfe bei Standardübernahme und Regelpflege jede Kopie gegen ihr führendes Repository und den Eintrag in bausteine.json sowie das Fehlen gleichartiger Eigenlösungen."
+        ]
       },
       "architecture_and_maintainability": {
         "purpose": "Jedes Projekt besitzt eine fachlich gegliederte, verständliche, wartbare, prüfbare und erweiterbare innere Struktur mit klar abgegrenzten Verantwortlichkeiten.",
@@ -431,9 +674,9 @@
         },
         "execution_rules": [
           "Prüfe Standardbranch und Pull Requests am zugehörigen Commit. Pfadfilter müssen gemeinsame Build-Eingaben und Testdaten erfassen und dürfen erforderliche Statusprüfungen nicht dauerhaft verhindern.",
-          "Installiere Abhängigkeiten reproduzierbar. Führe den vorhandenen Build und alle relevanten eingerichteten Tests, Formatierungs- und Analyseprüfungen aus. Eine vollständige Neuerzeugung mit Ausgabevergleich kann als Buildnachweis dienen.",
+          "Installiere Abhängigkeiten reproduzierbar. Führe den vorhandenen Build und die nach testing_standard für den Lauf vorgesehenen Teststufen sowie Formatierungs- und Analyseprüfungen aus. Eine vollständige Neuerzeugung mit Ausgabevergleich kann als Buildnachweis dienen.",
           "Jeder fehlerhafte Teilbefehl muss den Job fehlschlagen lassen. Prüfe native PowerShell-Exitcodes einzeln oder verwende getrennte Schritte. Verberge Fehler nicht durch spätere erfolgreiche Befehle, Ausnahmen oder continue-on-error.",
-          "Schwäche Tests und Erwartungen nicht für einen grünen Lauf ab. Ergänze neue Werkzeuge oder Tests nur begründet im beauftragten Umfang. Kompilierung und Syntaxprüfung belegen keine fachliche Funktion.",
+          "Schwäche Tests und Erwartungen nicht für einen grünen Lauf ab; das Streichen von Doppelungen und Sonderprüfungen, das Zusammenführen gleichartiger Fälle und das Einordnen in eine passende Stufe nach testing_standard sind keine Abschwächung. Ergänze neue Werkzeuge oder Tests nur begründet im beauftragten Umfang. Kompilierung und Syntaxprüfung belegen keine fachliche Funktion.",
           "Verwende synthetische Daten und isolierte Profile. Schütze persönliche Daten und bestehende Installationen. Prüfe unbeabsichtigte Quelländerungen und neu getrackte Build-Ausgaben; bewusst getrackte Auslieferungen bleiben erhalten.",
           "Prüfe Abhängigkeiten, generierte Quellen, native Unterprozesse und gebündelte Laufzeiten mit, soweit sie zum Produkt gehören. Ein grüner Teilbuild ersetzt keinen Nachweis für das zusammengesetzte Paket.",
           "Halte Prüfungen reproduzierbar und begrenze Laufzeit, Wiederholungen und Ressourcen passend. Behebe instabile Tests an ihrer Ursache; wiederhole sie nicht allein zum Erzeugen eines grünen Ergebnisses. Nutze keine allgemeinen Abdeckungsschwellen ohne Projektbegründung.",
@@ -533,7 +776,104 @@
           "Prüfe die Artefaktregel mit passenden Funktionsfällen: mehrere Dateien eines Builds, neuere fehlgeschlagene Builds, parallele und erneut gestartete Läufe, Tagesablauf, vollständige Paginierung sowie Schutz von Release-Dateien und laufenden Artefaktübergaben. Bestätige die tatsächlich gespeicherte Workflow-Konfiguration und unterscheide deren Einrichtung von einem erfolgreich ausgeführten Bereinigungslauf. Wird die Ausführung etwa durch Berechtigungen oder ein Nutzungskontingent blockiert, benenne Ursache und verbleibende Wirkung; behaupte keine laufende Automatik allein aufgrund einer vorhandenen Konfiguration. Bei mehreren Bereinigungseinheiten zusätzlich prüfen, dass ein erfolgreicher Lauf keine Artefakte anderer Einheiten entfernt."
         ],
         "quality_check": "Baut der richtige Quellstand reproduzierbar, werden alle relevanten vorhandenen Prüfungen erfasst, führen Teilfehler zuverlässig zum Fehlerstatus und sind offene Prüflücken nachvollziehbar? Ist die fachliche innere Struktur zusätzlich nach architecture_and_maintainability geprüft, ohne sie aus einem erfolgreichen Build oder einer Dateiablageprüfung abzuleiten?",
-        "scope": "Dieser Abschnitt regelt CI und Codeprüfung für die tatsächlich vorhandenen Komponenten. Er ersetzt weder die README-Gliederung noch die Verzeichnisregeln."
+        "scope": "Dieser Abschnitt regelt CI und Codeprüfung für die tatsächlich vorhandenen Komponenten. Er ersetzt weder die README-Gliederung noch die Verzeichnisregeln.",
+        "workflow_catalog": {
+          "purpose": "Feste Namen, Auslöser und Aufbau aller Workflows.",
+          "names": [
+            "Profil monorepo: <bereich>-check.yml ist der Prüfweg eines Bereichs mit allen Komponenten als Jobs. Braucht eine Komponente eigene Pfadfilter, erhält sie <bereich>-check-<komponente>.yml, etwa -check-web oder -check-firebase. <bereich>-release.yml ist der Release-Weg einschließlich Abnahme.",
+            "Profil einzelrepo: check.yml (Prüfweg einschließlich Stammprüfung als eigener Job) und release.yml.",
+            "Repositoryweit: repository-check.yml (Stammprüfung und Tests der gemeinsamen Werkzeuge), repository-artifact-cleanup.yml und wiederverwendbare Prüfabläufe repository-<technik>-check.yml. Weitere repositoryweite Workflows heißen repository-<zweck>.yml und werden in diesen Katalog aufgenommen, bevor sie entstehen.",
+            "Andere Zwecknamen wie -ci, -checks, -android, -windows, -device oder -release-signing werden nicht verwendet. Das CI-Statusbadge des Bereichsüberblicks zeigt <bereich>-check.yml."
+          ],
+          "triggers": [
+            "Prüfwege: push mit ausdrücklicher Angabe branches: ['**'], damit Tag-Pushes keine Läufe starten, sowie pull_request mit denselben Pfaden; zusätzlich workflow_call, damit der Release-Weg sie aufrufen kann, und workflow_dispatch.",
+            "Wiederverwendbare Workflows repository-<technik>-check.yml: ausschließlich workflow_call, ohne eigene concurrency.",
+            "Release-Wege: ausschließlich workflow_dispatch nach release_workflow. Kein Workflow wird durch einen Tag ausgelöst.",
+            "repository-check.yml läuft bei jedem push auf Branches und jedem pull_request ohne Pfadfilter."
+          ],
+          "structure": [
+            "permissions auf Workflow-Ebene contents: read; nur der Veröffentlichungsjob erhält contents: write.",
+            "concurrency auf Workflow-Ebene: Prüfwege mit group <Dateiname ohne .yml>-${{ github.workflow }}-${{ github.ref }} und cancel-in-progress: true; der Dateiname hält die Gruppe eindeutig, wenn ein Release-Weg mehrere Prüfwege per workflow_call aufruft und github.workflow dort den Aufrufer nennt. Release-Wege je Tag ohne Abbruch.",
+            "Jeder Checkout setzt persist-credentials: false. Externe Actions sind an Commit-SHAs gebunden und in allen Repositories auf demselben Stand. Uploads setzen retention-days: 1.",
+            "Gleichartige Prüfjobs mehrerer Bereiche laufen über den wiederverwendbaren Prüfablauf ihrer Technik; der Bereichs-Workflow übergibt nur Parameter. Bereichseigene Zusatzjobs benötigen einen fachlichen Grund."
+          ],
+          "release_workflow": [
+            "Eingaben: tag (Pflicht, <bereich>/v<Version> beziehungsweise v<Version>) und publish (boolean, Standard false). Ein Lauf mit publish=false ist der Abnahmelauf ohne Veröffentlichung.",
+            "Ablauf: Tag prüfen (Präfix, Übereinstimmung mit der Versionsstelle am Tag-Commit, erste Zeile von docs/RELEASE_NOTES.md), den Prüfweg des Bereichs über workflow_call vollständig ausführen, Stufe 4 ausführen, bauen, signieren und Signatur prüfen. Nur bei publish=true wird der GitHub-Release mit dem Titel „<Produktname> <Version>“, docs/RELEASE_NOTES.md als unverändertem Text und den Dateien nach Produktvertrag angelegt.",
+            "Der Release-Weg baut seine Auslieferung selbst; er übernimmt keine Artefakte aus anderen Läufen. Bestehende Releases werden nicht überschrieben. Hosting- und Backend-Bereitstellungen gehören nicht in den Release-Weg."
+          ]
+        }
+      },
+      "testing_standard": {
+        "purpose": "Getestet wird nur das Allernötigste: die gemeinsamen Grundlagen einmal, ein einheitlicher Grundtest je Einheit und das wirklich Eigene einer Funktion. Was ein Test nicht eigenständig absichert, entfällt; im Zweifel wird gestrichen statt behalten. Alle Produkte, Bereiche und Repositories folgen derselben Stufenabfolge und denselben gemeinsamen Werkzeugen; kein Bereich führt eigene Testwege, nur die Technik der Umsetzung unterscheidet sich.",
+        "stages": [
+          {
+            "name": "Stufe 1 – Grundlagen",
+            "runs": "bei jedem Prüflauf",
+            "scope": "Gemeinsamer Unterbau und gemeinsame Bausteine, etwa Laufzeit, Plattform- und Emulatorverträge, Versionstor und Updates, Speichern, Build und Ausgabevergleich, Struktur, Zeilenenden und Grenzwerte. Jeder Baustein wird genau einmal an seiner führenden Stelle getestet, nicht erneut in jedem Produkt, Spiel oder Modul."
+          },
+          {
+            "name": "Stufe 2 – Grundtest",
+            "runs": "bei jedem Prüflauf",
+            "scope": "Ein kurzer, einheitlicher Durchlauf je Produkt beziehungsweise je gleichartiger Einheit (etwa je Spiel): bauen beziehungsweise starten, die Kernaktion einmal ausführen, Ende oder Ergebnis erreichen und erhaltenen Zustand nach Neustart oder Wiederverbindung prüfen. Gleichartige Einheiten durchlaufen denselben gemeinsamen Ablauf über eine einheitliche Schnittstelle; neue Einheiten erhalten ihn automatisch."
+          },
+          {
+            "name": "Stufe 3 – Funktionstests",
+            "runs": "nur wenn sich die betreffende Funktion oder ihre Eingaben geändert haben",
+            "scope": "Ausschließlich das Eigene einer Funktion, etwa Sonderregeln eines Spiels oder fachliche Besonderheiten eines Moduls. Gleichartige Fälle stehen bevorzugt als Tabelle (Ausgangslage, Aktion, Erwartung). Die Zuordnung von Pfaden zu Funktionstests ist als Daten hinterlegt und wird von einem gemeinsamen Auswahlwerkzeug ausgewertet; Änderungen an Grundlagen lösen Stufe 1 und 2 aus, nicht alle Funktionstests."
+          },
+          {
+            "name": "Stufe 4 – Abnahme",
+            "runs": "vor einem Release (Release-Tag) oder auf ausdrücklichen manuellen Start",
+            "scope": "Nur, was sich ohne echten Build, Installer, Gerät, Browser oder externe Gegenstelle nicht prüfen lässt: Installer-Bau mit Installation, Update und Deinstallation, ein kurzer Browser- oder Gerätelauf des fertigen Stands und Integrationen mit externen Gegenstellen. Lange Simulationen, Stichprobenschleifen und Wiederholungen der Stufen 1 bis 3 gehören nicht hierher. „Vor Auslieferung“ oder „als Abschluss“ bedeutet in Regeln diese Stufe am Release-Tag, nicht jeden Push."
+          }
+        ],
+        "rules": [
+          "Die Testzahl wächst nicht mit der Zahl gleichartiger Einheiten. Was mehrere Produkte, Spiele oder Module gemeinsam haben, wird als gemeinsamer Baustein einmal getestet; je Einheit bleiben nur der gemeinsame Grundtest und wenige Regeltests für tatsächlich Eigenes. Einheitsspezifische Sonderprüfungen – eigene Simulationen, Lösbarkeits-, Paritäts- oder Physikschleifen, eigene Ton-, Anzeige- oder Ablaufprüfungen für Gemeinsames – gibt es nicht.",
+          "Keine Tests, die nur den Quelltext nach Mustern durchsuchen, Implementierungsdetails festschreiben oder eine Regel der Stammprüfung wiederholen. Doppelte Fälle werden zusammengeführt.",
+          "Eine einzelne Testdatei bleibt kurz (Richtwert wenige Sekunden). Längere Prüfungen werden gestrichen oder auf eine kleine, weiterhin aussagekräftige Stichprobe mit steuerbarer Uhr statt echter Wartezeit verkleinert; sie werden nicht in Stufe 4 verschoben.",
+          "Fertiges und unverändertes wird nicht bei jedem Prüflauf erneut im Detail getestet; dafür genügt der Grundtest. Schutztests für Datenverlust, Sicherheit, Berechtigungen und Kompatibilität bleiben in Stufe 1 bis 3.",
+          "Jede Technik verwendet genau ein Testframework mit Stufenkennzeichnung nach technique_contracts (node:test mit Stufenordnern, xUnit mit Trait Category, JUnit über Gradle mit Paket funktionen, unittest mit Stufenordnern) statt handgeschriebener Testketten. Testdateien werden automatisch gefunden; keine von Hand gepflegten Dateilisten.",
+          "Befehle heißen je Technik einheitlich. Für npm: check:structure, check:dist (falls Ausgabevergleich), test (Stufe 1 und 2), test:changed (Stufe 3 nach Änderung), test:build (Build-Verträge, falls getrennt) und test:acceptance (Stufe 4). Für .NET, PowerShell, Gradle und Python gelten die Aufrufe aus technique_contracts. Die Zuordnung steht in ENTWICKLUNG.md unter „Prüfen“.",
+          "Gleichartige Prüfwerkzeuge liegen einmal als gemeinsamer Baustein vor, etwa Testrunner und Auswahl nach Änderung, Testhelfer für Plattform, Emulator, Uhr und Nutzer, Installer- und Releaseprüfungen sowie Abhängigkeitsaudit mit einheitlicher Schwelle. Bereiche liefern nur ihre Daten, Kernaktion und eigenen Fälle.",
+          "Tests sind unabhängig von der Aufrufreihenfolge: Benötigt ein Test einen Build, erzeugt oder verlangt er ihn selbst erkennbar. Tests schreiben nur in eigene temporäre Ausgaben unter build/ und räumen sie auf.",
+          "Testtitel sind deutsch mit echten Umlauten und beschreiben die geprüfte Aussage. Dateien heißen nach Einheit und Art, etwa <einheit>-<art>.test.js; Fixtures einheitlich <einheit>.fixture.js.",
+          "CI: Der Prüfweg auf Standardbranch und Pull Requests führt Stufe 1, Stufe 2 und die durch die Änderung ausgewählten Funktionstests aus. Der Release-Weg ruft den Prüfweg über workflow_call vollständig auf und führt danach Stufe 4 und gegebenenfalls die Veröffentlichung aus; auf frühere Läufe desselben Commits greift er nicht zurück, weil deren Ergebnis nicht verlässlich nachweisbar ist. Build-Caches der Werkzeuge werden genutzt, soweit sie Reproduzierbarkeit nicht gefährden.",
+          "Eine Umstellung bestehender Tests auf dieses Modell führt Gemeinsames zusammen und streicht Doppelungen, wirkungslose Fälle und einheitsspezifische Sonderprüfungen ersatzlos. Erhalten bleiben die gemeinsamen Bausteine, der Grundtest, die Schutztests nach der vorigen Regel und wenige Regeltests für tatsächlich Eigenes."
+        ],
+        "technique_contracts": {
+          "purpose": "Verbindliche Umsetzung der Stufen je Technik. Sie gilt in allen Repositories gleich; abweichende Testwege sind Abweichungen.",
+          "selection": [
+            "Jede Produkteinheit mit Funktionstests besitzt testplan.json in ihrer Wurzel: {\"version\": 1, \"einheiten\": {\"<einheit>\": [\"<Glob relativ zur Produktwurzel>\", …]}, \"ignoriert\": [\"docs/**\", \"UEBERBLICK.md\", \"CHANGELOG.md\"]}. Sie ordnet die Pfade aller Techniken der Einheit zu (App, Web, Functions, Regeln, Programm). Einheitennamen sind kebab-case; Einheiten mit Gradle-Funktionstests heißen ohne Bindestrich, weil der Name ein Paketname ist.",
+            "Der Baustein testauswahl ermittelt daraus die Einheiten, deren Pfade sich geändert haben. Änderungen außerhalb aller Einheiten und außerhalb von ignoriert lösen nur Stufe 1 und 2 aus.",
+            "Vergleichsstand ist für alle Techniken gleich TEST_BASIS, im Prüfweg die Basis des Pull Requests beziehungsweise github.event.before, sonst origin/main. Ein leerer (lauter Nullen) oder nicht auflösbarer Stand wählt alle Einheiten. Der Prüfweg holt dafür die vollständige Historie (fetch-depth: 0)."
+          ],
+          "npm": [
+            "Einziges Testframework für JavaScript und TypeScript ist node:test; keine weiteren Frameworks wie Vitest, Jest oder Mocha. TypeScript läuft ohne Übersetzung über die Typentfernung von Node: relative Importe tragen ihre Dateiendung (.ts, .tsx), tsconfig setzt allowImportingTsExtensions.",
+            "Ordner unter tests/ des Pakets: grundlagen/, grundtest/, funktionen/<einheit>/, abnahme/ und hilfen/ (Helfer, keine Tests). Testdateien enden auf .test.js, .test.mjs, .test.cjs, .test.ts, .test.mts oder .test.cts. Runner und Helfer sind der Baustein npm-tests.",
+            "Ein Bereich darf mehrere npm-Pakete haben (etwa web/, firebase/functions/, firebase/tests/); Paket ist das Arbeitsverzeichnis von npm run. Ein Paket ohne Tests der Stufen 1 und 2 besteht npm test mit Hinweis.",
+            "Skripte: test = node <relativ>/tools/test-runner.mjs <bereich> (Stufe 1 und 2); test:changed = … --stufe funktionen --geaendert (Stufe 3); test:all = … --stufe alle; test:build (Build-Vertrag, falls getrennt) und test:acceptance (Stufe 4). Firebase-Pakete betten den Aufruf in firebase emulators:exec --only <dienste> --project demo-<bereich> \"<aufruf>\" ein; unter den Emulatoren laufen Testdateien nacheinander.",
+            "Der Prüfweg führt nach npm test den Schritt „Funktionstests (Stufe 3)“ mit TEST_BASIS=<Vergleichsstand> npm run test:changed aus."
+          ],
+          "dotnet_powershell": [
+            "Einziges Testframework ist xUnit. Testprojekte sind tests/*/*.csproj der Produktwurzel (tests/<Projekt>.Tests/, Oberflächentests tests/<Projekt>.UiTests/). Jeder Test trägt genau ein Trait [Trait(\"Category\", \"<Kategorie>\")] mit Grundlagen, Grundtest, Funktion:<einheit> oder Abnahme. PowerShell-Werkzeuge eines Produkts werden aus einem solchen Testprojekt heraus geprüft.",
+            "Aufruf: pwsh project/tools/dotnet-tests/Test-Stufen.ps1 -Bereich <bereich> -Stufe <1-4> [-Alle] über den Baustein dotnet-tests. Stufe 2 und jede ausgewählte Einheit der Stufe 3 brauchen mindestens einen Test.",
+            "Windows-Programme liefern einen unsignierten MSI-Installer aus genau einem WiX-Projekt installer/<Produkt>.Installer.wixproj (WixToolset.Sdk aus NuGet; keine lokal zu installierenden Installer-Werkzeuge, kein Inno Setup, kein MSIX). dotnet build -p:Version=<Version> erzeugt allein die vollständige MSI mit MajorUpgrade; Produktname ist <Product> aus Directory.Build.props, der Asset-Name <ReleaseAsset> mit $(Version).",
+            "Stufe 4 führt die Installer-Abnahme windows-release/Test-WindowsInstaller.ps1 aus: ältere Version installieren, auf die aktuelle aktualisieren (genau ein Uninstall-Eintrag mit der aktuellen Version), deinstallieren. Installiert wird nur auf einem isolierten GitHub-Runner; lokal werden die Installer nur gebaut."
+          ],
+          "gradle": [
+            "Stufe 1 und 2: :app:testDebugUnitTest einschließlich des Bausteins android-grundtest (Robolectric, ohne Netz und echtes Backend; die App liefert nur ihre Kernaktion), dazu :app:lintDebug und :app:assembleDebug im Prüfweg; Watch- und Kernmodule entsprechend.",
+            "Stufe 3: Funktionstests liegen im Paket <hauptpaket>.funktionen.<einheit>; funktionstests.gradle schließt sie ohne -Pfunktionen aus. Der Prüfweg führt die von testauswahl gewählten Einheiten mit -Pfunktionen --tests '*.funktionen.<einheit>.*' aus; Module ohne Treffer gelten als bestanden. Room-Schemaänderungen brauchen Migration, Schemadatei und einen Fall im MigrationTest.",
+            "Stufe 4: Gerätetests aus app/src/androidTest über den Baustein android-geraetetest im Release-Weg; Firebase-Bereiche gegen die lokalen Emulatoren, ihre Client- und Browserläufe als test:acceptance in tests/abnahme/.",
+            "Lokale Gerätetests, Prüfläufe und Store-Aufnahmen nutzen ausschließlich die in repository_rules benannten Emulatoren (AVD und fester Port); weitere AVDs nur auf Auftrag, ohne -wipe-data, beendet mit adb -s emulator-<port> emu kill. Angeschlossene echte Geräte sind nie Ziel."
+          ],
+          "python": [
+            "Einziges Testframework ist unittest der Standardbibliothek. Produkte legen ihre Tests in tests/ mit den Stufenordnern grundlagen/, grundtest/, funktionen/<einheit>/ und abnahme/ ab (Dateien test_<modul>.py); Aufruf python -m unittest discover -s tests/<stufe> -t <produktwurzel>. Werkzeuge unter project/tools/ und unter tools/<werkzeug>/ einer Produkteinheit tragen ihren Test test_<modul>.py daneben; der Prüfweg des Repositorys beziehungsweise des Bereichs führt ihn bei jedem Lauf aus (Stufe 1)."
+          ],
+          "acceptance_list": [
+            "ENTWICKLUNG.md enthält unter „Prüfen“ den Unterabschnitt „Abnahme“ mit fünf bis acht Punkten (- [ ] …) ausschließlich für das, was nur am echten Ziel prüfbar ist: mindestens Installation und Update ohne Datenverlust, Erststart und Versionsangabe, soweit zutreffend Hell- und Dunkelmodus, Verhalten ohne Netz und Deinstallation. Abgenommen wird der Release-Build; das Ergebnis steht im Abschlussbericht, nicht im Repository."
+          ]
+        }
       },
       "interfaces_and_compatibility": {
         "purpose": "Zusammengehörige Komponenten müssen gemeinsam funktionieren, auch wenn sie in verschiedenen Modulen oder Repositories liegen und zeitversetzt aktualisiert werden.",
@@ -544,7 +884,7 @@
           "Erhalte stabile Produkt-, Paket-, App-, Protokoll- und Ressourcenkennungen, sofern keine Änderung beauftragt ist. Bei Umbenennungen auch Dateizuordnungen, Deep Links, Updatepfade, Signaturidentität und externe Aufrufer berücksichtigen.",
           "Prüfe bei Netzwerkschnittstellen ungültige oder veraltete Antworten, fehlende Felder, Timeouts, Wiederverbindung, doppelte oder verspätete Nachrichten und Versionsunterschiede, soweit relevant. Lege fest, wie Aktualität, Reihenfolge und wiederholte Verarbeitung fachlich behandelt werden.",
           "Verändere externe Referenz- oder Gegenstellen-Repositories nur im ausdrücklich beauftragten Umfang. Halte notwendige Gegenstellenänderungen als konkrete Übergabe mit Vertrag und Abnahmekriterien fest; behaupte keine Ende-zu-Ende-Abnahme einer ungeprüften Gegenseite.",
-          "Eigene Programme und Scripts, die eine Produkt-, Paket- oder Scriptkennung in umgekehrter Domänenform oder als Namensraum benötigen, verwenden einheitlich de.solvex.<name> in Kleinbuchstaben, etwa de.solvex.radiomischwerk. Keine Konto-, Repository- oder fremden Firmennamen als Kennung. Zufallskennungen wie GUIDs und von einer Plattform vergebene Kennungen bleiben unverändert. Beim Wechsel einer bereits ausgelieferten Kennung werden Update-, Deinstallations- und Datenbezug erhalten, etwa durch Festschreiben der bisherigen Installations-GUID, oder der Umstieg wird dokumentiert; ein Wechsel benötigt die Entscheidung des Nutzers."
+          "Eigene Programme und Scripts, die eine Produkt-, Paket- oder Scriptkennung in umgekehrter Domänenform oder als Namensraum benötigen, verwenden einheitlich de.solvex.<name> in Kleinbuchstaben, etwa de.solvex.radiomischwerk. Als Hersteller (Company, Manufacturer, Publisher, Copyright-Inhaber) tragen eigene Programme einheitlich Solvex; Windows-Programme installieren nach C:\\Program Files\\Solvex\\<Produkt>. Keine Konto-, Repository- oder fremden Firmennamen als Kennung. Zufallskennungen wie GUIDs und von einer Plattform vergebene Kennungen bleiben unverändert. Beim Wechsel einer bereits ausgelieferten Kennung werden Update-, Deinstallations- und Datenbezug erhalten, etwa durch Festschreiben der bisherigen Installations-GUID, oder der Umstieg wird dokumentiert; ein Wechsel benötigt die Entscheidung des Nutzers."
         ]
       },
       "data_and_state": {
@@ -631,22 +971,22 @@
           "Prüfe Paketinhalt, notwendige Ressourcen und Lizenzen sowie das Fehlen von Geheimnissen, Testprofilen und unnötigen Entwicklungsdateien. Interne Berichte, Prüfsummen, Mappings, Quellarchive und Sicherungen nur nach bestehendem Release-Vertrag ausliefern; keine zusätzlichen Beilagen allein wegen dieses Standards erzeugen.",
           "Verwende für Release-Signierung ausschließlich die vorgesehene Identität und vollständige Konfiguration. Fehlende Signierung muss bei einem signiert geschuldeten Release zum Abbruch führen; keine stillen Debug- oder Testschlüssel als Ersatz. Prüfe Signatur und Paketversion mit geeigneten Werkzeugen.",
           "Prüfe bei installierbaren Anwendungen Erstinstallation, Start und die betroffenen Aktualisierungs- und Deinstallationswege in geeigneter Isolation. Bewahre Einstellungen und Nutzerdaten nach dem festgelegten Verhalten. Dokumentiere bei Web, UserApps und Diensten stattdessen die tatsächlich notwendige Bereitstellung, Aktivierung und Rücknahme. Für reine Hosting-Bereitstellungen gilt zusätzlich hosting_deliveries.",
-          "Jede im Auftrag des Nutzers fertig auszuliefernde Version wird verbindlich im passenden Produktordner unter <Dokumente>\\Releases abgelegt. Diese Pflicht gilt allgemein für alle bestehenden und künftigen Plattformen, Technologien und Auslieferungsarten mit einem lokal auslieferbaren Ergebnis, einschließlich Windows, Android, Knuddels-UserApps, Linux, macOS, Dienste, Bibliotheken, CLIs, Skripte, Spiele, Container, Firmware, Dokumente, Daten und Vorlagen. Reine Hosting-Bereitstellungen regelt release_and_delivery.hosting_deliveries. Sie benötigt keine zusätzliche Kopieraufforderung und ersetzt die bisherige Desktop-Ablage. Ein zusätzlicher dist/-Ordner im Repository ist keine Pflicht und keine zweite dauerhafte Auslieferungsablage. Fremde Klone, Forks und bloße lokale Prüf- oder Release-Builds werden dadurch nicht an persönliche Pfade des Nutzers gebunden.",
-          "Für die Windows-Auslieferungsablage gilt <Dokumente>\\Releases\\Windows\\<Programmname>\\<Auslieferungsdatei>. Verwende den bestätigten Produktnamen und erhalte vereinbarte Dateinamen, Versionen und Auslieferungsformen, etwa Installer oder portable Pakete. Andere Personen konfigurieren ihre eigenen lokalen Ausgabe- und Ablagepfade.",
-          "Für die persönliche Android-Auslieferungsablage gilt <Dokumente>\\Releases\\Android\\<Appname>\\App\\<APK-Datei>. Eine tatsächlich ausgelieferte Watch-App liegt zusätzlich unter <Dokumente>\\Releases\\Android\\<Appname>\\Watch\\<APK-Datei>. Verwende den bestätigten Appnamen; keine leeren Watch-Ordner oder künstlichen Module. Andere Klone benötigen diese persönlichen Pfade nicht.",
+          "Auslieferungen mit GitHub-Release, also Windows-Installer, Android-APKs und alle anderen Datei-Assets auf GitHub-Releases, legt ausschließlich das Programm Brieftaube (de.solvex.brieftaube) aus dem veröffentlichten GitHub-Release im passenden Produktordner unter <Dokumente>\\Releases ab. Repositories, Build-Skripte, Workflows und Agenten legen dort nichts ab und gleichen die Ablage nicht ab; lokale Builds bleiben unter build/ (im Profil monorepo build/<bereich>/). Jede andere im Auftrag des Nutzers fertig auszuliefernde Version mit einem lokal auslieferbaren Ergebnis wird im passenden Produktordner unter <Dokumente>\\Releases abgelegt, für Knuddels-UserApps nach personal_knuddels_userapps. Reine Hosting-Bereitstellungen regelt release_and_delivery.hosting_deliveries. Die Ablage benötigt keine zusätzliche Kopieraufforderung und ersetzt die bisherige Desktop-Ablage. Ein zusätzlicher dist/-Ordner im Repository ist keine Pflicht und keine zweite dauerhafte Auslieferungsablage. Fremde Klone, Forks und bloße lokale Prüf- oder Release-Builds werden dadurch nicht an persönliche Pfade des Nutzers gebunden.",
+          "Für die Windows-Auslieferungsablage gilt <Dokumente>\\Releases\\Windows\\<Programmname>\\<Auslieferungsdatei>; Brieftaube hält diesen Pfad ein. Verwende den bestätigten Produktnamen und erhalte vereinbarte Dateinamen, Versionen und Auslieferungsformen, etwa Installer oder portable Pakete. Andere Personen konfigurieren ihre eigenen lokalen Ausgabe- und Ablagepfade.",
+          "Für die persönliche Android-Auslieferungsablage gilt <Dokumente>\\Releases\\Android\\<Appname>\\App\\<APK-Datei>. Eine tatsächlich ausgelieferte Watch-App liegt zusätzlich unter <Dokumente>\\Releases\\Android\\<Appname>\\Watch\\<APK-Datei>. Brieftaube hält diese Pfade ein und liest dafür signing/release.json der Android-Produkteinheiten. Verwende den bestätigten Appnamen; keine leeren Watch-Ordner oder künstlichen Module. Andere Klone benötigen diese persönlichen Pfade nicht.",
           "Die Releases-Unterordner enthalten die vorgesehenen fertigen Nutzerauslieferungen und nur ausdrücklich vereinbarte Beilagen. Interne Prüfberichte, Prüfsummenprotokolle, Testdaten und Sicherungen bleiben außerhalb dieser Ablage. Davon ausdrücklich ausgenommen sind die nach personal_knuddels_userapps.readiness_contract vorgeschriebenen Freigabemetadaten einschließlich des vollständigen Pfad-/Größen-/SHA-256-Inventars: Sie liegen ausschließlich im dort festgelegten ready_directory unter Releases/Knuddels User Apps/.freigaben, außerhalb der App-Uploadordner, und werden niemals per FTP hochgeladen. Diese Ausnahme erlaubt keine weiteren internen Prüfberichte oder Prüfsummenprotokolle in der Releases-Ablage. Ersetze vorhandene Auslieferungen erst durch erfolgreich geprüfte Dateien; lösche keine projektfremden Dateien oder Nutzerdaten.",
-          "Bei jeder beauftragten fertigen Auslieferung prüfe die Dateien im maßgeblichen Releases-Produktordner auf Vollständigkeit und Integrität gegenüber dem freigegebenen Bau- oder Exportergebnis. Eine zusätzliche dauerhafte Vergleichskopie im Repository ist nicht erforderlich. Für Installer und APKs bleibt der verpflichtende Abgleich mit dem zugehörigen veröffentlichten GitHub-Release bestehen; für weitere Auslieferungsarten gilt der tatsächlich vorgesehene Veröffentlichungskanal nach Produktvertrag. Identische Dateien werden direkt oder per SHA-256 verglichen; gleicher Name, gleiche Größe oder Versionsnummer allein reichen nicht. Verwende veröffentlichte Dateien beziehungsweise bestätigte Asset-Digests. Abweichungen oder fehlende erforderliche Veröffentlichungsnachweise bleiben offen. Ein getrennter lokaler Release-Build kann ohne Veröffentlichung erfolgreich sein.",
-          "Bei einer beauftragten fertigen Auslieferung ersetzt ein CI-Runner die vorgeschriebene Ablage unter <Dokumente>\\Releases nicht. Fehlt der Zugriff auf den Zielordner, bereite das vollständige geprüfte Ergebnis in der verfügbaren Umgebung vor und benenne die offene Bereitstellung. Fehlende erforderliche Veröffentlichungsabgleiche bleiben gesondert offen. Diese Pflichten erteilen keinen Auftrag zu Commit, Push oder Veröffentlichung. Fremde Klone müssen eigene lokale Release-Builds ohne Zugang zu persönlichen Ablagen durchführen können.",
+          "Bei einer beauftragten Auslieferung mit GitHub-Release ist der veröffentlichte Release der Nachweis: Prüfe Tag, Quellcommit und dass genau die vorgesehenen Assets mit GitHub-Digest vorliegen, die der Release-Weg geprüft gebaut hat. Die Ablage unter <Dokumente>\\Releases ist dabei kein Prüfgegenstand. Bei jeder anderen beauftragten fertigen Auslieferung prüfe die Dateien im maßgeblichen Releases-Produktordner auf Vollständigkeit und Integrität gegenüber dem freigegebenen Bau- oder Exportergebnis und gleiche sie mit dem tatsächlich vorgesehenen Veröffentlichungskanal nach Produktvertrag ab. Eine zusätzliche dauerhafte Vergleichskopie im Repository ist nicht erforderlich. Identische Dateien werden direkt oder per SHA-256 verglichen; gleicher Name, gleiche Größe oder Versionsnummer allein reichen nicht. Verwende veröffentlichte Dateien beziehungsweise bestätigte Asset-Digests. Abweichungen oder fehlende erforderliche Veröffentlichungsnachweise bleiben offen. Ein getrennter lokaler Release-Build kann ohne Veröffentlichung erfolgreich sein.",
+          "Auslieferungen mit GitHub-Release baut und veröffentlicht ausschließlich der Release-Weg auf GitHub; die Ablage unter <Dokumente>\\Releases übernimmt danach Brieftaube. Bei einer anderen beauftragten fertigen Auslieferung ersetzt ein CI-Runner die vorgeschriebene Ablage unter <Dokumente>\\Releases nicht. Fehlt der Zugriff auf den Zielordner, bereite das vollständige geprüfte Ergebnis in der verfügbaren Umgebung vor und benenne die offene Bereitstellung. Fehlende erforderliche Veröffentlichungsabgleiche bleiben gesondert offen. Diese Pflichten erteilen keinen Auftrag zu Commit, Push oder Veröffentlichung. Fremde Klone müssen eigene lokale Release-Builds ohne Zugang zu persönlichen Ablagen durchführen können.",
           "Stelle bei mehreren Ablagen sicher, dass jeweils dieselbe freigegebene Ausgabe übertragen wird. Vergleiche lokale und veröffentlichte Dateien bei geforderter Bytegleichheit direkt oder intern per Hash. Ein Upload erzeugt keine Verpflichtung zu einer zusätzlichen Prüfsummendatei als Release-Asset.",
           "Unterscheide Paketprüfung, Bereitstellung und Abnahme am Ziel. Bei beauftragter Veröffentlichung tatsächliche Version, relevante Downloads beziehungsweise Endpunkte und benötigte Aktivierung prüfen. Erfolg einzelner Schritte oder ein älterer grüner Lauf belegen keine vollständige aktuelle Auslieferung.",
           "Beschreibe bei folgenreichen Updates einen passenden Rücknahme- oder Wiederherstellungsweg. Ein Rollback des Programmcodes kann durch Datenmigrationen begrenzt sein; prüfe diese Abhängigkeit, bevor eine sichere Rückkehr behauptet wird.",
-          "Für weitere bestehende und künftige Auslieferungsarten gilt verbindlich <Dokumente>\\Releases\\<Auslieferungsart>\\<Produktname>. Verwende eine aus dem tatsächlichen Produkt abgeleitete eindeutige Auslieferungsart, etwa Linux, macOS, Bibliotheken, Container, Firmware, Dokumente oder Daten; die Beispiele begrenzen die Pflicht nicht. Verwende bestätigte Produktnamen und dokumentiere den konkreten Zielpfad sowie gegebenenfalls benötigte Komponentenunterordner in den lokalen Projektregeln. Ein ausdrücklich bestätigter konkreter Zielpfad hat Vorrang. Bewahre bei Registry- oder Store-Auslieferungen den vorgesehenen lokal auslieferbaren Paket- oder Exportstand ohne Geheimnisse in diesem Produktordner auf. Reine Hosting-Bereitstellungen richten sich nach hosting_deliveries. Die lokale Ablage ersetzt keine beauftragte Veröffentlichung oder produktive Bereitstellung.",
-          "Eine Auslieferung ohne Installer oder APK erhält ihren passenden Releases-Unterordner nach Auslieferungsart und Produkt; die allgemeine Ablagepflicht gilt auch für sie. Prüfe zusätzlich das tatsächlich veröffentlichte Ergebnis am vorgesehenen Kanal, seinen Quellbezug und gegebenenfalls Paketinhalt beziehungsweise Digest. Identische Kopien einer Datei werden byteweise oder per SHA-256 verglichen; neu gebaute oder durch Stores veränderte Pakete benötigen ihren passenden Identitäts- und Signaturnachweis.",
+          "Für weitere bestehende und künftige Auslieferungsarten gilt verbindlich <Dokumente>\\Releases\\<Auslieferungsart>\\<Produktname>; Datei-Assets von GitHub-Releases legt dort ausschließlich Brieftaube ab. Verwende eine aus dem tatsächlichen Produkt abgeleitete eindeutige Auslieferungsart, etwa Linux, macOS, Bibliotheken, Container, Firmware, Dokumente oder Daten; die Beispiele begrenzen die Pflicht nicht. Verwende bestätigte Produktnamen und dokumentiere den konkreten Zielpfad sowie gegebenenfalls benötigte Komponentenunterordner in den lokalen Projektregeln. Ein ausdrücklich bestätigter konkreter Zielpfad hat Vorrang. Bewahre bei Registry- oder Store-Auslieferungen den vorgesehenen lokal auslieferbaren Paket- oder Exportstand ohne Geheimnisse in diesem Produktordner auf. Reine Hosting-Bereitstellungen richten sich nach hosting_deliveries. Die lokale Ablage ersetzt keine beauftragte Veröffentlichung oder produktive Bereitstellung.",
+          "Eine Auslieferung ohne Installer oder APK erhält ihren passenden Releases-Unterordner nach Auslieferungsart und Produkt; die allgemeine Ablagepflicht gilt auch für sie, bei Datei-Assets von GitHub-Releases über Brieftaube. Prüfe zusätzlich das tatsächlich veröffentlichte Ergebnis am vorgesehenen Kanal, seinen Quellbezug und gegebenenfalls Paketinhalt beziehungsweise Digest. Identische Kopien einer Datei werden byteweise oder per SHA-256 verglichen; neu gebaute oder durch Stores veränderte Pakete benötigen ihren passenden Identitäts- und Signaturnachweis.",
           "Prüfe bei Paket-, Registry-, Store- und Containerveröffentlichungen Zielkonto, Paketidentität, Sichtbarkeit, Version, enthaltene Dateien, unterstützte Ziele und tatsächlichen Verbraucherzugriff. Berechtigte Quell-/Lizenzbeilagen bleiben erhalten. Vorgaben zu Herkunftsnachweisen oder Komponentenlisten gelten nach Produktvertrag und Risiko, nicht als pauschale Zusatzdatei für jedes Repo.",
           "Schütze bestehende veröffentlichte Tags und Release-Dateien. Einen Fehler nicht still durch Überschreiben fremder oder bereits verwendeter Veröffentlichungen beheben; nutze den beauftragten Korrekturweg und benenne notwendige Neuveröffentlichungen. Lokale Auslieferungen erst nach erfolgreicher Prüfung ersetzen.",
           "Für Knuddels-UserApps konkretisiert personal_knuddels_userapps die allgemeine verbindliche Auslieferungsablage. Deren App-Ordner enthalten direkt den vollständigen geprüften FTP-Auslieferungsstand und sind dessen maßgebliche fertige Ablage. Ein FTP-Upload oder produktiver Neustart ist damit nicht beauftragt."
         ],
-        "applicability": "Allgemeine Auslieferungsregeln und die Ablage unter <Dokumente>\\Releases gelten für jede im Auftrag des Nutzers fertig auszuliefernde Version, unabhängig von bestehenden oder künftigen Plattformen, Technologien und Auslieferungsarten. Ein bloßer lokaler Prüf- oder Release-Build nach fresh_clone_and_release_contract benötigt weder fremde Veröffentlichungsrechte noch persönliche Ablagepfade des Nutzers. Fehlende vorgeschriebene Ablage- oder Veröffentlichungsnachweise bleiben bei einer fertigen Auslieferung offen, ohne dadurch eine Veröffentlichung zu erlauben.",
+        "applicability": "Allgemeine Auslieferungsregeln und die Ablage unter <Dokumente>\\Releases gelten für jede im Auftrag des Nutzers fertig auszuliefernde Version, unabhängig von bestehenden oder künftigen Plattformen, Technologien und Auslieferungsarten; Datei-Assets von GitHub-Releases legt ausschließlich Brieftaube ab. Ein bloßer lokaler Prüf- oder Release-Build nach fresh_clone_and_release_contract benötigt weder fremde Veröffentlichungsrechte noch persönliche Ablagepfade des Nutzers. Fehlende vorgeschriebene Veröffentlichungsnachweise und bei Auslieferungen ohne GitHub-Release fehlende Ablagenachweise bleiben bei einer fertigen Auslieferung offen, ohne dadurch eine Veröffentlichung zu erlauben.",
         "personal_knuddels_userapps": {
           "root": "<Dokumente>\\Releases\\Knuddels User Apps",
           "rules": [
@@ -689,7 +1029,7 @@
           "documents_directory": "<Dokumente> ist ein Platzhalter für den tatsächlich bekannten Dokumente-Ordner des jeweiligen Windows-Benutzers, kein fest vorgegebener Benutzername und kein wörtlicher Ordnername.",
           "rules": [
             "Den Dokumente-Ordner über die Windows-Known-Folder-Zuordnung ermitteln, beispielsweise mit [Environment]::GetFolderPath(\"MyDocuments\") beziehungsweise Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments). Umgeleitete Dokumente-Ordner berücksichtigen; weder einen Benutzernamen noch C:\\Users\\<Benutzer>\\Documents fest zusammensetzen.",
-            "Unter der aufgelösten Dokumentablage Releases/Windows/<Programmname>, Releases/Android/<Appname>/App beziehungsweise Watch und Releases/Knuddels User Apps/<Appname> verwenden. Für alle weiteren bestehenden und künftigen lokal auslieferbaren Auslieferungsarten gilt Releases/<Auslieferungsart>/<Produktname> nach dem tatsächlichen Produktvertrag. Diese allgemeine Ablagepflicht ist nicht auf die genannten Beispiele begrenzt. Für Knuddels-UserApps gilt zusätzlich der vollständige Freigabevertrag; reine Hosting-Bereitstellungen richten sich nach hosting_deliveries.",
+            "Unter der aufgelösten Dokumentablage Releases/Windows/<Programmname>, Releases/Android/<Appname>/App beziehungsweise Watch und Releases/Knuddels User Apps/<Appname> verwenden. Für alle weiteren bestehenden und künftigen lokal auslieferbaren Auslieferungsarten gilt Releases/<Auslieferungsart>/<Produktname> nach dem tatsächlichen Produktvertrag. Diese allgemeine Ablagepflicht ist nicht auf die genannten Beispiele begrenzt; für Datei-Assets von GitHub-Releases erfüllt sie Brieftaube. Für Knuddels-UserApps gilt zusätzlich der vollständige Freigabevertrag; reine Hosting-Bereitstellungen richten sich nach hosting_deliveries.",
             "Nur ein vom Nutzer ausdrücklich als abweichendes endgültiges Auslieferungsziel bestätigter konkreter Zielpfad hat Vorrang vor diesem benutzerneutralen Standardziel. Ein konfigurierter Pfad darf das Standardziel nur ersetzen, wenn diese ausdrückliche Bestätigung für ihn vorliegt. Bloß vorhandene oder ältere Build-, Werkzeug- und Auslieferungseinstellungen, einschließlich eines dist/-Pfads, begründen keine Ausnahme und keine zweite dauerhafte Auslieferungsablage. Persönliche bestätigte Zielpfade stehen gegebenenfalls in lokalen Projektregeln oder sicherer Konfiguration, nicht als fester Benutzer im gemeinsamen Standard.",
             "Diese allgemeinen Vorgaben gelten bei entsprechend beauftragter fertiger Auslieferung. Fremde Klone und bloße lokale Prüfbuilds werden nicht an einen fremden persönlichen Ablageort gebunden."
           ]
@@ -704,13 +1044,23 @@
             "Beschreibe den Rücknahmeweg, etwa die Wiederherstellung einer vorherigen Hosting-Version oder die erneute Bereitstellung eines älteren Commits, und seine Grenzen gegenüber gleichzeitig geänderten Backend-Verträgen.",
             "Die Ausnahme von der lokalen Ablage erlaubt keine Bereitstellung ohne Auftrag. Ein Tag oder Build löst eine Hosting-Bereitstellung nur aus, wenn dies ausdrücklich so eingerichtet und beauftragt ist."
           ]
-        }
+        },
+        "version_sources": [
+          "Die maßgebliche Versionsstelle ist je Technik festgelegt; Buildnummern stehen daneben. Gekoppelte Komponenten wie App und Watch lesen dieselbe Stelle.",
+          "Gradle: release.versionName und release.versionCode in gradle.properties der Produktwurzel.",
+          ".NET: <Version> in Directory.Build.props der Produktwurzel, daneben <Product> (Programmname) und <ReleaseAsset> (Name der Auslieferungsdatei mit $(Version)).",
+          "npm: version in package.json der Produktwurzel beziehungsweise des Hauptpakets.",
+          "Python: version in pyproject.toml.",
+          "Schreibt die Zielplattform eine eigene Versionsstelle vor, ist diese maßgeblich; der area_rules-Eintrag nennt sie. Bei Knuddels-UserApps ist das appVersion in config/app.config; die Buildnummer steht als buildNumber in package.json, und Werkzeuge lesen die Version aus der app.config.",
+          "Die Versionsstelle liegt in der Produktwurzel oder in deren innerer project/-Ebene. Werkzeuge suchen sie in der Folge app.config, gradle.properties, Directory.Build.props, package.json, pyproject.toml (Baustein release-stand).",
+          "Für eine weitere Technik wird die Versionsstelle nach uniformity.gap_procedure in diese Liste aufgenommen, bevor die erste Version erscheint."
+        ]
       },
       "completion_and_evidence": {
         "rules": [
           "Schließe einen Auftrag erst ab, wenn sein konkreter Umfang umgesetzt und mit passenden Nachweisen geprüft ist oder verbleibende Blockaden und Prüflücken ausdrücklich benannt sind. Markiere bei offenem Pflichtnachweis keine vollständige Abnahme.",
           "Bei beauftragten App- oder Programmcommits und -pushes mit neuer Produktversion Produktversion, den daraus abgeleiteten Versions-Tag und den aufgelösten Versionscommit prüfen. Nach einem Push die tatsächliche Existenz und Commit-Zuordnung des Tags auf GitHub nachweisen; bei einem ausschließlich lokalen Commit genügt der lokale Nachweis. Bei einer Auslieferung muss der Commit dem gebauten Quellstand entsprechen; ein GitHub-Release verwendet denselben Tag. Fehlende oder abweichende Tags bleiben offene Pflichtschritte des jeweiligen Commit-, Push- oder Veröffentlichungsauftrags.",
-          "Jede im Auftrag des Nutzers fertig auszuliefernde Version ist erst vollständig ausgeliefert, wenn alle vorgesehenen Komponenten im passenden Produktordner unter <Dokumente>\\Releases liegen, vollständig geprüft sind und die nach release_and_delivery erforderlichen Abgleiche mit dem vorgesehenen Veröffentlichungskanal bestanden sind. Das gilt für alle bestehenden und künftigen Auslieferungsarten. Eine zusätzliche dauerhafte dist/-Ablage ist kein Abschlussnachweis. Nenne Zielpfade und Ergebnis; fehlende Nachweise bleiben offen. Unterscheide davon den erfolgreich geprüften bloßen lokalen Release-Build aus einem beliebigen Klon, der keine persönlichen Maintainer-Pfade oder Veröffentlichungsrechte benötigt. Für reine Hosting-Bereitstellungen gilt stattdessen der Nachweis nach release_and_delivery.hosting_deliveries.",
+          "Eine Version mit GitHub-Release ist vollständig ausgeliefert, wenn der veröffentlichte Release nach release_and_delivery geprüft ist; die Ablage durch Brieftaube ist kein Abschlussnachweis des Auftrags. Jede andere im Auftrag des Nutzers fertig auszuliefernde Version ist erst vollständig ausgeliefert, wenn alle vorgesehenen Komponenten im passenden Produktordner unter <Dokumente>\\Releases liegen, vollständig geprüft sind und die nach release_and_delivery erforderlichen Abgleiche mit dem vorgesehenen Veröffentlichungskanal bestanden sind. Das gilt für alle bestehenden und künftigen Auslieferungsarten. Eine zusätzliche dauerhafte dist/-Ablage ist kein Abschlussnachweis. Nenne Zielpfade und Ergebnis; fehlende Nachweise bleiben offen. Unterscheide davon den erfolgreich geprüften bloßen lokalen Release-Build aus einem beliebigen Klon, der keine persönlichen Maintainer-Pfade oder Veröffentlichungsrechte benötigt. Für reine Hosting-Bereitstellungen gilt stattdessen der Nachweis nach release_and_delivery.hosting_deliveries.",
           "Berichte knapp, was geändert wurde, welche Komponenten betroffen sind und welche relevanten Prüfungen an welchem Stand tatsächlich liefen. Nenne Ergebnis, Umgebung und wichtige Grenzen; unterscheide statische Prüfung, Unit-/Integrationstest, Emulator, Geräteabnahme und produktive Zielprüfung.",
           "Prüfe zum Abschluss Pfade, Befehle, Links, ignorierte und versionierte Ausgaben sowie unbeabsichtigte Änderungen. Reine Standard- oder Dokumentationspflege ist keine nachgewiesene Umsetzung dieses Standards in allen referenzierten Repositories.",
           "Halte offene Punkte konkret mit betroffener Komponente, Auswirkung und nächstem erforderlichen Nachweis fest. Unterscheide fehlende Information, fehlende Umgebung, tatsächlichen Fehler und ausdrücklich zurückgestellten Umfang.",
@@ -784,7 +1134,7 @@
         "Prüfe im betroffenen Umfang Schnittstellen, Kompatibilität, Datenmigrationen, Nutzerwege, Sicherheitsgrenzen und Paketierung. Erhalte bestehende Identitäten, Nutzerdaten und Auslieferungsverträge.",
         "Prüfe die betroffenen Abläufe und ihre Ergebnisse. Kontrolliere relevante GitHub-Läufe und ihren Commitbezug im beauftragten Umfang.",
         "Bei beauftragten Commits und Pushes für Apps und Programme den Versions-Tag aus der jeweiligen Produktversion ableiten, etwa 1.0 → v1.0 im Profil einzelrepo oder <bereich>/v1.0 im Profil monorepo. Den fehlenden Tag am geprüften Versionscommit erstellen beziehungsweise den vorhandenen Tag prüfen und beim Push ausdrücklich mit zu GitHub übertragen. Version, Tag und Commit lokal beziehungsweise nach dem Push auch auf GitHub nachweisen; bestehende Tag-Konflikte offenlegen. Ein GitHub-Release ist dafür keine Voraussetzung.",
-        "Prüfe den lokalen Release-Weg aus einem sauberen Klon nach fresh_clone_and_release_contract. Bei jeder beauftragten fertigen Auslieferung die geprüften Dateien verbindlich im passenden Produktordner unter <Dokumente>\\Releases bereitstellen. Das gilt allgemein auch für künftige Auslieferungsarten; verwende release_and_delivery und dessen Plattform- beziehungsweise Produktunterordner. Prüfe Vollständigkeit, Integrität und die erforderlichen Abgleiche mit dem vorgesehenen Veröffentlichungskanal direkt oder per SHA-256. Eine zusätzliche dauerhafte dist/-Ablage entfällt. Benenne fehlende Ablage und fehlende Veröffentlichungsnachweise getrennt vom lokalen Buildergebnis. Reine Hosting-Bereitstellungen werden nach release_and_delivery.hosting_deliveries über die bereitgestellte Ausgabe nachgewiesen.",
+        "Prüfe den lokalen Release-Weg aus einem sauberen Klon nach fresh_clone_and_release_contract. Bei jeder beauftragten fertigen Auslieferung ohne GitHub-Release die geprüften Dateien verbindlich im passenden Produktordner unter <Dokumente>\\Releases bereitstellen; Datei-Assets von GitHub-Releases legt ausschließlich Brieftaube ab. Das gilt allgemein auch für künftige Auslieferungsarten; verwende release_and_delivery und dessen Plattform- beziehungsweise Produktunterordner. Prüfe Vollständigkeit, Integrität und die erforderlichen Abgleiche mit dem vorgesehenen Veröffentlichungskanal direkt oder per SHA-256. Eine zusätzliche dauerhafte dist/-Ablage entfällt. Benenne fehlende Ablage und fehlende Veröffentlichungsnachweise getrennt vom lokalen Buildergebnis. Reine Hosting-Bereitstellungen werden nach release_and_delivery.hosting_deliveries über die bereitgestellte Ausgabe nachgewiesen.",
         "Bei einer fertig auszuliefernden Knuddels-UserApp den App-Ordner nach release_and_delivery.personal_knuddels_userapps vollständig geprüft bereitstellen. Die Freigabedatei mit vollständigem Pfad-/Größen-/SHA-256-Inventar erst nach erfolgreicher Prüfung außerhalb des Uploadordners atomar veröffentlichen. Keine FTP-Übertragung oder produktive Aktivierung ohne gesonderten Auftrag.",
         "Räume nach der Umsetzung das Repository und die eigenen lokalen Aufgabenbereiche nach repository_and_local_hygiene auf. Lösche gewöhnliche entbehrliche Dateien, beachte die getrennten Regeln für Geheimniskopien und isolierte CI-Jobs und erhalte wichtige Ergebnisse sowie offene Arbeit. Kontrolliere anschließend Git-Status, Verweise und relevante Abläufe.",
         "Fasse geänderte Dateien, angewandte Prüfungen und tatsächliche Ergebnisse knapp zusammen. Benenne konkrete Abweichungen, passende Korrekturen und offene Nachweise."
@@ -801,7 +1151,8 @@
           "Nach der einmaligen Übernahme bleibt die lokale JSON ohne Zugriff auf persönliche zentrale Pfade vollständig nutzbar. Keine automatische zentrale Aktualisierung bei jedem Build oder Agentenlauf einrichten. Eine spätere beauftragte Übernahme erhält gültige Projektregeln und ersetzt die ältere gemeinsame Fassung eindeutig.",
           "Prüfe die Einrichtung aus Sicht eines frischen Checkouts: Verweise, ignorierte Abhängigkeiten, sichere Konfiguration, dokumentierte Befehle und erforderliche Ressourcen. Ein lokaler Erfolg durch nicht deklarierte globale Werkzeuge ist kein ausreichender Nachweis.",
           "Eine Umbenennung bestehender agents-rules.json zu agent-rules.json erfolgt nur im beauftragten Repository-Umfang, zusammen mit allen Verweisen. Niemals zwei konkurrierende Regeldateien zurücklassen oder allein durch Änderung des zentralen Standards bestehende Repositories umschreiben. Ein ausdrücklich bestätigter abweichender Name nach agent_instructions.rules_file.rules bleibt bis zu einem solchen Auftrag gültig.",
-          "Richte den fresh_clone_and_release_contract von Anfang an ein: vollständiger Entwicklungsweg, lokaler Release-Weg und sichere Bereitstellung erforderlichen Signiermaterials. Eine README mit theoretischen Befehlen oder ein nur auf dem Maintainer-Rechner funktionierender Build genügt nicht."
+          "Richte den fresh_clone_and_release_contract von Anfang an ein: vollständiger Entwicklungsweg, lokaler Release-Weg und sichere Bereitstellung erforderlichen Signiermaterials. Eine README mit theoretischen Befehlen oder ein nur auf dem Maintainer-Rechner funktionierender Build genügt nicht.",
+          "Bei Neuerstellung werden Dateikatalog, Workflow-Katalog und alle zutreffenden Bausteine aus ihren führenden Repositories übernommen; nichts davon wird neu geschrieben."
         ]
       },
       "repository_and_local_hygiene": {
@@ -809,7 +1160,7 @@
         "required_content": [
           "Behalte, was aktuell für Entwicklung, Build, Prüfung, Betrieb, sichere Einrichtung, Nutzung, Wartung, Nachvollziehbarkeit verbindlicher Entscheidungen oder rechtliche Pflichten benötigt wird.",
           "Bewahre Quellcode, notwendige Ressourcen, aktive Tests mit geeigneten synthetischen Fixtures, Abhängigkeitsdefinitionen und Lockdateien, erforderliche Migrationen, aktuelle Fachanleitungen, Lizenznachweise und Agentenregeln.",
-          "Aktive Pläne und Referenzdaten bleiben nur, wenn sie einen konkreten aktuellen Zweck oder erforderlichen Nachweis erfüllen. Dauerhafte Architekturentscheidungen, Migrationshistorie und gesetzlich oder vertraglich benötigte Nachweise sind nicht allein wegen ihres Alters überholt."
+          "Aktive Pläne und Referenzdaten bleiben nur, wenn sie einen konkreten aktuellen Zweck oder erforderlichen Nachweis erfüllen. Fortgeltende Architektur- und Arbeitsentscheidungen stehen als aktueller Stand mit knapper Begründung in ARCHITEKTUR.md beziehungsweise als Vertrag in den Regeln, nicht als Entscheidungsprotokoll. Migrationshistorie und gesetzlich oder vertraglich benötigte Nachweise sind nicht allein wegen ihres Alters überholt."
         ],
         "cleanup_rules": [
           "Prüfe vor dem Aufräumen Git-Status einschließlich unversionierter und ignorierter Dateien sowie Herkunft, Verwendung und lokale Änderungen betroffener Dateien. Eine fehlende Textreferenz allein beweist keine Entbehrlichkeit; beachte dynamische Ressourcenauflösung, Paketierung und externe Verträge.",
@@ -841,7 +1192,7 @@
         "rules": [
           "Ermittle je tatsächlich signierter Auslieferung die bestätigte Signieridentität, das Verfahren und den bestehenden Update- oder Vertrauensvertrag. Das kann etwa eine Android-Schlüsseldatei, ein Windows-Zertifikat, ein Betriebssystem-Zertifikatsspeicher, ein Hardware-Schlüssel oder ein verwalteter Signierdienst sein.",
           "Schreibe im allgemeinen Standard keinen universellen Schlüsselordner, Dateinamen, Alias oder plattformübergreifend geltendes Zertifikat vor. Erfasse den benötigten Speicherort oder Zugang projektbezogen. Fehlt eine zur beauftragten Signierung notwendige Angabe, frage sie bei Bedarf ab; niemals einen Pfad oder eine Identität erfinden.",
-          "Signiermaterial darf in geeigneten GitHub-Repository- oder Environment-Secrets liegen. Es darf außerdem als ausdrücklich vorgesehene, mit einem etablierten Verfahren sicher verschlüsselte Datei im Repository versioniert werden. Beide Ablageformen sind zulässig, aber weder für jedes Repository noch für jede Plattform vorgeschrieben.",
+          "Signiermaterial darf in geeigneten GitHub-Repository- oder Environment-Secrets liegen. Signiermaterial wird nicht versioniert, auch nicht verschlüsselt. Die verschlüsselte Sicherung einer Signieridentität liegt lokal ignoriert unter .local/signing/ und an einem geschützten Ort außerhalb von Git, etwa in einem Passwortmanager oder einer privaten Ablage. GitHub Actions erhalten sie über das Secret <PLATTFORM>_SIGNING_BACKUP_BASE64 und nutzen sie nur als geschützte temporäre Datei. Secret-Namen sind je Plattform in allen Repositories gleich und stehen im zugehörigen Baustein.",
           "Das Entschlüsselungspasswort und alle zum Öffnen der verschlüsselten Sicherung nötigen Geheimnisse bleiben außerhalb der versionierten Repository-Dateien, etwa in geschützten GitHub-Secrets, einem Passwortmanager oder einer geeigneten lokalen Geheimnisablage. Ein geschütztes GitHub-Secret desselben Repositories ist dafür ausdrücklich zulässig. Weitere zur Signierung nötige Geheimwerte, etwa ein Keystore-Passwort, dürfen innerhalb der sicher verschlüsselten Sicherung enthalten sein; sie dürfen nicht im Klartext in eingecheckten Dateien liegen. Base64, Umbenennen und ein Archiv ohne sichere Verschlüsselung sind kein Geheimnisschutz.",
           "Keine unverschlüsselten privaten Schlüssel, geheimen Zertifikatsexporte, Passwörter oder Tokens in den versionierten Dateien, Logs, Screenshots, Caches, Prüfberichten oder Auslieferungsbeilagen speichern. Öffentliche Zertifikate und öffentliche Schlüssel sind davon zu unterscheiden. Erhalte ausdrücklich bestätigte sichere Sicherungsverträge.",
           "Versioniere sichere Beispielkonfigurationen mit Platzhaltern und den Namen erforderlicher Variablen oder Secrets. Konkrete persönliche Schlüsselpfade und lokale Geheimniskonfiguration werden bei Bedarf lokal und ignoriert gepflegt; die öffentlichen Regeln beschreiben den Konfigurationsweg. Die zentrale Standardübernahme darf ohne private Pfade lesbar bleiben.",
@@ -850,20 +1201,20 @@
           "Bewahre Signaturidentität und Aktualisierungskette. Fehlende oder unpassende Signierung führt bei geschuldeten signierten Auslieferungen zum Abbruch; keine stillen Ersatzschlüssel. Prüfe Signatur, Paketversion und gegebenenfalls erforderliche Zeitstempel mit den geeigneten Plattformwerkzeugen.",
           "Dokumentiere den vorgesehenen Signier- und Wiederherstellungsweg ohne Geheimniswerte. Berücksichtige Ablauf, Erneuerung, Sicherung und Rotation, soweit relevant. Neue Schlüssel, Secret-Änderungen und Identitätswechsel werden nur im entsprechenden Auftrag vorgenommen.",
           "Bei aus verschlüsselten Dateien gewonnenen Werten darf keine automatische Log-Maskierung vorausgesetzt werden. Vermeide insbesondere Klartextausgabe, Shell-Tracing, Befehlszeilenlecks und Uploads ganzer Arbeitsordner. Geeignete Binärkodierung innerhalb eines geschützten GitHub-Secrets ist zulässig, ersetzt aber nicht dessen Zugriffsschutz.",
-          "Versionierte verschlüsselte Signiersicherungen gehören nur in private Repositories. War eine solche Sicherung öffentlich erreichbar, bewerte Verschlüsselungsverfahren und Passwortstärke, nenne das Restrisiko und schlage Passwort- oder Schlüsselwechsel im Rahmen der Updatekette vor; ausgeführt wird er nur auf Auftrag."
+          "Eine noch versionierte verschlüsselte Signiersicherung ist eine benannte Abweichung und wird auf Auftrag aus dem Bestand entfernt; eine Bereinigung der Git-Historie ist eine eigene Entscheidung. War eine solche Sicherung öffentlich erreichbar, bewerte Verschlüsselungsverfahren und Passwortstärke, nenne das Restrisiko und schlage Passwort- oder Schlüsselwechsel im Rahmen der Updatekette vor; ausgeführt wird er nur auf Auftrag."
         ]
       },
       "repository_governance_and_maintenance": {
         "rules": [
           "Halte Zweck, Zielgruppe, unterstützte Komponenten und Grenzen aktuell. Unterscheide vorhandene Funktionen, laufende Entwicklung und Zukunftspläne. Entferne erledigte oder überholte Planungsdokumente nach der Bereinigungsregel.",
-          "Pflege sinnvolle Commit- und Versionskonventionen passend zum Projekt. Bei beauftragten Commits prüfe den konkreten Inhalt; keine Geheimnisse, fremden Änderungen oder erzeugten Rückstände versehentlich aufnehmen. Branch-, Tag- und Release-Bezug müssen nachvollziehbar bleiben.",
+          "Gearbeitet wird direkt auf dem Standardbranch main. Ein eigener Branch entsteht nur für einen größeren mehrschrittigen Umbau auf Auftrag oder Wunsch des Nutzers; er wird nach Abschluss in main zusammengeführt und gelöscht. Keine Force-Pushes auf main und keine Worktrees ohne Auftrag. Commit-Nachrichten sind deutsch, beschreiben eine thematisch geschlossene Änderung und beginnen mit einer Zeile im Infinitiv, etwa „Signierwerkzeuge einmal gemeinsam führen“. Bei beauftragten Commits prüfe den konkreten Inhalt; keine Geheimnisse, fremden Änderungen oder erzeugten Rückstände versehentlich aufnehmen. Branch-, Tag- und Release-Bezug müssen nachvollziehbar bleiben.",
           "Nutze zu Umfang und Arbeitsweise passende Issue-, Beitrags-, Review- und Sicherheitsmeldewege, wenn sie gebraucht werden. Keine leeren Vorlagen, dekorativen Policies oder erfundenen Verantwortlichen anlegen. Tatsächliche GitHub-Einstellungen nur mit entsprechendem Auftrag ändern.",
           "Pflege Abhängigkeiten, Wrapper, Lockdateien, externe Actions und notwendige Werkzeugversionen zusammenhängend. Automatische Aktualisierung nur passend einrichten; Änderungen müssen die relevanten Prüfungen bestehen. Halte Herkunft und Lizenzen fremder Inhalte nachvollziehbar.",
           "Dokumentiere notwendige Konfiguration mit sicheren Beispielen, Voraussetzungen und tatsächlichen Startwegen. Trenne Entwicklung, Test und Produktion einschließlich Konten, Daten, Endpunkten und Zugangsdaten.",
           "Für zustandsbehaftete Produkte gelten nachvollziehbare Datenformate, Migrationen, Sicherung und Wiederherstellung. Für betriebene Dienste kommen relevante Start-/Stoppwege, Zustandsprüfung, Fehlerdiagnose und Rücknahme hinzu. Keine Betriebspflichten für Komponenten behaupten, die das Projekt nicht besitzt.",
           "Bewahre erforderliche Drittanbieter-Lizenzen, Hinweise und Urheberangaben auch bei Umordnung und Paketierung. Kläre die eigene Lizenz, bevor sie behauptet wird; der Standard selbst legt keine pauschale öffentliche Lizenz fest.",
           "Kontrolliere vor Abschluss auch den für den Auftrag relevanten Repository- und lokalen Dateibestand. Repo-Pflege ist Teil der Umsetzung und wird nicht durch eine alleinige README-Änderung oder einen erfolgreichen Build ersetzt.",
-          "Entferne ungenutzte Secrets, Variablen und Deploy-Schlüssel auf Auftrag; nenne sie bei umfassenden Prüfungen. Nutze Branch- und Tagschutz, wo Tarif und Arbeitsweise ihn erlauben. Ist er nicht verfügbar, benenne, dass rote Läufe Änderungen nicht technisch verhindern, und prüfe vor Tag und Release die Läufe des betroffenen Commits.",
+          "Entferne ungenutzte Secrets, Variablen und Deploy-Schlüssel auf Auftrag; nenne sie bei umfassenden Prüfungen. Branch- und Tagschutz wird nicht eingerichtet, solange der Nutzer allein arbeitet (Nutzerentscheidung). Rote Läufe verhindern Änderungen deshalb nicht technisch: Nach jedem Push werden die Läufe geprüft, und jeder Release-Lauf führt die Prüfungen selbst aus.",
           "Halte Regeldateien schlank: aktuelle Verträge statt Auftragsverlauf. Widersprüche zwischen Regeln, Workflows und tatsächlichem Zustand sind Abweichungen und werden bei einer beauftragten Regelpflege behoben."
         ]
       },
@@ -872,11 +1223,11 @@
           "Ausdrückliche Nutzerentscheidungen und der konkrete Auftragsumfang sind maßgeblich. Die einmalige Standardübernahme ist kein Auftrag zur Veröffentlichung und keine automatische Erweiterung späterer Einzelaufträge auf das gesamte Repository.",
           "Die allgemeinen Regeln dieses Standards sind verbindlich. Technologie-, Fähigkeits- und Auslieferungsprofile ergänzen sie nur bei tatsächlicher Anwendbarkeit; ihre Beispiele sind keine Einschränkung auf bestimmte Sprachen oder Produkte.",
           "Projektgröße, geringe Dateianzahl, ein einzelnes Buildmodul, bestehende Dateigrenzen, Werkzeugkonventionen oder Hinweise gegen künstliche Module setzen architecture_and_maintainability nicht außer Kraft. Technisch notwendige Ablage- und Ausgabeformen ändern die Verantwortlichkeit und Gliederung der gepflegten Quellen nicht. Eine notwendige dokumentierte Abweichung bleibt als solche erkennbar und darf nicht als vollständige Erfüllung der betroffenen Anforderung ausgewiesen werden.",
-          "Projektspezifische Regeln dürfen den gemeinsamen Standard konkretisieren. Widersprechende allgemeine Altfassungen werden bei einer beauftragten Standardübernahme ersetzt. Bestätigte Nutzerentscheidungen und geltende Identitäts-, Sicherheits-, Daten- und Auslieferungsverträge bleiben erhalten; notwendige Abweichungen werden mit Ursache und Auswirkung in repository_rules oder area_rules festgehalten.",
+          "Projektspezifische Regeln konkretisieren den gemeinsamen Standard ausschließlich mit Projektangaben und benannten Abweichungen nach uniformity; eigene Konventionen für Gleichartiges legen sie nicht fest. Widersprechende allgemeine Altfassungen werden bei einer beauftragten Standardübernahme ersetzt. Bestätigte Nutzerentscheidungen und geltende Identitäts-, Sicherheits-, Daten- und Auslieferungsverträge bleiben erhalten; notwendige Abweichungen werden mit Ursache und Auswirkung in repository_rules oder area_rules festgehalten.",
           "Eine speziellere Bereichsregel überschreibt nicht allein wegen ihres engeren Pfads eine gemeinsame Pflicht. Bei einem ungelösten echten Widerspruch keine sicherheits-, daten- oder identitätsrelevante Entscheidung still treffen; betroffene Arbeit begrenzen und die wesentliche Entscheidung klären.",
           "Nicht anwendbar bedeutet, dass die betreffende Fähigkeit oder Auslieferungsform nicht existiert. Fehlende Werkzeuge, Zugänge, Geräte oder noch nicht ausgeführte Prüfungen sind offene Nachweise. Reine Dokumentations- oder Datenprojekte benötigen keine erfundenen App-Builds.",
           "Eine Prüfung bleibt ohne Dateiänderungen, wenn nur ein Prüfbericht beauftragt ist. Eine beauftragte Korrektur des zentralen Standards verändert ausschließlich diese Quelle und ihre vereinbarten identischen Ablagen, nicht automatisch alle Repositories.",
-          "Eine lokale Abweichung, die eine spätere Standardfassung als Regel übernimmt, wird bei deren Übernahme aus repository_rules entfernt. Bleibt eine lokale Entscheidung strenger oder anders, wird sie mit Begründung erhalten."
+          "Eine lokale Abweichung, die eine spätere Standardfassung als Regel übernimmt, wird bei deren Übernahme aus repository_rules entfernt. Bleibt eine lokale Entscheidung strenger oder anders, wird sie als benannte Abweichung nach uniformity erhalten."
         ]
       },
       "fresh_clone_and_release_contract": {
@@ -896,7 +1247,7 @@
           "Fehlt eine verschlüsselte Sicherung, folgt daraus keine Freigabe eines vorhandenen privaten Schlüssels. Entweder benötigt das Produkt keine private Signierung oder die Schlüsselbereitstellung über einen dokumentierten eigenen Speicher, Hardware-/Signierdienst oder geschützte Secrets ist Voraussetzung. Ein unsignierter oder mit eigener Testidentität gebauter Stand darf nicht als Update der offiziellen Signieridentität ausgegeben werden.",
           "GitHub-Secrets werden nicht mitgeklont. Dokumentiere daher Namen, Zweck und sicheren lokalen Ersatzweg notwendiger CI-Eingaben. Ein vollständiger lokaler Release-Build mit eigener zulässiger Konfiguration muss auch ohne Zugriff auf die Secrets des Ursprungs-Repositories möglich sein; echte nicht exportierbare Signierdienste bleiben eine ausdrücklich benannte Zugriffsvoraussetzung.",
           "Für Release-Läufe in einem eigenen Fork oder neu angelegten Repository beschreibe die notwendigen Secret-/Environment-Namen, Berechtigungen und tatsächlichen Auslöser. Keine fremden Tokens voraussetzen. Owner, Repository, Zielkonto und Uploadziele müssen aus geeignetem Kontext stammen oder konfigurierbar sein; ein Testlauf veröffentlicht nicht versehentlich beim Ursprungsprojekt.",
-          "Trenne erfolgreichen lokalen Release-Build, Ablage fertiger Dateien, veröffentlichten Release und tatsächliche Zielabnahme im Ergebnis. Ein lokal erzeugtes korrektes Paket darf als lokaler Build abgeschlossen sein, auch wenn kein Veröffentlichungsauftrag vorliegt. Für jede beauftragte fertige Auslieferung gilt dagegen allgemein die verbindliche Ablage unter <Dokumente>\\Releases nach release_and_delivery, auch für künftige Auslieferungsarten; eine zweite dauerhafte dist/-Ablage ist nicht erforderlich. Veröffentlichungsnachweise richten sich nach dem beauftragten Auslieferungsumfang."
+          "Trenne erfolgreichen lokalen Release-Build, Ablage fertiger Dateien, veröffentlichten Release und tatsächliche Zielabnahme im Ergebnis. Ein lokal erzeugtes korrektes Paket darf als lokaler Build abgeschlossen sein, auch wenn kein Veröffentlichungsauftrag vorliegt. Für jede beauftragte fertige Auslieferung gilt dagegen allgemein die Ablage unter <Dokumente>\\Releases nach release_and_delivery, bei Datei-Assets von GitHub-Releases ausschließlich durch Brieftaube, auch für künftige Auslieferungsarten; eine zweite dauerhafte dist/-Ablage ist nicht erforderlich. Veröffentlichungsnachweise richten sich nach dem beauftragten Auslieferungsumfang."
         ],
         "verification": [
           "Prüfe den dokumentierten Entwicklungs- und Erzeugungsweg bei Neuerstellung sowie relevanten Änderungen aus einem frischen isolierten Klon oder einem gleichwertigen sauberen Checkout ohne alte Build- oder Werkzeugausgaben. Nutze isolierte konfigurierbare Prüfziele, ohne vorhandene fertige Releases-Auslieferungen zu überschreiben. Installiere deklarierte Abhängigkeiten erneut und bestätige benötigte LFS-/Submodul- und Ressourceninhalte. Keine geheimen Maintainer-Dateien in die Prüfumgebung kopieren, um fehlende Einrichtung zu kaschieren.",
@@ -963,6 +1314,56 @@
           "Aufräumgrundsatz „Pflicht ist, was gebraucht wird“ mit konkreten Fundarten für eine beauftragte Pflege.",
           "Aufräumen löscht direkt; die Pflicht zum Verschieben in den Papierkorb entfällt."
         ]
+      },
+      {
+        "version": 7,
+        "date": "2026-12-02",
+        "changes": [
+          "Grundsatz „Einheitlichkeit vor Eigenlösung“: Gleichartiges wird überall gleich gelöst, Wiederkehrendes liegt einmal als gemeinsamer Baustein vor, Abweichungen benötigen einen dokumentierten fachlichen Grund und werden, wo prüfbar, automatisch erzwungen. Die bisherige Einzelregel zu gleichartigen Werkzeugen, Skriptnamen und Ausgabeorten geht darin auf.",
+          "Neuer Abschnitt testing_standard: einheitliche Stufenabfolge für alle Produkte (Grundlagen und Grundtest immer, Funktionstests nur bei Änderung, Abnahme vor dem Release), so viele Tests wie nötig, gemeinsame Bausteine einmal testen, einheitliche Befehle und Testframeworks je Technik, Auswahl der Funktionstests nach geänderten Pfaden.",
+          "Die Stammprüfung im Profil monorepo läuft bei jedem Push und Pull Request; ausführliche Prüfungen richten sich nach den Teststufen, und das Verschieben von Tests in eine passende Stufe gilt nicht als Abschwächung."
+        ]
+      },
+      {
+        "version": 8,
+        "date": "2026-12-02",
+        "changes": [
+          "testing_standard verschärft: Getestet wird nur das Allernötigste; im Zweifel wird gestrichen statt behalten, und kein Bereich führt eigene Testwege.",
+          "Keine einheitsspezifischen Sonderprüfungen (eigene Simulationen, Lösbarkeits-, Paritäts- oder Physikschleifen, eigene Prüfungen für Gemeinsames); je Einheit nur Grundtest und wenige Regeltests für tatsächlich Eigenes.",
+          "Stufe 4 nur noch für das, was ohne echten Build, Installer, Gerät, Browser oder externe Gegenstelle nicht prüfbar ist; lange Prüfungen werden gestrichen oder verkleinert statt verschoben.",
+          "Umstellungen streichen Doppelungen und Sonderprüfungen ersatzlos statt sie ohne Prüfverlust zu verschieben; Schutztests für Datenverlust, Sicherheit, Berechtigungen und Kompatibilität bleiben. Die Regel gegen abgeschwächte Tests in ci_and_code_review nennt das Streichen nach testing_standard ausdrücklich als keine Abschwächung."
+        ]
+      },
+      {
+        "version": 11,
+        "date": "2026-12-03",
+        "changes": [
+          "Apps-Normal ist führendes Repository aller Bausteine und prüft Bausteine ohne eigenes Produkt an synthetischen Prüfständen; Bausteinkatalog nachgeführt.",
+          "Neue Bausteine release-ablage (gemeinsame lokale Release-Ablage) und Windows-Bausteine windows-release und dotnet-tests in allgemeiner Form; android-release nutzt release-ablage.",
+          "Ein Testframework je Technik: node:test (auch TypeScript über Typentfernung), xUnit mit Trait Category, unittest; Vitest, Jest, pytest und weitere entfallen.",
+          "npm-Vertrag präzisiert: mehrere Pakete je Bereich, Paket als Arbeitsverzeichnis, Einbettung in emulators:exec, test:all, Prüfweg-Schritt test:changed mit TEST_BASIS.",
+          "Einheitliche Testauswahl über TEST_BASIS für alle Techniken; Gradle-Funktionstests mit -Pfunktionen.",
+          "Windows-Installer als unsignierte MSI aus WiX (WixToolset.Sdk) mit gemeinsamer Installer-Abnahme; kein Inno Setup.",
+          "Versionsstellen: <Product> und <ReleaseAsset> für .NET, config/app.config für UserApps, innere project/-Ebene.",
+          "Stammprüfung: Abweichungen nehmen Befunde über Schlüsselpfad und Pfad aus; repositoryeigene Zusatzprüfung check_repository_local.py.",
+          "Gerätetests: feste Emulatoren aus repository_rules, Installation mit -g, Testdaten über test:device:prepare."
+        ]
+      },
+      {
+        "version": 12,
+        "date": "2026-12-04",
+        "changes": [
+          "Prüfwege-concurrency mit Dateinamen in der Gruppe: per workflow_call aufgerufene Prüfwege eines Release-Wegs brechen sich nicht mehr gegenseitig ab und können parallel laufen.",
+          "Einheitlicher Hersteller Solvex für eigene Programme, Windows-Installationsordner C:\\Program Files\\Solvex\\<Produkt>."
+        ]
+      },
+      {
+        "version": 13,
+        "date": "2026-12-04",
+        "changes": [
+          "Auslieferungen mit GitHub-Release (Windows-Installer, Android-APKs und alle anderen Datei-Assets auf GitHub-Releases) legt ausschließlich das Programm Brieftaube aus dem veröffentlichten Release unter <Dokumente>\\Releases ab; Repositories, Build-Skripte und Agenten legen dort nichts ab, lokale Builds bleiben unter build/. Die Pfadkonventionen bleiben das Ziel, das Brieftaube einhält. Ablage- und Ablagevergleichspflichten für diese Auslieferungen entfallen; Nachweis ist der veröffentlichte Release. Knuddels-UserApps und Hosting-Bereitstellungen bleiben unverändert.",
+          "Baustein release-ablage entfällt; android-release und windows-release ohne Abruf und Ablage."
+        ]
       }
     ],
     "version_history_policy": "Ausschließlich die aktuelle Standardfassung ist verbindlich. version_history beschreibt historische Änderungen; frühere Pfade, Dateinamen und Fassungen in dieser Historie begründen keine aktuellen Pflichten. Die Zählung begann am 14. November 2026 neu mit Version 1; höhere Nummern aus früheren Übernahmen bezeichnen ältere Fassungen."
@@ -974,17 +1375,33 @@
       {
         "title": "Produkte und Bereiche",
         "content": [
-          "Dieses Mono-Repository enthält die folgenden eigenständig versionierten Produkte: AblageLotse, MD ReadEdit, SprecherAI, UpdateChecker.",
-          "Jeder Bereich liegt direkt unter project/<bereich>/; seine temporären Ausgaben liegen unter build/<bereich>/. Gemeinsame Werkzeuge liegen unter project/tools/.",
-          "Neue Produkt-Tags folgen <bereich>/v<Produktversion>; Änderungen an einem Bereich erhöhen die Version anderer Bereiche nicht."
+          "Dieses Mono-Repository enthält eigenständig versionierte Windows-Programme auf .NET 10 mit WPF.",
+          "project/ablage-lotse: AblageLotse – Ablage, Suche und Git-Abgleich eines separat gewählten privaten Datenarchivs (C#, WPF, .NET).",
+          "project/md-readedit: MD ReadEdit – Lesen und Bearbeiten von Markdown- und JSON-Dateien (C#, WPF, WebView2, .NET).",
+          "project/sprecherai: SprecherAI – Spracherzeugung über die ElevenLabs-API (C#, WPF, .NET).",
+          "project/brieftaube: Brieftaube – legt veröffentlichte Releases aller Repositories des angemeldeten GitHub-Kontos geprüft in der lokalen Releases-Ablage ab und stellt Knuddels-UserApps zur Freigabe bereit (C#, WPF, .NET).",
+          "project/update-checker: UpdateChecker – Abgleich installierter Windows-Programme und lokaler Android-Pakete mit dem Solvex-Katalog (C#, WPF, .NET)."
         ],
         "sections": []
       },
       {
-        "title": "Gemeinsame Werkzeuge",
+        "title": "Gemeinsame Quellen",
         "content": [
-          "Gemeinsame Werkzeuge unter project/tools/ verantworten die bereichsbezogene Actions-Artefaktbereinigung, die Stammprüfung und den Windows-Releaseexport. Die vier Produktbereiche verwenden diese führenden Quellen.",
-          "Die Prüfung der gemeinsamen Werkzeuge läuft im jeweiligen repository-Workflow."
+          "project/tools/check_repository.py mit project/tools/test_check_repository.py: Stammprüfung (Baustein stammpruefung aus Apps-Normal); läuft über Stufe 1 in .github/workflows/repository-check.yml. project/tools/bausteine.json führt die übernommenen Bausteine mit SHA-256.",
+          "project/tools/cleanup-artifacts.cjs mit project/tools/cleanup-artifacts.test.cjs und .github/workflows/repository-artifact-cleanup.yml: bereichsbezogene Actions-Artefaktbereinigung für alle fünf Bereiche; der Test läuft in Stufe 1.",
+          "project/tools/release_state.py mit project/tools/test_release_state.py (Baustein release-stand): Zuordnung von Bereichstag, Versionsstelle und Release-Notes in den Release-Workflows aller fünf Bereiche; Version, Produktname und Name der Auslieferungsdatei stehen je Bereich in Directory.Build.props (<Version>, <Product>, <ReleaseAsset>). Releases werden nur auf GitHub gebaut und veröffentlicht. Releases-Ablage: Brieftaube ruft den veröffentlichten GitHub-Release nach <Dokumente>\\Releases\\Windows\\<Product>\\ ab; lokale Builds bleiben unter build/<bereich>/. Die Installerabnahme aller fünf Bereiche läuft über project/tools/windows-release/Test-WindowsInstaller.ps1 (Stufe 4 über project/tools/dotnet-tests/Test-Stufen.ps1).",
+          "project/tools/select_tests.py mit project/tools/test_select_tests.py: pfadbezogene Testauswahl (Baustein testauswahl) für alle fünf Bereiche; jeder Bereich führt seine Einheiten in project/<bereich>/testplan.json; die Prüfworkflows der Bereiche nehmen die Datei in ihre Pfadfilter auf.",
+          "project/tools/dotnet-tests/Test-Stufen.ps1 und Test-DotnetStufen.ps1 (Baustein dotnet-tests) mit project/tools/windows-release/Test-WindowsInstaller.ps1 und Test-WindowsInstallerProbe.ps1 (Baustein windows-release): Teststufen 1 bis 4 nach Kategorien und testplan.json sowie MSI-Installerprüfung für alle fünf Bereiche; die Prüf- und Release-Workflows der Bereiche rufen ihn auf; geprüft im Job windows_werkzeuge von .github/workflows/repository-check.yml.",
+          "project/docs/GITHUB.md: gemeinsame Beschreibung von Repository, Prüf- und Releasewegen; project/docs/header.png mit Quelle project/docs/header.svg: Kopfbild der README."
+        ],
+        "sections": []
+      },
+      {
+        "title": "Benannte Abweichungen",
+        "content": [
+          "shared_building_blocks: Der Baustein kopfbild (render-header.mjs) fehlt. Grund: Bestand vor Standardversion 9. Abbau: auf Auftrag.",
+          "project_directory_standard.file_catalog.repository_root: SECURITY.md fehlt im Stamm, obwohl UpdateChecker Solvex-Konten anmeldet. Grund: Bestand vor Standardversion 9. Abbau: auf Auftrag.",
+          "project_directory_standard.document_names.repository_level und file_catalog.project_level: Das gemeinsame Dokument heißt project/docs/GITHUB.md statt project/docs/ENTWICKLUNG.md; das Kopfbild liegt als project/docs/header.png und header.svg unter project/docs/ statt unter project/assets/. Grund: Bestand vor Standardversion 9. Abbau: auf Auftrag."
         ],
         "sections": []
       }
@@ -998,19 +1415,24 @@
       "includes_descendants": true,
       "sections": [
         {
-          "title": "Bereich und Auslieferungsziel",
+          "title": "Bereich und Auslieferung",
           "content": [
-            "Produkt: AblageLotse. Bereich: project/ablage-lotse/. Temporäre Ausgaben: build/ablage-lotse/.",
-            "Fertige beauftragte Auslieferungen gehören unter <Dokumente>/Releases/Windows/AblageLotse/; notwendige Aufteilung und Dateinamen richten sich nach dem Produktvertrag."
+            "Produkt: AblageLotse, C#-WPF-Anwendung für einen separat gewählten privaten Git-Klon. Bereichswurzel: project/ablage-lotse/.",
+            "Komponenten: project/ablage-lotse/src/AblageLotse.App/ (WPF-Oberfläche), src/AblageLotse.Core/ (Dateimodell, Dokumentleser, Sortierregeln, Dateivorgänge, Git-Aufrufe), src/AblageLotse.Reader/ (fensterloser Dokumentleser als isolierter Parserprozess), tests/AblageLotse.Tests/ und tests/AblageLotse.UiTests/ (xUnit, Stufen 1 bis 3), installer/AblageLotse.Installer.wixproj mit installer/Package.wxs sowie tools/build.ps1 und tools/capture.ps1.",
+            "Versionsstelle: project/ablage-lotse/Directory.Build.props, <Version>. Öffentlich sichtbare Versionen verwenden verbindlich das Format X.X ohne Patchstelle; das gilt für Produktanzeige, Installer, Windows-Produktversion, Dokumentation und Auslieferungsdateinamen. Technisch verpflichtende interne Windows-/Assembly-Zahlenfelder sind davon getrennt; Fremdpaketversionen bleiben unverändert.",
+            "Release-Titel: „AblageLotse <Version>“. Auslieferung: unsignierte MSI AblageLotse-<Version>.msi aus installer/AblageLotse.Installer.wixproj (WiX), Installation für alle Benutzer nach C:\\Program Files\\Solvex\\AblageLotse, Hersteller Solvex.",
+            "Fester UpgradeCode der MSI: {A2339BEF-715F-47EB-BD11-1220DBA2C8A1}; er bleibt für alle Versionen gleich. Übergang: Eine frühere Inno-Setup-Installation bis Version 1.1 wird über den UninstallString unter HKLM (64 und 32 Bit) …\\Uninstall\\AblageLotse.F5215B9F-D5DD-4B16-9238-070ADDC3AB95_is1 gefunden und vor der Installation still entfernt (/VERYSILENT /SUPPRESSMSGBOXES /NORESTART; gewartet wird, bis der Eintrag verschwunden ist; nicht bei Deinstallation).",
+            "Kennung und Hersteller: Kennung de.solvex.ablagelotse für Profilordner %LOCALAPPDATA%\\de.solvex.ablagelotse (übernimmt beim ersten Start %LOCALAPPDATA%\\AblageLotse); Hersteller Solvex (Company in Directory.Build.props und AppPublisher im Installer); Installation unter C:\\Program Files\\Solvex\\AblageLotse. Die Installer-AppId bleibt unverändert; das Setup entfernt eine frühere Installation derselben AppId in einem anderen Ordner.",
+            "Releases-Ablage: Brieftaube ruft den veröffentlichten GitHub-Release nach <Dokumente>\\Releases\\Windows\\AblageLotse\\ ab; lokale Builds bleiben unter build/ablage-lotse/.",
+            "Kopplungen: keine an andere Bereiche; genutzte gemeinsame Quellen nach repository_rules."
           ],
           "sections": []
         },
         {
           "title": "Produkt und Trennung",
           "content": [
-            "AblageLotse ist die ausdrücklich beauftragte C#-WPF-Anwendung für einen separat gewählten privaten Git-Klon. Sie nutzt das bestätigte Design mit Tintenblau, Papierweiß und Kupfer. Nach der ausdrücklichen Nutzerklarstellung vom 11.11.2026 bleiben Suche mit dem Abgleich, Import und Dateiliste getrennte Glasflächen mit exakt gleichen Außenkanten. „Abgleichen“ steht genau über „Ordner wählen“. Das Archivbild bleibt durch die getönten Flächen sichtbar; Text und Symbole behalten volle Deckkraft und gut lesbaren Kontrast. Die dunkle Glasdarstellung ist bevorzugt. Die Listenfläche wächst mit ihrem Inhalt bis zur verfügbaren Höhe, danach scrollt nur die Liste; Hintergrund und Werkzeugleisten bleiben fest. Dateidetails bleiben kompakt; bei eingeblendeter Vorschau nutzt die Listenfläche die verfügbare Höhe. Mintgrün, Grün und Petrol gehören nicht zum Design.",
+            "AblageLotse ist die ausdrücklich beauftragte C#-WPF-Anwendung für einen separat gewählten privaten Git-Klon. Sie nutzt das bestätigte Design mit Tintenblau, Papierweiß und Kupfer. Suche mit dem Abgleich, Import und Dateiliste bleiben getrennte Glasflächen mit exakt gleichen Außenkanten. „Abgleichen“ steht genau über „Ordner wählen“. Das Archivbild bleibt durch die getönten Flächen sichtbar; Text und Symbole behalten volle Deckkraft und gut lesbaren Kontrast. Die dunkle Glasdarstellung ist bevorzugt. Die Listenfläche wächst mit ihrem Inhalt bis zur verfügbaren Höhe, danach scrollt nur die Liste; Hintergrund und Werkzeugleisten bleiben fest. Dateidetails bleiben kompakt; bei eingeblendeter Vorschau nutzt die Listenfläche die verfügbare Höhe. Mintgrün, Grün und Petrol gehören nicht zum Design.",
             "Die weiterhin angebotene helle Glasdarstellung erhält auf ausdrücklichen Nutzerwunsch wenig Weißanteil, stärker durchlässige neutrale Tönungen und dunkle, gut lesbare Schrift. Keine milchig weißen Flächen oder weißen Kopfaktionen. Die Kopfaktionen bleiben passend zum tintenblauen Fensterrahmen gestaltet.",
-            "AblageLotse verwendet project/ablage-lotse/ für Quellen und Build-Eingaben sowie build/ablage-lotse/ für Zwischenstände. Fertige Auslieferungen liegen unter <Dokumente>\\Releases\\Windows\\AblageLotse.",
             "Dateiansicht, Import, Ordnerüberwachung und Git-Sicherung berücksichtigen sichtbare Themenordner unmittelbar im Repository-Stamm. Verborgene Verzeichnisse, Reparse Points und reservierte Programm-/Verwaltungsordner wie AblageLotse/, project/, build/, dist/, node_modules/, bin/, obj/, tmp/ und output/ sind ausgeschlossen. Eingang/ und Archiv/ bleiben feste Sonderordner.",
             "Der Import erlaubt grundsätzlich reguläre Dateien unabhängig von der Endung. Interne Vorschau und Inhaltsauswertung hängen vom tatsächlich unterstützten Format ab. Originale werden bytegleich kopiert; unbekannte Inhalte warten in Eingang/. Lokale Quelldateien bleiben erhalten.",
             "AblageLotse erhält gültige Datei- und Ordnernamen einschließlich Umlauten, ß, weiteren Unicode-Zeichen und Leerzeichen bei Import, Verschiebung und eigenen Regeln. Eine Bereinigung betrifft nur unter Windows ungültige Zeichen, unzulässige Endungen und reservierte Gerätenamen. Bestehende ae-, oe-, ue- oder ss-Schreibweisen werden nicht automatisch zurückübersetzt, weil die ursprüngliche Schreibweise daraus nicht eindeutig hervorgeht.",
@@ -1025,8 +1447,7 @@
             "Die leere interne Ordnermarkierung .ablagelotse-folder erhält unter Windows das Attribut Hidden. Vorhandene und nach einem Git-Abgleich neu erschienene leere Marker werden beim Bestandsabgleich ebenfalls verborgen; ihre Inhalte bleiben unverändert. Die globale Explorer-Einstellung für ausgeblendete Elemente wird nicht geändert. Nichtleere Dateien mit diesem Namen werden nicht nachträglich verborgen.",
             "Jede einzelne ausgewählte Archivdatei bietet „Als Kopie verwenden …“. Name und Ziel werden über einen Speicherdialog gewählt. Die Kopie wird bytegleich ohne Überschreiben erstellt; die Quelle bleibt erhalten. Ziele innerhalb des Repositorys sind auf Themenordner begrenzt. „Kopie öffnen“ öffnet die Kopie erst auf bewussten Klick und beachtet die Rückfrage für ausführbare Dateien.",
             "Das eigene AblageLotse-Icon verwendet ein plastisch gestaltetes Rastermotiv einer tintenblauen Archivbox mit kupferfarbenem Kompass und Papierregistern. Keine einfachen Vektorgrafiken oder generischen Ordnersymbole. Dasselbe Motiv wird im Programmkopf, als Windows-Anwendungsicon und im Installer verwendet; die transparente Masterdatei bleibt unter den Programmressourcen erhalten.",
-            "AblageLotse wird ausschließlich als fest installierte Windows-Anwendung ausgeliefert, ohne portable ZIP-Ausgabe. Der Installer verwendet standardmäßig den Windows-Programme-Ordner mit sichtbarer Zielordnerauswahl und fordert Administratorrechte an. Die Anwendung selbst läuft ohne erhöhte Rechte; persönliche Einstellungen und Sortierregeln bleiben in AppData, das Archiv bleibt am gewählten Ort. Interne Installer-Programmdateien liegen unter build/ablage-lotse/installer-payload/, der lokal gebaute Installer unter build/ablage-lotse/setup/.",
-            "Öffentlich sichtbare AblageLotse-Versionen verwenden verbindlich das Format X.X, aktuell 1.1. Das gilt für Produktanzeige, Installer, Windows-Produktversion, Dokumentation und Auslieferungsdateinamen. Keine zusätzliche Patchstelle X.X.X. Technisch verpflichtende interne Windows-/Assembly-Zahlenfelder sind davon getrennt; Fremdpaketversionen bleiben unverändert."
+            "AblageLotse wird ausschließlich als fest installierte Windows-Anwendung ausgeliefert, ohne portable ZIP-Ausgabe. Der Installer verwendet standardmäßig den Windows-Programme-Ordner mit sichtbarer Zielordnerauswahl und fordert Administratorrechte an. Die Anwendung selbst läuft ohne erhöhte Rechte; persönliche Einstellungen und Sortierregeln bleiben in AppData, das Archiv bleibt am gewählten Ort. Interne Installer-Programmdateien liegen unter build/ablage-lotse/installer-payload/, der lokal gebaute Installer unter build/ablage-lotse/delivery/."
           ],
           "sections": []
         },
@@ -1035,16 +1456,24 @@
           "content": [
             "Der Dateibestand ist führend. Einstellungen und eigene Sortierregeln liegen pro Archiv im lokalen Benutzerprofil; sie enthalten keine Zugangstoken. Windows öffnet Dateien erst nach bewusster Benutzeraktion.",
             "Gemerkte Zuordnungen verwenden einen ausdrücklich bestätigten Begriff in Dateiname oder lesbarem Dokumentinhalt und einen Zielordner. Sie sind editierbar, deaktivierbar und löschbar. Eine Korrektur desselben Merkbegriffs ersetzt dessen früheres Ziel. Widersprüchliche Ziele bleiben im Eingang. Ohne eigene Zuordnung gibt es keine versteckte Zweck- oder Dateitypsortierung. Bereits vorhandene Dateien werden nur nach Auswahl eines Verschiebevorschlags umgeordnet. Alte lokale Regelziele werden beim Laden auf die bestätigte Themenstruktur abgebildet; Kennungen bleiben erhalten.",
-            "Nach der Nutzerentscheidung vom 30.11.2026 gibt es genau eine GitHub-Aktion „Abgleichen“: prüfen, lokal sichern, laden, zusammenführen und hochladen über Git für Windows und dessen bestehende Anmeldung. Keine eingebetteten Tokens, kein erzwungenes Pushen, kein Reset, Stash oder Rebase. Konflikte werden vorab ohne Änderung von Arbeitsdateien ermittelt; nur dann wird gefragt. Bei Zustimmung bleiben beide Fassungen erhalten, bei Ablehnung wird nichts hochgeladen. Konflikte außerhalb der Archivbereiche werden nicht automatisch gelöst.",
+            "Es gibt genau eine GitHub-Aktion „Abgleichen“: prüfen, lokal sichern, laden, zusammenführen und hochladen über Git für Windows und dessen bestehende Anmeldung. Keine eingebetteten Tokens, kein erzwungenes Pushen, kein Reset, Stash oder Rebase. Konflikte werden vorab ohne Änderung von Arbeitsdateien ermittelt; nur dann wird gefragt. Bei Zustimmung bleiben beide Fassungen erhalten, bei Ablehnung wird nichts hochgeladen. Konflikte außerhalb der Archivbereiche werden nicht automatisch gelöst.",
             "Der Abgleich umfasst nur Themenordner und nötige README-Verweise. Bereits vorgemerkte reine Archivänderungen werden mitsichert. Vorgemerkte Programm-/Verwaltungsänderungen, inhaltliche Änderungen der Stamm-README und ausstehende Programm-/Verwaltungscommits blockieren den Archivbefehl und bleiben erhalten. Die App bestätigt Erfolg erst nach Rückprüfung des entfernten Branch-Commits.",
             "Bestehende lokale Änderungen bleiben erhalten."
           ],
           "sections": []
         },
         {
-          "title": "Bedienung seit dem Auftrag vom 14.11.2026",
+          "title": "Bedienung",
           "content": [
-            "Seit dem ausdrücklichen Folgeauftrag zur Wiederaktivierung werden zuvor aktive Zuordnungen beim Löschen mit einer optionalen Löschpause in der vorhandenen Regeldatei vermerkt und nach Erfolg mit genau dem Papierkorbeintrag verknüpft. Bei Wiederherstellung in der App werden ausschließlich unveränderte, zu diesem Eintrag gehörende Zuordnungen reaktiviert. Ziele folgen dem tatsächlichen Ablagenamen bei erhaltenen Unterordnern und Kennungen. Fehlende Zielordner bleiben deaktiviert. Bewusst zuvor ausgeschaltete, inzwischen geänderte und entfernte Regeln werden nicht automatisch aktiviert oder wieder angelegt. Für ältere beziehungsweise zuvor ausgeschaltete Regeln ohne bestätigte Löschpause gibt es eine ausdrückliche, zunächst ausgeschaltete Zusatzoption, die beim Auswahlwechsel zurückgesetzt wird. Teilfehler beim Speichern müssen mit erhaltenen Dateiinhalten und zutreffendem Regelzustand gemeldet werden. Regeln und Löschpausen bleiben pro Archiv im lokalen Benutzerprofil; keine neue Sicherungskopie der Ablagedaten und kein automatischer GitHub-Upload.",
+            "Ziel ist ein einheitliches, schnelles und unkompliziertes System, das den Umweg über den Explorer erspart. Neue Funktionen dürfen die Oberfläche nicht überladen; Menüs zeigen nur mögliche Aktionen.",
+            "Doppelklick und Enter öffnen Ordner, bearbeiten Textdateien im Programm und öffnen andere Dateien mit dem Windows-Programm. Skripte werden dadurch nicht ausgeführt. Beim Speichern bleiben Kodierung und Zeilenenden erhalten; fremde Änderungen werden nie überschrieben. Vertrauliche Dateien werden nicht intern bearbeitet.",
+            "Dateien und Unterordner werden ausschließlich über den Papierkorb gelöscht. Löschen, Verschieben, Zuordnen und Umbenennen sind mit Strg+Z rücknehmbar, ohne vorhandene Dateien zu überschreiben.",
+            "Hintergrundabgleiche dürfen Mehrfachauswahl, Sortierung und Scrollposition nicht verlieren und unveränderte Listen nicht neu aufbauen. Dateioperationen warten nicht auf den Suchindex.",
+            "Favoriten liegen pro Archiv im lokalen Benutzerprofil, erscheinen als ein Eintrag in der Seitenleiste und folgen Verschiebungen und Umbenennungen der App. Beschädigte Favoritenlisten werden nicht überschrieben.",
+            "Frühere Fassungen stammen ausschließlich aus der lokalen Git-Historie des Archivs. Wiederherstellen ist mit Strg+Z rücknehmbar; ein noch nicht gesicherter Stand bleibt zusätzlich als eigene Datei erhalten. Vorschauen schreiben keine temporären Dateien; vertrauliche Dateien erhalten keine Vorschau.",
+            "Der Eingang lässt sich gesammelt einsortieren. Vorschläge stammen nur aus gemerkten Zuordnungen; verschoben wird erst nach Bestätigung, ohne Überschreiben und gemeinsam rücknehmbar.",
+            "Überwachte Ordner liegen pro Archiv im lokalen Benutzerprofil. Neue Dateien werden nur gemeldet und erst auf bewussten Klick kopiert; Originale bleiben unverändert. Ordner, die sich mit dem Archiv überschneiden, sind ausgeschlossen. Keine automatische Übernahme ohne ausdrückliche Nutzerentscheidung.",
+            "Zuvor aktive Zuordnungen werden beim Löschen mit einer optionalen Löschpause in der vorhandenen Regeldatei vermerkt und nach Erfolg mit genau dem Papierkorbeintrag verknüpft. Bei Wiederherstellung in der App werden ausschließlich unveränderte, zu diesem Eintrag gehörende Zuordnungen reaktiviert. Ziele folgen dem tatsächlichen Ablagenamen bei erhaltenen Unterordnern und Kennungen. Fehlende Zielordner bleiben deaktiviert. Bewusst zuvor ausgeschaltete, inzwischen geänderte und entfernte Regeln werden nicht automatisch aktiviert oder wieder angelegt. Für ältere beziehungsweise zuvor ausgeschaltete Regeln ohne bestätigte Löschpause gibt es eine ausdrückliche, zunächst ausgeschaltete Zusatzoption, die beim Auswahlwechsel zurückgesetzt wird. Teilfehler beim Speichern müssen mit erhaltenen Dateiinhalten und zutreffendem Regelzustand gemeldet werden. Regeln und Löschpausen bleiben pro Archiv im lokalen Benutzerprofil; keine neue Sicherungskopie der Ablagedaten und kein automatischer GitHub-Upload.",
             "Gelöschte Hauptablagen können über „Gelöschte Ablagen …“ in der Seitenleiste und die Rechtsklickaktion „Gelöschte Ablagen wiederherstellen …“ in der Übersicht direkt in der App wiederhergestellt werden. Die Liste liest nur Shell-Metadaten und grenzt ursprünglichen Elternpfad und zulässige Hauptablagen auf das verbundene Archiv ein. Kein zusätzlicher Löschverlauf und keine zweite Datenablage; auch ältere Löschungen bleiben auffindbar, solange der Windows-Papierkorb sie enthält. Löschzeit und eindeutiger Papierkorbeintrag unterscheiden gleichnamige Fassungen. Belegte Namen verlangen einen anderen Zielnamen, vorhandene Inhalte werden nicht überschrieben. Veraltete Einträge, fremde Archive, geschützte Namen, Verknüpfungen und eingebettete Git-Verzeichnisse bleiben ausgeschlossen. Nach Wiederherstellung werden Bestand, Suche und Auswahl aktualisiert; beim Löschen pausierte, unveränderte Zuordnungen werden passend wieder aktiviert. Zuvor ausgeschaltete und ältere Zuordnungen benötigen eine ausdrückliche Zusatzfreigabe. Wiederherstellung löst keinen GitHub-Upload aus. Tests stellen ausschließlich eigene synthetische Papierkorbobjekte wieder her.",
             "Eine einzelne Hauptablage lässt sich in der Übersicht per Rechtsklick über „Ablage löschen …“ nach gestalteter Rückfrage mit Name und Umfang in den Windows-Papierkorb verschieben. Abbrechen ist vorausgewählt. Kein Rückfall auf endgültiges Löschen; Eingang, Archiv und Verwaltungsbereiche bleiben geschützt. Veränderte Inhalte verlangen eine erneute Prüfung. Gemerkte Zuordnungen zum gelöschten Thema werden vorab deaktiviert und gespeichert; bei unverändert erhaltener Quelle nach Fehler zurückgesetzt. Wiederhergestellte Ablagen erscheinen erneut im Bestand, ihre beim Löschen pausierten Zuordnungen werden bei Wiederherstellung in der App passend reaktiviert. Verlauf und Inhaltssuche dürfen keine verschwundenen Inhalte anbieten. GitHub wird erst mit der normalen Sicherungsaktion aktualisiert. Papierkorb-Tests verwenden ausschließlich synthetische Ablagen und stellen genau ihre eigenen Einträge wieder her.",
             "Ordner anlegen, Dateien und Ordner umbenennen sowie Öffnen, Vorschau, Zuordnen und Kopieren bleiben im Rechtsklickmenü verfügbar. F2 benennt die Auswahl um. Umbenennungen überschreiben nichts und führen README-Verweise, gemerkte Zuordnungen und Navigationsziele mit. Eingang und Archiv behalten ihre Namen; neue Hauptthemen sind zulässig.",
@@ -1057,25 +1486,9 @@
         {
           "title": "Prüfung und Auslieferung",
           "content": [
-            "Build und selbstständige Fachtests werden über project/ablage-lotse/tools/build.ps1 ausgeführt. Fachtests verwenden ausschließlich isolierte synthetische Archive und lokale Git-Gegenstellen.",
-            "WPF-Aufnahmen werden ohne Übernahme des aktiven Desktops aus dem echten Oberflächenbaum gerendert. Aufnahme- und Prüfprofile liegen unter build/ablage-lotse/ und werden nicht versioniert; die Ablage unter build/ablage-lotse/ statt im System-Tempverzeichnis ist eine Abweichung, weil die Prüfskripte ihre Pfade auf das Repository begrenzen. Unter project/ablage-lotse/docs/ bleiben nur Screenshots, die README oder Fachdokumentation tatsächlich verwenden.",
-            "Beauftragte fertige Auslieferungen liegen unter <Dokumente>\\Releases\\Windows\\AblageLotse und werden bytegleich mit dem freigegebenen Bau und dem zugehörigen GitHub-Release abgeglichen. Ein bloßer Prüfbuild unter build/ablage-lotse/setup/ ersetzt dort nichts. Ein nicht beauftragter GitHub-Release bleibt unveröffentlicht; ein fehlender Abgleich wird nicht als bestanden dargestellt.",
-            "CI prüft ohne zusätzliche Geheimnisse. Der Releaseworkflow verwendet kurzlebige Actions-Artefakte zur Übergabe des geprüften Installers; die Aufbewahrungs- und Bereinigungsregeln des gemeinsamen Standards gelten.",
-            "Prüfberichte und Laufergebnisse werden nicht versioniert. Dauerhafte Prüfbefehle und bekannte Prüfgrenzen stehen in project/ablage-lotse/docs/ENTWICKLUNG.md."
-          ],
-          "sections": []
-        },
-        {
-          "title": "Bedienung seit dem Auftrag vom 30.11.2026",
-          "content": [
-            "Ziel ist ein einheitliches, schnelles und unkompliziertes System, das den Umweg über den Explorer erspart. Neue Funktionen dürfen die Oberfläche nicht überladen; Menüs zeigen nur mögliche Aktionen.",
-            "Doppelklick und Enter öffnen Ordner, bearbeiten Textdateien im Programm und öffnen andere Dateien mit dem Windows-Programm. Skripte werden dadurch nicht ausgeführt. Beim Speichern bleiben Kodierung und Zeilenenden erhalten; fremde Änderungen werden nie überschrieben. Vertrauliche Dateien werden nicht intern bearbeitet.",
-            "Dateien und Unterordner werden ausschließlich über den Papierkorb gelöscht. Löschen, Verschieben, Zuordnen und Umbenennen sind mit Strg+Z rücknehmbar, ohne vorhandene Dateien zu überschreiben.",
-            "Hintergrundabgleiche dürfen Mehrfachauswahl, Sortierung und Scrollposition nicht verlieren und unveränderte Listen nicht neu aufbauen. Dateioperationen warten nicht auf den Suchindex.",
-            "Favoriten liegen pro Archiv im lokalen Benutzerprofil, erscheinen als ein Eintrag in der Seitenleiste und folgen Verschiebungen und Umbenennungen der App. Beschädigte Favoritenlisten werden nicht überschrieben.",
-            "Frühere Fassungen stammen ausschließlich aus der lokalen Git-Historie des Archivs. Wiederherstellen ist mit Strg+Z rücknehmbar; ein noch nicht gesicherter Stand bleibt zusätzlich als eigene Datei erhalten. Vorschauen schreiben keine temporären Dateien; vertrauliche Dateien erhalten keine Vorschau.",
-            "Der Eingang lässt sich gesammelt einsortieren. Vorschläge stammen nur aus gemerkten Zuordnungen; verschoben wird erst nach Bestätigung, ohne Überschreiben und gemeinsam rücknehmbar.",
-            "Überwachte Ordner liegen pro Archiv im lokalen Benutzerprofil. Neue Dateien werden nur gemeldet und erst auf bewussten Klick kopiert; Originale bleiben unverändert. Ordner, die sich mit dem Archiv überschneiden, sind ausgeschlossen. Keine automatische Übernahme ohne ausdrückliche Nutzerentscheidung."
+            "project/ablage-lotse/tools/build.ps1 baut die Anwendung; die Tests laufen über pwsh project/tools/dotnet-tests/Test-Stufen.ps1 -Bereich ablage-lotse -Stufe <1-4> [-Alle]. Fachtests verwenden ausschließlich isolierte synthetische Archive und lokale Git-Gegenstellen.",
+            "WPF-Aufnahmen werden ohne Übernahme des aktiven Desktops aus dem echten Oberflächenbaum gerendert. Aufnahme- und Prüfprofile liegen unter build/ablage-lotse/, weil die Prüfskripte ihre Pfade auf das Repository begrenzen. Unter project/ablage-lotse/docs/screenshots/ bleiben nur Screenshots, die Überblick oder Fachdokumentation tatsächlich verwenden.",
+            "CI prüft ohne zusätzliche Geheimnisse."
           ],
           "sections": []
         }
@@ -1086,10 +1499,16 @@
       "includes_descendants": true,
       "sections": [
         {
-          "title": "Bereich und Auslieferungsziel",
+          "title": "Bereich und Auslieferung",
           "content": [
-            "Produkt: MD ReadEdit. Bereich: project/md-readedit/. Temporäre Ausgaben: build/md-readedit/.",
-            "Fertige beauftragte Auslieferungen gehören unter <Dokumente>/Releases/Windows/MD ReadEdit/; notwendige Aufteilung und Dateinamen richten sich nach dem Produktvertrag."
+            "Produkt: MD ReadEdit. Bereichswurzel: project/md-readedit/.",
+            "Komponenten: project/md-readedit/src/MDReadEdit/ (Anwendung), tests/MDReadEdit.UnitTests/ (xUnit, Stufen 2 und 3), testplan.json, installer/MDReadEdit.Installer.wixproj mit installer/Package.wxs, installer/licenses/ und dem WebView2-Bootstrapper installer/prerequisites/MicrosoftEdgeWebView2Setup.exe (SHA-256 im WiX-Projekt festgelegt). Die MSI registriert die ProgIDs MDReadEdit.Markdown und MDReadEdit.Json unverändert.",
+            "Versionsstelle: project/md-readedit/Directory.Build.props, <Version>.",
+            "Release-Titel: „MD ReadEdit <Version>“. Auslieferung: unsignierte MSI MDReadEdit-<Version>.msi aus installer/MDReadEdit.Installer.wixproj (WiX), Installation für alle Benutzer nach C:\\Program Files\\Solvex\\MD ReadEdit, Hersteller Solvex.",
+            "Fester UpgradeCode der MSI: {9695EDCB-6CAC-4C45-B6A7-826346CA6E8B}; er bleibt für alle Versionen gleich. Übergang: Eine frühere Inno-Setup-Installation bis Version 1.0 wird über den UninstallString unter HKLM (64 und 32 Bit) …\\Uninstall\\{92336C9A-E40E-4E81-AB47-5A20AA845EB8}_is1 gefunden und vor der Installation still entfernt (/VERYSILENT /SUPPRESSMSGBOXES /NORESTART; gewartet wird, bis der Eintrag verschwunden ist; nicht bei Deinstallation).",
+            "Kennung und Hersteller: Kennung de.solvex.mdreadedit für Einstellungsordner %LOCALAPPDATA%\\de.solvex.mdreadedit (übernimmt beim ersten Start %LOCALAPPDATA%\\MD ReadEdit); die Dateitypkennungen MDReadEdit.Markdown und MDReadEdit.Json bleiben unverändert, damit gewählte Standard-Apps erhalten bleiben; Hersteller Solvex (Company in Directory.Build.props und AppPublisher im Installer); Installation unter C:\\Program Files\\Solvex\\MD ReadEdit. Die Installer-AppId bleibt unverändert; das Setup entfernt eine frühere Installation derselben AppId in einem anderen Ordner.",
+            "Releases-Ablage: Brieftaube ruft den veröffentlichten GitHub-Release nach <Dokumente>\\Releases\\Windows\\MD ReadEdit\\ ab; lokale Builds bleiben unter build/md-readedit/.",
+            "Kopplungen: keine an andere Bereiche; genutzte gemeinsame Quellen nach repository_rules."
           ],
           "sections": []
         },
@@ -1098,10 +1517,7 @@
           "sections": [],
           "content": [
             "Windows-Anwendung zum Lesen und Bearbeiten von Markdown- und JSON-Dateien. Vorhandene Dateien und ihre Kodierung werden bei Änderungen geschützt.",
-            "Quellen und Werkzeuge liegen unter project/md-readedit/, temporäre Ergebnisse unter build/md-readedit/. Der Versions-Tag lautet md-readedit/v<Produktversion>.",
-            "Lokale Datei- und Linkprüfungen sowie WPF-Prüfungen verwenden synthetische Eingaben. Dateien und Netzwerkinhalte dürfen nicht ohne beabsichtigte Benutzeraktion geöffnet werden.",
-            "Fertige Auslieferungen gehören unter <Dokumente>/Releases/Windows/MD ReadEdit. Für Prüfungen ist ein isoliertes Ausgabeziel unter build/md-readedit/ vorgesehen.",
-            "Der Releaseworkflow für MD ReadEdit 1.0 wurde auf GitHub erfolgreich ausgeführt; der veröffentlichte Installer wurde anhand seines Asset-Digests mit der lokalen Releaseablage abgeglichen.",
+            "Lokale Datei- und Linkprüfungen verwenden synthetische Eingaben. Dateien und Netzwerkinhalte dürfen nicht ohne beabsichtigte Benutzeraktion geöffnet werden.",
             "MD ReadEdit ist noch nicht vollständig ausgereift; insbesondere die JSON-Funktionen und weitere Funktionen können unvollständig oder fehlerhaft sein. Bestandene Einzelprüfungen sind kein Nachweis vollständiger Funktionsfähigkeit."
           ]
         },
@@ -1111,7 +1527,7 @@
             "",
             "- MD ReadEdit ist eine Windows-Desktop-App auf WPF und .NET 10, Zielplattform win-x64.",
             "- Die Leseansicht ist die Standardansicht. **Strg+E** muss zwischen Lesen und Bearbeiten wechseln.",
-            "- Markdown-Dateien können an beliebigen Orten geöffnet und gespeichert werden. Der Installer installiert die App nach `C:\\Program Files\\MD ReadEdit`.",
+            "- Markdown-Dateien können an beliebigen Orten geöffnet und gespeichert werden. Der Installer installiert die App nach `C:\\Program Files\\Solvex\\MD ReadEdit`.",
             "- Dateien können über einen Dateipfad beim Start und per Drag-and-drop geöffnet werden. Der Installer darf Markdown-Dateiendungen nur als „Öffnen mit“-Option registrieren, nicht als globale Standard-App übernehmen.",
             "- Mehrere Dokumente werden in Tabs verwaltet und lassen sich per Drag-and-drop umsortieren. Bereits geöffnete Dateien werden beim erneuten Öffnen ausgewählt, statt doppelte Tabs anzulegen. Interne Markdown-Dateiverweise öffnen oder aktivieren den zugehörigen Tab.",
             "- Tab-Kopfzeilen zeigen ein rotes Diskettensymbol bei ungespeicherten Änderungen und ein blaues nach dem Speichern. Beim Schließen eines geänderten Tabs und beim Beenden müssen Speichern, Verwerfen und Abbrechen möglich sein.",
@@ -1120,7 +1536,7 @@
             "- Das Farbsystem wird aus dem App-Icon abgeleitet: tiefes Marineblau, warmes Elfenbein, kühles Silber und dezentes Gold. Native Windows-Titelleiste, Tabs, Editorfläche, Zeilennummern und Reader müssen beide Farbmodi mitführen. Zeige den Dateinamen im Tab; dupliziere ihn nicht zusätzlich im Inhaltskopf.",
             "- Der Installer enthält den Microsoft-WebView2-Evergreen-Bootstrapper. Er erkennt vorhandene Installationen und richtet die Runtime bei Bedarf online und still ein, bevor die App gestartet wird. Eine Internetverbindung ist beim Setup erforderlich; keinen Offline-Runtime-Installer einbetten.",
             "- Das Design nutzt dunkles Marineblau, warmes Elfenbein und einen zurückhaltenden Bernsteinakzent. Verwende kein Mintgrün.",
-            "- Das Logo und App-Symbol sind Rasterbilder unter `project/md-readedit/MDReadEdit/Assets/`. Ersetze sie nicht durch SVG oder nachgezeichnete Vektorgrafiken.",
+            "- Das Logo und App-Symbol sind Rasterbilder unter `project/md-readedit/src/MDReadEdit/Assets/`. Ersetze sie nicht durch SVG oder nachgezeichnete Vektorgrafiken.",
             "- Markdown darf eine begrenzte, per HTML-Sanitizer erlaubte Menge an README-HTML für zentrierte Titel und Bilder verwenden. Skripte, Ereignisattribute, fremde Styles und aktive Inhalte bleiben gesperrt.",
             "- Relative README-Bilder und -Dateilinks werden bezogen auf den Speicherort der geöffneten Markdown-Datei aufgelöst.",
             "- JSON-Dateien sind ein ergänzendes Format: Reader strukturiert Objekte und Listen, Editor bearbeitet den unveränderten Quelltext.",
@@ -1134,19 +1550,24 @@
           "title": "Änderungen",
           "content": [
             "Halte Tastenkürzel in Oberfläche und README synchron. Dokumentiere bestätigte Voraussetzungen und Funktionen. Die eigene Lizenz bleibt offen; Support erfolgt über den aktuellen GitHub-Issue-Tracker.",
-            "Produktversion 1.0 ist zentral in project/md-readedit/Directory.Build.props definiert. Kein Android-Buildzähler. Bestätigte App-ID, Installationsort und OpenWith-Registrierung bleiben erhalten."
+            "Bestätigte App-ID und OpenWith-Registrierung bleiben erhalten; der Installationsort ist C:\\Program Files\\Solvex\\MD ReadEdit."
           ],
           "sections": []
         },
         {
           "title": "Prüfung, Daten und Sicherheit",
           "content": [
-            "python -B project/md-readedit/tools/build.py check prüft den echten WPF-/WebView2-Code mit synthetischen Dokumenten und einem isolierten Einstellungs-/WebView2-Profil. --update-preview erneuert die echte README-Aufnahme. Prüfcode wird ausschließlich mit MDReadEditChecks=true eingebunden und nicht in den Produkt-Installer aufgenommen.",
-            "python -B -m unittest discover -s project/md-readedit/tools -p \"test_*.py\" -v prüft Known-Folder-Zuordnung, umgeleitete Ziele, isolierte Builds sowie Integrität und Erhalt vorhandener Dateien bei Kopierfehlern. node --test project/tools/cleanup-artifacts.test.cjs prüft die Artefaktbereinigung.",
+            "pwsh project/tools/dotnet-tests/Test-Stufen.ps1 -Bereich md-readedit -Stufe <1-4> [-Alle] führt die xUnit-Tests aus tests/MDReadEdit.UnitTests/ nach Kategorie aus: Grundtest (Öffnen, Ändern, Speichern, Darstellen und erneutes Laden einer Markdown-Datei) und Funktion:<einheit> für dateien, links, json, editor und profil nach testplan.json. Tests verwenden synthetische Dateien in eigenen Ordnern unter build/md-readedit/.",
             "Dokumente werden über eine vollständig geschriebene Datei im selben Verzeichnis atomar ersetzt. Vorhandene UTF-8-/UTF-16-Kodierung und BOM bleiben erhalten. Bekannte externe Änderungen verhindern das Überschreiben; Neu laden oder Speichern unter ist dann erforderlich. Der Vergleich ist keine verteilte Dateisperre.",
             "Markdown-Skripte, Frames, aktive Attribute, automatische Downloads und Browserberechtigungen bleiben gesperrt. Nur bewusste HTTP-/HTTPS-/Mail-Links oder freigegebene passive Dateitypen dürfen extern geöffnet werden. Lokale Dokumente öffnen sich intern, ausführbare Dateien und Netzwerkpfade nicht über Markdown-Links. Keine automatischen UNC-Dateizugriffe beim Rendern.",
-            "Die Installation selbst wird ausschließlich mit project/md-readedit/tools/installer_check.py auf wegwerfbaren GitHub-hosted Windows-Runnern geprüft; lokal keine Probeinstallation am produktiven Rechner. Ein konfigurierter CI-Schritt ist noch kein bestandener Lauf.",
-            "Actions-Artefakte: retention-days: 1. Die separate Bereinigung schützt laufende Übergaben und hält je Produktbereich nur den neuesten vollständigen erfolgreichen Build höchstens einen Tag vor; GitHub-Release-Dateien bleiben ausgenommen."
+            "Die Installation selbst wird ausschließlich in Stufe 4 (project/tools/windows-release/Test-WindowsInstaller.ps1) auf wegwerfbaren GitHub-hosted Windows-Runnern geprüft; lokal keine Probeinstallation am produktiven Rechner. Ein konfigurierter CI-Schritt ist noch kein bestandener Lauf."
+          ],
+          "sections": []
+        },
+        {
+          "title": "Benannte Abweichungen",
+          "content": [
+            "project_directory_standard.document_names.product_root: Die Lizenztexte liegen unter project/md-readedit/installer/licenses/ statt unter licenses/ in der Bereichswurzel. Grund: Bestand vor Standardversion 9. Abbau: auf Auftrag."
           ],
           "sections": []
         }
@@ -1157,10 +1578,16 @@
       "includes_descendants": true,
       "sections": [
         {
-          "title": "Bereich und Auslieferungsziel",
+          "title": "Bereich und Auslieferung",
           "content": [
-            "Produkt: SprecherAI. Bereich: project/sprecherai/. Temporäre Ausgaben: build/sprecherai/.",
-            "Fertige beauftragte Auslieferungen gehören unter <Dokumente>/Releases/Windows/SprecherAI/; notwendige Aufteilung und Dateinamen richten sich nach dem Produktvertrag."
+            "Produkt: SprecherAI. Bereichswurzel: project/sprecherai/.",
+            "Komponenten: project/sprecherai/SprecherAI.sln mit src/SprecherAI.App/, src/SprecherAI.Application/, src/SprecherAI.Domain/, src/SprecherAI.Engine.ElevenLabs/ und src/SprecherAI.Infrastructure/, tests/SprecherAI.Tests/ (xUnit, Stufen 1 bis 3; Einheiten stimmen, erzeugung, api, audio, beitraege und wiedergabe nach testplan.json), installer/SprecherAI.Installer.wixproj mit installer/Package.wxs, assets/branding/, licenses/ sowie tools/prepare-mp3rgain.ps1, tools/Capture-Screenshot.ps1 und tools/ScreenshotCapture/.",
+            "Versionsstelle: project/sprecherai/Directory.Build.props, <Version>.",
+            "Release-Titel: „SprecherAI <Version>“. Auslieferung: unsignierte MSI SprecherAI-<Version>.msi aus installer/SprecherAI.Installer.wixproj (WiX), Installation für alle Benutzer nach C:\\Program Files\\Solvex\\SprecherAI, Hersteller Solvex.",
+            "Fester UpgradeCode der MSI: {2EB6A9B4-E156-4E2E-8A99-C963A3A4A94B}; er bleibt für alle Versionen gleich. Übergang: Eine frühere Inno-Setup-Installation bis Version 1.0 wird über den UninstallString unter HKLM (64 und 32 Bit) …\\Uninstall\\{D72BC85D-8440-43B2-985A-642CC1A12B8C}_is1 gefunden und vor der Installation still entfernt (/VERYSILENT /SUPPRESSMSGBOXES /NORESTART; gewartet wird, bis der Eintrag verschwunden ist; nicht bei Deinstallation).",
+            "Kennung und Hersteller: Kennung de.solvex.sprecherai für Datenordner %ProgramData%\\de.solvex.sprecherai (übernimmt beim ersten Start %ProgramData%\\SprecherAI), Eintrag de.solvex.sprecherai im Windows-Anmeldeinformationsspeicher (übernimmt SprecherAI:ElevenLabs), User-Agent de.solvex.sprecherai/<Version>; Hersteller Solvex (Company in Directory.Build.props und Publisher im Installer); Installation unter C:\\Program Files\\Solvex\\SprecherAI. Die Installer-AppId bleibt unverändert; das Setup entfernt eine frühere Installation derselben AppId in einem anderen Ordner.",
+            "Releases-Ablage: Brieftaube ruft den veröffentlichten GitHub-Release nach <Dokumente>\\Releases\\Windows\\SprecherAI\\ ab; lokale Builds bleiben unter build/sprecherai/.",
+            "Kopplungen: keine an andere Bereiche; genutzte gemeinsame Quellen nach repository_rules."
           ],
           "sections": []
         },
@@ -1173,9 +1600,9 @@
             "- Verfügbare ElevenLabs-Modelle und Regie-Tags nutzen. Eine Funktion nur dann als verfügbar beschreiben, wenn das gewählte Modell sie unterstützt.",
             "- API-Schlüssel werden vom Nutzer eingegeben und im Windows-Anmeldeinformationsspeicher abgelegt. Schlüssel nie in Quellcode, Konfiguration, Build-Ausgabe oder Installer einbetten.",
             "- Text, Stimme und Regie-Tags werden nur auf ausdrücklichen Start einer Erzeugung an ElevenLabs übertragen.",
-            "- Installation nach `C:\\Program Files\\SprecherAI`; veränderliche Daten und Ausgaben nach `C:\\ProgramData\\SprecherAI`.",
+            "- Installation nach `C:\\Program Files\\Solvex\\SprecherAI`; veränderliche Daten und Ausgaben nach `C:\\ProgramData\\de.solvex.sprecherai`.",
             "- Keine Sprachmodelle, CUDA- oder Python-Laufzeiten in Installationspakete aufnehmen.",
-            "- Projekte und Exporte bei Aktualisierungen erhalten. Frühere Modellgewichte unter `ProgramData\\SprecherAI\\models` werden vom Setup entfernt.",
+            "- Projekte und Exporte bei Aktualisierungen erhalten. Der Installer löscht keine Daten unter ProgramData.",
             ""
           ],
           "sections": []
@@ -1223,10 +1650,16 @@
         {
           "title": "Struktur, Prüfung und Auslieferung",
           "content": [
-            "Quellen und Werkzeuge liegen unter project/sprecherai/, temporäre Ergebnisse unter build/sprecherai/. Der Bereichstag lautet sprecherai/v<Produktversion>.",
             "Tests verwenden synthetische Daten und simulierte API-Transporte; keine persönlichen API-Schlüssel, echten Referenzstimmen oder kostenpflichtigen Anfragen.",
-            "Lokale Builds mit project/sprecherai/tools/build.ps1. Die Releases-Ablage unter <Dokumente>/Releases/Windows/SprecherAI wird ausschließlich bei ausdrücklich beauftragter Auslieferung verwendet; ein normaler Build verändert sie nicht.",
-            "Der Installer ist derzeit nicht Authenticode-signiert. Installation und Deinstallation dürfen nur auf einem frischen gehosteten GitHub-Runner geprüft werden."
+            "Installation und Deinstallation dürfen nur auf einem frischen gehosteten GitHub-Runner geprüft werden."
+          ],
+          "sections": []
+        },
+        {
+          "title": "Benannte Abweichungen",
+          "content": [
+            "project_directory_standard.file_catalog.product_root (Technikdateien .NET): Die Projektmappe heißt project/sprecherai/SprecherAI.sln statt SprecherAI.slnx. Grund: Bestand vor Standardversion 9. Abbau: auf Auftrag.",
+            "project_directory_standard.file_catalog.product_docs: Die Installer-Beilage project/sprecherai/docs/ANLEITUNG.txt liegt unter docs/ statt unter installer/; installer/Package.wxs verwendet diesen Pfad. Grund: Bestand vor Standardversion 9. Abbau: auf Auftrag."
           ],
           "sections": []
         }
@@ -1237,10 +1670,16 @@
       "includes_descendants": true,
       "sections": [
         {
-          "title": "Bereich und Auslieferungsziel",
+          "title": "Bereich und Auslieferung",
           "content": [
-            "Produkt: UpdateChecker. Bereich: project/update-checker/. Temporäre Ausgaben: build/update-checker/.",
-            "Fertige beauftragte Auslieferungen gehören unter <Dokumente>/Releases/Windows/UpdateChecker/; notwendige Aufteilung und Dateinamen richten sich nach dem Produktvertrag."
+            "Produkt: UpdateChecker. Bereichswurzel: project/update-checker/.",
+            "Komponenten: project/update-checker/UpdateChecker.sln mit src/UpdateChecker/ (Anwendung), tests/UpdateChecker.Tests/ (xUnit, Stufen 1 bis 3), installer/UpdateChecker.Installer.wixproj mit installer/Package.wxs, licenses/ sowie tools/test.ps1 und tools/check-structure.ps1.",
+            "Versionsstelle: project/update-checker/Directory.Build.props, <Version>.",
+            "Release-Titel: „UpdateChecker <Version>“. Auslieferung: unsignierte MSI UpdateChecker-<Version>.msi aus installer/UpdateChecker.Installer.wixproj (WiX), Installation für alle Benutzer nach C:\\Program Files\\Solvex\\UpdateChecker, Hersteller Solvex.",
+            "Fester UpgradeCode der MSI: {8899D256-274B-4E38-AD8E-0EC2BC55A1A6}; er bleibt für alle Versionen gleich. Übergang: Eine frühere Inno-Setup-Installation bis Version 1.0 wird über den UninstallString unter HKCU …\\Uninstall\\{BD84E0AC-1BBC-4DCF-A110-E3C7EC0C95CE}_is1 (Entfernen im Benutzerkontext, Impersonate=yes) gefunden und vor der Installation still entfernt (/VERYSILENT /SUPPRESSMSGBOXES /NORESTART; gewartet wird, bis der Eintrag verschwunden ist; nicht bei Deinstallation).",
+            "Kennung und Hersteller: Kennung de.solvex.updatechecker für Datenordner %LOCALAPPDATA%\\de.solvex.updatechecker mit DPAPI-Tokendatei (übernimmt beim ersten Start %LOCALAPPDATA%\\UpdateChecker), User-Agent de.solvex.updatechecker/<Version>; Hersteller Solvex (Company in Directory.Build.props und AppPublisher im Installer); Installation unter C:\\Program Files\\Solvex\\UpdateChecker. Die Installer-AppId bleibt unverändert; das Setup entfernt eine frühere Installation derselben AppId in einem anderen Ordner.",
+            "Releases-Ablage: Brieftaube ruft den veröffentlichten GitHub-Release nach <Dokumente>\\Releases\\Windows\\UpdateChecker\\ ab; lokale Builds bleiben unter build/update-checker/.",
+            "Kopplungen: keine an andere Bereiche; nutzt die gemeinsamen Quellen nach repository_rules. Fachlich gekoppelt an den Katalog und die Anmeldung von Solvex."
           ],
           "sections": []
         },
@@ -1249,20 +1688,66 @@
           "content": [
             "Windows-Anwendung zum Abgleich installierter Windows-Programme und lokaler Android-Pakete mit dem Solvex-Katalog. Zugangsdaten und persönliche Einstellungen bleiben erhalten.",
             "Solvex-Refresh-Tokens ausschließlich benutzergebunden mit Windows-DPAPI verschlüsseln; Passwörter und Zugriffstokens nicht protokollieren oder in Einstellungen ablegen. Ohne gespeicherte Anmeldung verbleiben Tokens nur im Arbeitsspeicher.",
-            "Installation für das aktuelle Windows-Konto mit Startmenüeintrag und Windows-Deinstallation. Persönliche Einstellungen und Anmeldedaten bei Updates und Deinstallation erhalten.",
+            "Installation für alle Benutzer mit Administratorabfrage, Startmenüeintrag und Windows-Deinstallation; Prüfinstallationen laufen nur in Stufe 4 auf wegwerfbaren GitHub-Runnern. Persönliche Einstellungen und Anmeldedaten bei Updates und Deinstallation erhalten.",
             "Prüfungen verwenden synthetische Ordner, getrennte Profile, zufällige Testkennungen und simuliertes HTTP. Keine produktiven Konten, Token-Dateien oder vorhandene Installationen verändern.",
-            "Produktquellen liegen unter project/update-checker/, temporäre Ausgaben unter build/update-checker/. Der Versions-Tag lautet update-checker/v<Produktversion>.",
-            "Vor Abschluss betroffener Änderungen den verfügbaren Funktions- und Paketprüfweg ausführen. Die persönliche Ablage fertiger Auslieferungen liegt unter <Dokumente>/Releases/Windows/UpdateChecker; gewöhnliche Builds verändern sie nicht.",
-            "Der Releaseworkflow für UpdateChecker 1.0 wurde auf GitHub erfolgreich ausgeführt; der veröffentlichte Installer wurde anhand seines Asset-Digests mit der lokalen Releaseablage abgeglichen. Bei weiteren Auslieferungen sind die betroffenen Release-, Installations- und Wiederherstellungswege erneut angemessen zu prüfen."
+            "Vor Abschluss betroffener Änderungen den verfügbaren Funktions- und Paketprüfweg ausführen.",
+            "Bei Auslieferungen sind die betroffenen Release-, Installations- und Wiederherstellungswege erneut angemessen zu prüfen."
           ],
           "sections": []
         },
         {
           "title": "Ergänzende Auslieferungsverträge",
           "content": [
-            "Das Logo unter project/update-checker/UpdateChecker/Assets/ bleibt für Anwendung und Installer erhalten.",
+            "Das Logo unter project/update-checker/src/UpdateChecker/Assets/ bleibt für Anwendung und Installer erhalten.",
             "Die beauftragte Auslieferung ist ausschließlich die feste Setup-EXE; keine portable Ausgabe oder PDB-, ZIP-, JSON- oder Prüfsummenbeilagen. Erforderliche Laufzeitlizenzen werden mitinstalliert.",
-            "Vor Abschluss betroffener Änderungen project/update-checker/scripts/test.ps1 und den lokalen Installer-Build prüfen."
+            "Vor Abschluss betroffener Änderungen project/update-checker/tools/test.ps1 und den lokalen Installer-Build prüfen."
+          ],
+          "sections": []
+        },
+        {
+          "title": "Benannte Abweichungen",
+          "content": [
+            "project_directory_standard.file_catalog.product_root (Technikdateien .NET): Die Projektmappe heißt project/update-checker/UpdateChecker.sln statt UpdateChecker.slnx. Grund: Bestand vor Standardversion 9. Abbau: auf Auftrag.",
+            "project_directory_standard.document_names.product_root: project/update-checker/licenses/ besteht ohne THIRD_PARTY_NOTICES.md in der Bereichswurzel. Grund: Bestand vor Standardversion 9. Abbau: auf Auftrag.",
+            "shared_building_blocks und file_catalog.product_root (tools/): tools/check-structure.ps1 ist eine bereichseigene Strukturprüfung neben der Stammprüfung. Grund: Bestand vor Standardversion 9. Abbau: auf Auftrag."
+          ],
+          "sections": []
+        }
+      ]
+    },
+    {
+      "scope": "project/brieftaube",
+      "includes_descendants": true,
+      "sections": [
+        {
+          "title": "Bereich und Auslieferung",
+          "content": [
+            "Produkt: Brieftaube, C#-WPF-Programm im Infobereich. Bereichswurzel: project/brieftaube/.",
+            "Komponenten: project/brieftaube/Brieftaube.slnx mit src/Brieftaube.Core/ (GitHub-Zugriff, Anmeldung, Katalog, Auslieferungsarten, Ablage, Abgleich; ohne Oberfläche), src/Brieftaube.App/ (Infobereich, Fenster, Benachrichtigungen), tests/Brieftaube.Tests/ (gegen eine simulierte GitHub-API), installer/Brieftaube.Installer.wixproj mit installer/Package.wxs, assets/ und licenses/.",
+            "Versionsstelle: project/brieftaube/Directory.Build.props, <Version>.",
+            "Release-Titel: „Brieftaube <Version>“. Auslieferung: MSI Brieftaube-<Version>.msi aus WiX, Installation für alle Benutzer.",
+            "Kennung und Hersteller: Kennung de.solvex.brieftaube für Einzelinstanz-Mutex, AppUserModelID (auch an der Startmenüverknüpfung), Autostart-Wert unter HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run, Eintrag im Windows-Anmeldeinformationsspeicher, Datenordner %LOCALAPPDATA%\\de.solvex.brieftaube und User-Agent de.solvex.brieftaube/<Version>; Anzeigename Brieftaube; Hersteller Solvex; Installation unter C:\\Program Files\\Solvex\\Brieftaube; Name der GitHub-App beziehungsweise OAuth-App „Brieftaube (Solvex)“. C#-Namensräume: Brieftaube.*.",
+            "Releases-Ablage: Brieftaube ruft den veröffentlichten GitHub-Release nach <Dokumente>\\Releases\\Windows\\Brieftaube\\ ab; lokale Builds bleiben unter build/brieftaube/.",
+            "Kopplungen: liest Releases aller Repositories des angemeldeten Kontos, auch künftiger, ohne Codeänderung; schreibt als einziges Programm Datei-Assets von GitHub-Releases in die gemeinsame Releases-Ablage aller Repositories. Genutzte gemeinsame Quellen nach repository_rules."
+          ],
+          "sections": []
+        },
+        {
+          "title": "Abgleich und Ablage",
+          "content": [
+            "Abgleich beim Start und im eingestellten Abstand (Vorgabe 30 Minuten) über alle nicht abgewählten Repositories; berücksichtigt werden veröffentlichte Releases mit Tags <bereich>/vX.Y[.Z] oder vX.Y, keine Entwürfe und keine Vorabversionen. Abgewählt wird je Repository; nur die Abwahl wird gespeichert.",
+            "Ziel: <Ablageort>/<Art>/<Produkt>/ mit Ablageort <Dokumente>\\Releases als änderbarer Vorgabe. Die Android-Unterart kommt aus apks[].art in signing/release.json mit Leerzeichen als Punkt. Auslieferungsarten werden an genau einer Stelle (DeliveryKinds) erweitert; fehlen Angaben, gilt ein sichtbar gekennzeichneter Ersatz.",
+            "Jede Datei wird gegen den SHA-256-Digest des Release-Assets geprüft, über eine Teildatei atomar abgelegt und nie über eine abweichende vorhandene Datei geschrieben. Abbruch bei Anmeldefehlern, Ratenlimit und fehlendem Netz erhält den bisherigen Stand; ETags vermeiden unnötige Abrufe.",
+            "Knuddels-UserApps: genau die Assets <bereich>-userapp.zip und <bereich>-freigabe.json; beide prüfen, entpacken, Bestand exakt gegen das Manifest prüfen und wie userapp-publish.cjs veröffentlichen (Sperre, atomarer Tausch, Freigabe zuletzt). Vorgabe: bereitlegen, Klick gibt frei; je Produkt einstellbar „automatisch freigeben“. Releases ohne Dateien zeigen „Release ohne Dateien – lokal bereitstellen“."
+          ],
+          "sections": []
+        },
+        {
+          "title": "Anmeldung, Daten und Prüfung",
+          "content": [
+            "Anmeldung per GitHub-Gerätecode mit der öffentlichen Client-ID aus der Build-Eigenschaft GitHubClientId oder mit Fine-grained Token; die Anmeldung liegt im Windows-Anmeldeinformationsspeicher des Benutzers, Abmelden entfernt sie. Tokens erscheinen nie im Protokoll.",
+            "Einstellungen, Zustand, Zwischenspeicher und Protokoll liegen je Benutzer unter %LOCALAPPDATA%\\de.solvex.brieftaube. Autostart ist nach der Einrichtung eingeschaltet; die Deinstallation entfernt den Autostart-Wert.",
+            "Tests laufen ausschließlich gegen die simulierte GitHub-API mit Zielordnern unter build/; kein echtes Token, keine echte Releases-Ablage."
           ],
           "sections": []
         }

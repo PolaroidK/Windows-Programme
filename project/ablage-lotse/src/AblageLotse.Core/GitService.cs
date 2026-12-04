@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text;
 
 namespace AblageLotse.Core;
 
@@ -7,6 +8,7 @@ public sealed record GitResult(int ExitCode, string Output, string Error);
 
 public sealed partial class GitService(string root)
 {
+    internal static readonly UTF8Encoding Utf8 = new(false);
     private readonly SemaphoreSlim sync = new(1, 1);
     private async Task<string[]> ScopeAsync(CancellationToken cancellation)
     {
@@ -20,7 +22,12 @@ public sealed partial class GitService(string root)
 
     public async Task<GitResult> RunAsync(IEnumerable<string> arguments, CancellationToken cancellation = default, string? input = null, bool interactive = false)
     {
-        var start = new ProcessStartInfo("git") { WorkingDirectory = root, RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = true, UseShellExecute = false, CreateNoWindow = true };
+        // Git schreibt Pfade und Meldungen in UTF-8; die Konsolen-Codepage des aufrufenden Prozesses ist dafür nicht maßgeblich.
+        var start = new ProcessStartInfo("git")
+        {
+            WorkingDirectory = root, RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = true, UseShellExecute = false, CreateNoWindow = true,
+            StandardOutputEncoding = Utf8, StandardErrorEncoding = Utf8, StandardInputEncoding = Utf8
+        };
         foreach (var arg in arguments) start.ArgumentList.Add(arg);
         start.Environment["GIT_TERMINAL_PROMPT"] = "0";
         start.Environment["GCM_INTERACTIVE"] = interactive ? "true" : "false";
@@ -85,14 +92,20 @@ public sealed partial class GitService(string root)
         return new(branch, count, ahead, behind, $"{count} lokale Änderungen · {ahead} ausstehende Commits · {behind} entfernte Commits" + (upstream.ExitCode == 0 ? "" : " · Kein Upstream eingerichtet"), upstream.ExitCode == 0);
     }
 
-    private async Task<bool> CommitArchiveAsync(CancellationToken cancellation)
+    /// <summary>
+    /// Sichert die Ablage lokal. Vorgemerkte Verwaltungsänderungen im Archivstamm (etwa .gitattributes oder README.md)
+    /// werden nach Rückfrage mitgesichert; Programmänderungen in Unterordnern bleiben dem Git-Programm vorbehalten.
+    /// </summary>
+    private async Task<(bool Saved, IReadOnlySet<string> Administrative)> CommitArchiveAsync(Func<IReadOnlyList<string>, Task<bool>>? includeAdministrative, CancellationToken cancellation)
     {
-        var scope = await ScopeAsync(cancellation);
-        await AssertPublishableHistory(cancellation);
-        var staged = await RequireAsync(["diff", "--cached", "--name-only", "--no-renames", "-z"], cancellation);
-        if (staged.Split('\0', StringSplitOptions.RemoveEmptyEntries).Any(p => !ArchiveAreas.IsArchivePath(p) && p != "README.md"))
-            throw new InvalidOperationException("Es sind Programm- oder Verwaltungsänderungen vorbereitet. Bitte diese zuerst in deinem Git-Programm abschließen. Deine Vorbereitung bleibt erhalten.");
-        await AssertReadmeLinksOnly(cancellation);
+        var administrative = await ConfirmAdministrativeAsync(includeAdministrative, cancellation);
+        // Eine mitgesicherte Startseite wird nicht noch einmal mit ihrem ungesicherten Arbeitsstand übernommen.
+        var scope = (await ScopeAsync(cancellation)).Where(p => !administrative.Contains(p)).ToArray();
+        await AssertPublishableHistory(cancellation, administrative);
+        if (administrative.Count > 0 && (await RunAsync(["diff", "--cached", "--quiet"], cancellation)).ExitCode != 0)
+            // Gesichert wird genau der vorgemerkte Stand; nicht vorgemerkte Änderungen derselben Dateien bleiben offen.
+            await RequireAsync(["commit", "-m", "Verwaltungsänderungen mit AblageLotse sichern"], cancellation);
+        if (!administrative.Contains("README.md")) await AssertReadmeLinksOnly(cancellation);
         await AssertFileSizes(cancellation);
         var status = await RequireAsync(["status", "--porcelain=v1", "--", .. scope], cancellation);
         if (!string.IsNullOrWhiteSpace(status))
@@ -109,36 +122,62 @@ public sealed partial class GitService(string root)
             if (toStage.Count > 0) await RequireAsync(["add", "-A", "--", .. toStage], cancellation);
             await RequireAsync(["commit", "--only", "-m", "Archiv mit AblageLotse aktualisieren", "--", .. existingScope], cancellation);
         }
-        return !string.IsNullOrWhiteSpace(status);
+        return (!string.IsNullOrWhiteSpace(status) || administrative.Count > 0, administrative);
     }
 
-    private async Task AssertPublishableHistory(CancellationToken cancellation)
+    /// <summary>Vorgemerkte oder noch nicht hochgeladene Änderungen außerhalb der Ablage; nur Verwaltungsdateien lassen sich nach Rückfrage mitsichern.</summary>
+    private async Task<IReadOnlySet<string>> ConfirmAdministrativeAsync(Func<IReadOnlyList<string>, Task<bool>>? includeAdministrative, CancellationToken cancellation)
     {
+        var staged = (await RequireAsync(["diff", "--cached", "--name-only", "--no-renames", "-z"], cancellation)).Split('\0', StringSplitOptions.RemoveEmptyEntries);
+        var outside = new SortedSet<string>(staged.Concat(await UnpublishedPathsAsync(cancellation)).Where(p => !ArchiveAreas.IsArchivePath(p) && p != "README.md"), StringComparer.Ordinal);
+        if (outside.Any(p => !ArchiveAreas.IsAdministrativeFile(p)))
+            throw new InvalidOperationException("Es sind Programmänderungen vorbereitet. Bitte diese zuerst in deinem Git-Programm abschließen. Deine Vorbereitung bleibt erhalten.");
+        // Eine vorgemerkte inhaltliche Änderung der Startseite ist ebenfalls eine Verwaltungsänderung.
+        if (staged.Contains("README.md") && !await ReadmeLinksOnlyAsync(cancellation)) outside.Add("README.md");
+        if (outside.Count == 0) return outside;
+        if (includeAdministrative == null || !await includeAdministrative(outside.ToArray()))
+            throw new InvalidOperationException("Nicht abgeglichen: Vorgemerkte Verwaltungsänderungen an " + string.Join(", ", outside) + " bleiben unverändert erhalten.");
+        return outside;
+    }
+
+    private async Task AssertPublishableHistory(CancellationToken cancellation, IReadOnlySet<string>? confirmed = null)
+    {
+        if ((await UnpublishedPathsAsync(cancellation)).Any(p => !ArchiveAreas.IsArchivePath(p) && p != "README.md" && confirmed?.Contains(p) != true))
+            throw new InvalidOperationException("Es stehen noch Programmänderungen zur Sicherung an. Bitte diese zuerst mit deinem Git-Programm sichern.");
+    }
+
+    /// <summary>Pfade der noch nicht hochgeladenen eigenen Commits, auch als Gesamtänderung gegenüber dem gemeinsamen Stand.</summary>
+    private async Task<IReadOnlyList<string>> UnpublishedPathsAsync(CancellationToken cancellation)
+    {
+        var result = new List<string>();
         var commits = await RequireAsync(["rev-list", "@{upstream}..HEAD"], cancellation);
         foreach (var commit in commits.Split('\n', StringSplitOptions.RemoveEmptyEntries))
-        {
             // Bei Zusammenführungen nur eigene Anpassungen prüfen; der GitHub-Anteil ist dort bereits veröffentlicht.
-            var paths = await RequireAsync(["diff-tree", "--root", "--no-commit-id", "--name-only", "-z", "-r", "-c", commit], cancellation);
-            if (paths.Split('\0', StringSplitOptions.RemoveEmptyEntries).Any(p => !ArchiveAreas.IsArchivePath(p) && p != "README.md"))
-                throw new InvalidOperationException("Es stehen noch Programmänderungen zur Sicherung an. Bitte diese zuerst mit deinem Git-Programm sichern.");
-        }
+            result.AddRange((await RequireAsync(["diff-tree", "--root", "--no-commit-id", "--name-only", "-z", "-r", "-c", commit], cancellation)).Split('\0', StringSplitOptions.RemoveEmptyEntries));
         // Auch eine Zusammenführung darf veröffentlichte Programmdateien nicht auf einen alten Stand setzen.
         var mergeBase = await RequireAsync(["merge-base", "HEAD", "@{upstream}"], cancellation);
-        var net = await RequireAsync(["diff", "--name-only", "--no-renames", "-z", mergeBase, "HEAD"], cancellation);
-        if (net.Split('\0', StringSplitOptions.RemoveEmptyEntries).Any(p => !ArchiveAreas.IsArchivePath(p) && p != "README.md"))
-            throw new InvalidOperationException("Es stehen noch Programmänderungen zur Sicherung an. Bitte diese zuerst mit deinem Git-Programm sichern.");
+        result.AddRange((await RequireAsync(["diff", "--name-only", "--no-renames", "-z", mergeBase, "HEAD"], cancellation)).Split('\0', StringSplitOptions.RemoveEmptyEntries));
+        return result;
     }
 
     private async Task AssertReadmeLinksOnly(CancellationToken cancellation)
     {
+        if (!await ReadmeLinksOnlyAsync(cancellation))
+            throw new InvalidOperationException("Die Startseite wurde auch inhaltlich geändert. Bitte die Änderung im Git-Programm vormerken, dann bietet AblageLotse das Mitsichern an.");
+    }
+
+    /// <summary>Die Startseite unterscheidet sich vom gesicherten Stand höchstens in Verweisen auf Ablagedateien.</summary>
+    private async Task<bool> ReadmeLinksOnlyAsync(CancellationToken cancellation)
+    {
         var changed = await RequireAsync(["diff", "HEAD", "--name-only", "--", "README.md"], cancellation);
-        if (string.IsNullOrWhiteSpace(changed)) return;
-        var baseline = await RequireAsync(["show", "HEAD:README.md"], cancellation);
-        var current = await File.ReadAllTextAsync(Path.Combine(root, "README.md"), cancellation);
+        if (string.IsNullOrWhiteSpace(changed)) return true;
+        var baseline = await RunAsync(["show", "HEAD:README.md"], cancellation);
+        var path = Path.Combine(root, "README.md");
+        if (baseline.ExitCode != 0 || !File.Exists(path)) return false;
+        var current = await File.ReadAllTextAsync(path, cancellation);
         string Normalize(string text) => System.Text.RegularExpressions.Regex.Replace(text.Replace("\r\n", "\n").TrimEnd(), @"\]\(([^)]+)\)", match =>
             ArchiveAreas.IsArchivePath(Uri.UnescapeDataString(match.Groups[1].Value.Split('#')[0])) ? "](ARCHIVVERWEIS)" : match.Value);
-        if (Normalize(baseline) != Normalize(current))
-            throw new InvalidOperationException("Die Startseite wurde auch inhaltlich geändert. Bitte diese Änderung zuerst in deinem Git-Programm sichern.");
+        return Normalize(baseline.Output) == Normalize(current);
     }
 
     private async Task AssertFileSizes(CancellationToken cancellation)

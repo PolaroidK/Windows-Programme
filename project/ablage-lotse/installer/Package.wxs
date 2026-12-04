@@ -1,0 +1,63 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <!-- Installation für alle Benutzer unter Programme\Solvex\AblageLotse. Archiv und Profil
+       (%LOCALAPPDATA%\de.solvex.ablagelotse) liegen außerhalb und bleiben bei Update und Deinstallation erhalten. -->
+  <Package Name="$(var.ProductName)" Manufacturer="$(var.Manufacturer)" Version="$(var.ProductVersion)" UpgradeCode="A2339BEF-715F-47EB-BD11-1220DBA2C8A1" Language="1031" Codepage="1252" Scope="perMachine">
+    <MajorUpgrade DowngradeErrorMessage="Eine neuere Version von [ProductName] ist bereits installiert." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <Icon Id="AppIcon.ico" SourceFile="$(var.AreaDir)\src\AblageLotse.App\Assets\app.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <!-- Übergang vom früheren Inno-Setup (bis Version 1.1 unter Programme\AblageLotse beziehungsweise dem gewählten Ordner): Es wird mit seinem eigenen Deinstallationsprogramm still
+         entfernt, damit kein zweiter Eintrag unter „Installierte Apps“ bleibt. Gesucht wird der Eintrag AblageLotse.F5215B9F-D5DD-4B16-9238-070ADDC3AB95_is1 in der
+         64- und 32-Bit-Ansicht von HKLM sowie in HKCU (Installation nur für das Konto). Die erste Phase des
+         Inno-Deinstallationsprogramms kehrt vor dem eigentlichen Entfernen zurück; gewartet wird deshalb, bis sein Eintrag
+         verschwunden ist (höchstens eine Minute), damit es die gleichnamige neue Startmenüverknüpfung nicht nachträglich
+         löscht. Persönliche Daten bleiben erhalten; das Programm übernimmt sie beim ersten Start. -->
+    <StandardDirectory Id="System64Folder" />
+    <Property Id="OLDSETUPKEY" Value="HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\AblageLotse.F5215B9F-D5DD-4B16-9238-070ADDC3AB95_is1" />
+    <Property Id="OLDUSERSETUPKEY" Value="HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\AblageLotse.F5215B9F-D5DD-4B16-9238-070ADDC3AB95_is1" />
+    <Property Id="OLDSETUPUNINSTALL" Secure="yes">
+      <RegistrySearch Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\Uninstall\AblageLotse.F5215B9F-D5DD-4B16-9238-070ADDC3AB95_is1" Name="UninstallString" Type="raw" Bitness="always64" />
+      <RegistrySearch Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\Uninstall\AblageLotse.F5215B9F-D5DD-4B16-9238-070ADDC3AB95_is1" Name="UninstallString" Type="raw" Bitness="always32" />
+    </Property>
+    <Property Id="OLDUSERSETUPUNINSTALL" Secure="yes">
+      <RegistrySearch Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Uninstall\AblageLotse.F5215B9F-D5DD-4B16-9238-070ADDC3AB95_is1" Name="UninstallString" Type="raw" />
+    </Property>
+    <CustomAction Id="RemoveOldSetup" Directory="System64Folder" Execute="deferred" Impersonate="no" Return="ignore"
+                  ExeCommand="&quot;[System64Folder]cmd.exe&quot; /d /c &quot;[OLDSETUPUNINSTALL] /VERYSILENT /SUPPRESSMSGBOXES /NORESTART&amp;for /l %i in (1,1,60) do @((reg query &quot;[OLDSETUPKEY]&quot; /reg:64||reg query &quot;[OLDSETUPKEY]&quot; /reg:32||exit /b 0)&gt;nul 2&gt;&amp;1&amp;ping -n 2 127.0.0.1&gt;nul)&quot;" />
+    <CustomAction Id="RemoveOldUserSetup" Directory="System64Folder" Execute="deferred" Impersonate="yes" Return="ignore"
+                  ExeCommand="&quot;[System64Folder]cmd.exe&quot; /d /c &quot;[OLDUSERSETUPUNINSTALL] /VERYSILENT /SUPPRESSMSGBOXES /NORESTART&amp;for /l %i in (1,1,60) do @((reg query &quot;[OLDUSERSETUPKEY]&quot;||exit /b 0)&gt;nul 2&gt;&amp;1&amp;ping -n 2 127.0.0.1&gt;nul)&quot;" />
+    <InstallExecuteSequence>
+      <Custom Action="RemoveOldSetup" After="InstallInitialize" Condition="OLDSETUPUNINSTALL AND NOT REMOVE" />
+      <Custom Action="RemoveOldUserSetup" After="RemoveOldSetup" Condition="OLDUSERSETUPUNINSTALL AND NOT REMOVE" />
+    </InstallExecuteSequence>
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="SOLVEXFOLDER" Name="Solvex">
+        <Directory Id="INSTALLFOLDER" Name="AblageLotse">
+          <Directory Id="LICENSEFOLDER" Name="licenses" />
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <ComponentGroup Id="ApplicationFiles" Directory="INSTALLFOLDER">
+      <Component>
+        <File Id="ApplicationExe" Source="$(var.PublishDir)AblageLotse.App.exe" KeyPath="yes">
+          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="AblageLotse"
+                    Description="Eigene Dokumente ordnen, wiederfinden und abgleichen" WorkingDirectory="INSTALLFOLDER" Advertise="no" />
+        </File>
+      </Component>
+      <Files Include="$(var.PublishDir)**">
+        <Exclude Files="$(var.PublishDir)AblageLotse.App.exe" />
+      </Files>
+      <File Source="$(var.AreaDir)\THIRD_PARTY_NOTICES.md" />
+      <Files Directory="LICENSEFOLDER" Include="$(var.AreaDir)\licenses\*.txt" />
+    </ComponentGroup>
+
+    <Feature Id="Main">
+      <ComponentGroupRef Id="ApplicationFiles" />
+    </Feature>
+  </Package>
+</Wix>

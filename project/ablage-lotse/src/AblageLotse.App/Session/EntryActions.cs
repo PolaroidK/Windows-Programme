@@ -38,14 +38,16 @@ internal sealed class EntryActions(ActionContext context)
     /// <summary>Wird noch innerhalb des Vorgangs gemeldet, damit Ansicht und Verlauf vor dem Abgleich stimmen.</summary>
     public event Action<ArchiveMove>? Renamed;
 
-    public async Task<string?> CreateFolderAsync(string parent, string name)
+    public async Task<string?> CreateFolderAsync(string parent, string name, bool withSubfolders = false)
     {
         string? created = null;
         await Operations.RunAsync(async token =>
         {
             Prompts.SetStatus("Ordner wird angelegt …");
-            created = await Task.Run(() => Repository.CreateFolderAsync(parent, name, token), token);
-            Prompts.SetStatus("Ordner angelegt.");
+            var folder = created = await Task.Run(() => Repository.CreateFolderAsync(parent, name, token), token);
+            if (withSubfolders)
+                foreach (var subfolder in ArchiveAreas.ProjectSubfolders) await Task.Run(() => Repository.CreateFolderAsync(folder, subfolder, token), token);
+            Prompts.SetStatus(withSubfolders ? "Ordner mit „Bilder“ und „Prompts“ angelegt." : "Ordner angelegt.");
         });
         return created;
     }
@@ -207,5 +209,10 @@ internal sealed class EntryActions(ActionContext context)
         var names = string.Join("\n", conflicts.Take(8).Select(path => "• " + ArchiveBrowser.FriendlyPath(path))) + (conflicts.Count > 8 ? $"\n• und {conflicts.Count - 8} weitere" : "");
         return Task.FromResult(Prompts.Confirm("Hier und auf GitHub verschieden geändert:\n\n" + names +
             "\n\nBeide Fassungen behalten? Der GitHub-Stand behält den Namen, deine Fassung liegt als Kopie daneben.", "Abgleichen"));
-    }, Prompts.SetStatus, token)));
+    }, Prompts.SetStatus, token, administrative =>
+    {
+        var names = string.Join("\n", administrative.Select(path => "• " + path));
+        return Task.FromResult(Prompts.Confirm("Im Archiv sind Verwaltungsänderungen vorgemerkt:\n\n" + names +
+            "\n\nMitsichern? Gesichert wird genau der vorgemerkte Stand, mit derselben Prüfung wie bei jedem Abgleich. Ohne Mitsichern bleibt alles unverändert.", "Abgleichen"));
+    })));
 }

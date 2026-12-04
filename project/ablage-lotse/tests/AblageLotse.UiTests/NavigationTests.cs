@@ -59,6 +59,7 @@ internal sealed class NavigationTests(MainWindow window) : MainWindowDriver(wind
         await RenameAsync("Knuddels/Radio/" + name, "Gestaltung");
         rules.Rules.RemoveAll(r => r.Match == "SynthetischesMerkwort"); session.SaveRules();
         var source = Path.Combine(settingsStore.DirectoryPath, "imports", "4711-" + Guid.NewGuid().ToString("N") + ".md");
+        Directory.CreateDirectory(Path.GetDirectoryName(source)!);
         await File.WriteAllTextAsync(source, "Dieser Text enthält den SynthetischenLernbegriff für das Thema.");
         rules.Remember("SynthetischenLernbegriff", "Knuddels/Radio/Gestaltung"); Navigate("");
         await main.ImportAsync([source], false);

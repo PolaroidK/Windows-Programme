@@ -5,25 +5,68 @@ using SprecherAI.Application;
 
 namespace SprecherAI.Infrastructure;
 
+/// <summary>
+/// API-Schlüssel im Windows-Anmeldeinformationsspeicher unter der Kennung <c>de.solvex.sprecherai</c>. Ein bis
+/// Version 1.0 unter <c>SprecherAI:ElevenLabs</c> gespeicherter Schlüssel wird beim ersten Lesen übernommen und der
+/// alte Eintrag danach entfernt.
+/// </summary>
 public sealed class WindowsCredentialManagerApiKeyStore : IApiKeyStore
 {
-    private const string TargetName = "SprecherAI:ElevenLabs";
+    public const string DefaultTargetName = "de.solvex.sprecherai";
+    public const string LegacyTargetName = "SprecherAI:ElevenLabs";
     private const uint GenericCredential = 1;
     private const uint PersistLocalMachine = 2;
     private const int ErrorNotFound = 1168;
+    private readonly string targetName;
+    private readonly string? legacyTargetName;
+
+    public WindowsCredentialManagerApiKeyStore() : this(DefaultTargetName, LegacyTargetName) { }
+
+    public WindowsCredentialManagerApiKeyStore(string targetName, string? legacyTargetName)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(targetName);
+        this.targetName = targetName;
+        this.legacyTargetName = legacyTargetName;
+    }
 
     public Task SaveAsync(string apiKey, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentException.ThrowIfNullOrWhiteSpace(apiKey);
-        var key = apiKey.Trim();
+        Write(targetName, apiKey.Trim());
+        return Task.CompletedTask;
+    }
+
+    public Task<string?> ReadAsync(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var key = Read(targetName);
+        if (key is not null || legacyTargetName is null) return Task.FromResult(key);
+        var legacyKey = Read(legacyTargetName);
+        if (legacyKey is null) return Task.FromResult<string?>(null);
+        // Übernahme: erst unter der Kennung speichern, dann den bisherigen Eintrag entfernen.
+        Write(targetName, legacyKey);
+        Delete(legacyTargetName);
+        return Task.FromResult<string?>(legacyKey);
+    }
+
+    public Task DeleteAsync(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        Delete(targetName);
+        if (legacyTargetName is not null) Delete(legacyTargetName);
+        return Task.CompletedTask;
+    }
+
+    private static void Write(string target, string key)
+    {
         var blob = Marshal.StringToCoTaskMemUni(key);
         try
         {
             var credential = new NativeCredential
             {
                 Type = GenericCredential,
-                TargetName = TargetName,
+                TargetName = target,
                 CredentialBlobSize = checked((uint)(Encoding.Unicode.GetByteCount(key))),
                 CredentialBlob = blob,
                 Persist = PersistLocalMachine,
@@ -35,25 +78,23 @@ public sealed class WindowsCredentialManagerApiKeyStore : IApiKeyStore
         {
             Marshal.ZeroFreeCoTaskMemUnicode(blob);
         }
-        return Task.CompletedTask;
     }
 
-    public Task<string?> ReadAsync(CancellationToken cancellationToken)
+    private static string? Read(string target)
     {
-        cancellationToken.ThrowIfCancellationRequested();
-        if (!CredRead(TargetName, GenericCredential, 0, out var credentialPointer))
+        if (!CredRead(target, GenericCredential, 0, out var credentialPointer))
         {
             var error = Marshal.GetLastWin32Error();
-            if (error == ErrorNotFound) return Task.FromResult<string?>(null);
+            if (error == ErrorNotFound) return null;
             throw new Win32Exception(error, "Der gespeicherte API-Schlüssel konnte nicht gelesen werden.");
         }
 
         try
         {
             var credential = Marshal.PtrToStructure<NativeCredential>(credentialPointer);
-            if (credential.CredentialBlob == IntPtr.Zero || credential.CredentialBlobSize == 0) return Task.FromResult<string?>(null);
+            if (credential.CredentialBlob == IntPtr.Zero || credential.CredentialBlobSize == 0) return null;
             var characterCount = checked((int)credential.CredentialBlobSize / sizeof(char));
-            return Task.FromResult<string?>(Marshal.PtrToStringUni(credential.CredentialBlob, characterCount));
+            return Marshal.PtrToStringUni(credential.CredentialBlob, characterCount);
         }
         finally
         {
@@ -61,15 +102,13 @@ public sealed class WindowsCredentialManagerApiKeyStore : IApiKeyStore
         }
     }
 
-    public Task DeleteAsync(CancellationToken cancellationToken)
+    private static void Delete(string target)
     {
-        cancellationToken.ThrowIfCancellationRequested();
-        if (!CredDelete(TargetName, GenericCredential, 0))
+        if (!CredDelete(target, GenericCredential, 0))
         {
             var error = Marshal.GetLastWin32Error();
             if (error != ErrorNotFound) throw new Win32Exception(error, "Der gespeicherte API-Schlüssel konnte nicht gelöscht werden.");
         }
-        return Task.CompletedTask;
     }
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]

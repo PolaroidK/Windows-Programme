@@ -37,7 +37,7 @@ public sealed partial class GitService
         var size = long.Parse(await RequireAsync(["cat-file", "-s", name], cancellation), CultureInfo.InvariantCulture);
         if (size > MaxVersionBytes) throw new InvalidDataException("Diese Fassung ist zum Wiederherstellen im Programm zu groß.");
         // --filters liefert dieselben Zeilenenden wie Git im Arbeitsverzeichnis.
-        var start = new ProcessStartInfo("git") { WorkingDirectory = root, RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true };
+        var start = new ProcessStartInfo("git") { WorkingDirectory = root, RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true, StandardErrorEncoding = Utf8 };
         foreach (var argument in new[] { "cat-file", "--filters", name }) start.ArgumentList.Add(argument);
         start.Environment["GIT_TERMINAL_PROMPT"] = "0"; start.Environment["GCM_INTERACTIVE"] = "false";
         using var process = Process.Start(start) ?? throw new IOException("Git konnte nicht gestartet werden.");

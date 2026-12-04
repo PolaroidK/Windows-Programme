@@ -62,7 +62,7 @@ public sealed class ContentSearchIndex
             if (!words.All(word => Has(metadata, word) || content.Contains(word, StringComparison.OrdinalIgnoreCase))) continue;
             int rank = words.All(word => Has(file.Name, word)) ? 0 : words.All(word => Has(metadata, word)) ? 1 : 2;
             var position = words.Select(word => content.IndexOf(word, StringComparison.OrdinalIgnoreCase)).Where(i => i >= 0).DefaultIfEmpty(-1).Min();
-            string hint = rank < 2 || position < 0 ? "Name oder Ordner" : "Inhalt: " + content[Math.Max(0, position - 35)..Math.Min(content.Length, position + 110)].Replace('\r', ' ').Replace('\n', ' ');
+            string hint = FileFormats.IsSensitive(file.RelativePath) ? "Zugang · nur über den Namen gefunden, öffnet extern" : rank < 2 || position < 0 ? "Name oder Ordner" : "Inhalt: " + content[Math.Max(0, position - 35)..Math.Min(content.Length, position + 110)].Replace('\r', ' ').Replace('\n', ' ');
             hits.Add(new(file, hint, rank));
         }
         return hits.OrderBy(h => h.Rank).ThenBy(h => h.File.Name, StringComparer.CurrentCultureIgnoreCase).ToArray();

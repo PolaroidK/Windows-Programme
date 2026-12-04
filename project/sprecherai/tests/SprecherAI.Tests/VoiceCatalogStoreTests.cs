@@ -5,12 +5,13 @@ namespace SprecherAI.Tests;
 
 public sealed class VoiceCatalogStoreTests : IDisposable, IPathProvider
 {
-    public string Root { get; } = Path.Combine(Path.GetTempPath(), "SprecherAI-CacheTests", Guid.NewGuid().ToString("N"));
+    public string Root { get; } = TestOrdner.Neu("Katalog");
     public string Projects => Path.Combine(Root, "projects");
     public string Logs => Path.Combine(Root, "logs");
     public string Output => Path.Combine(Root, "output");
 
-    [Fact]
+    [Fact(DisplayName = "Der gespeicherte Katalog bewahrt die Metadaten ohne Anzeigefelder")]
+    [Trait("Category", "Funktion:stimmen")]
     public async Task Snapshot_RoundTripsMetadataWithoutPresentationFields()
     {
         var store = new JsonVoiceCatalogStore(this);
@@ -24,7 +25,8 @@ public sealed class VoiceCatalogStoreTests : IDisposable, IPathProvider
         Assert.DoesNotContain("DisplayDescription", text);
     }
 
-    [Fact]
+    [Fact(DisplayName = "Ein abgebrochenes Speichern erhält die vorige Katalogdatei und räumt die Zwischendatei weg")]
+    [Trait("Category", "Funktion:stimmen")]
     public async Task CancelledWrite_PreservesPreviousFileAndRemovesTemporaryFile()
     {
         var store = new JsonVoiceCatalogStore(this);
@@ -36,7 +38,8 @@ public sealed class VoiceCatalogStoreTests : IDisposable, IPathProvider
         Assert.Empty(Directory.GetFiles(Path.Combine(Root, "cache"), "*.tmp"));
     }
 
-    [Theory]
+    [Theory(DisplayName = "Ein ungültiger Katalogstand wird beim Lesen abgelehnt")]
+    [Trait("Category", "Funktion:stimmen")]
     [InlineData(2, null, true)]
     [InlineData(1, "1", true)]
     [InlineData(1, null, false)]

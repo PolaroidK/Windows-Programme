@@ -4,7 +4,9 @@ namespace AblageLotse.Core;
 public sealed partial class GitService
 {
     /// <param name="keepBoth">Wird nur bei echten Konflikten gefragt. Bei Ablehnung bleibt die lokale Sicherung ohne Upload erhalten.</param>
-    public async Task<string> SyncAsync(Func<IReadOnlyList<string>, Task<bool>> keepBoth, Action<string>? progress = null, CancellationToken cancellation = default)
+    /// <param name="includeAdministrative">Fragt, ob vorgemerkte Verwaltungsänderungen im Archivstamm mitgesichert werden. Ohne Rückfrage oder bei Ablehnung bleibt alles unverändert.</param>
+    public async Task<string> SyncAsync(Func<IReadOnlyList<string>, Task<bool>> keepBoth, Action<string>? progress = null, CancellationToken cancellation = default,
+        Func<IReadOnlyList<string>, Task<bool>>? includeAdministrative = null)
     {
         await sync.WaitAsync(cancellation);
         try
@@ -16,7 +18,7 @@ public sealed partial class GitService
             await FetchOrSignInAsync(remote, progress, cancellation);
 
             progress?.Invoke("Änderungen werden lokal gesichert …");
-            bool saved = await CommitArchiveAsync(cancellation);
+            var (saved, administrative) = await CommitArchiveAsync(includeAdministrative, cancellation);
 
             var (ahead, behind) = await DivergenceAsync(cancellation);
             bool loaded = behind > 0;
@@ -32,7 +34,7 @@ public sealed partial class GitService
             if (ahead > 0)
             {
                 progress?.Invoke("Änderungen werden hochgeladen …");
-                await AssertPublishableHistory(cancellation);
+                await AssertPublishableHistory(cancellation, administrative);
                 await PushAsync(remote, remoteBranch, cancellation);
             }
             return (ahead > 0, loaded) switch

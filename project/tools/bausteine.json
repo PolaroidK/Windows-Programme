@@ -1,0 +1,88 @@
+{
+  "building_blocks": [
+    {
+      "name": "artefaktbereinigung",
+      "leading": "Apps-Normal",
+      "files": [
+        {
+          "path": "project/tools/cleanup-artifacts.cjs",
+          "sha256": "20660409dedf6153197def92a3d481745e153ccb9195981cace0cca24a3078cb"
+        },
+        {
+          "path": "project/tools/cleanup-artifacts.test.cjs",
+          "sha256": "421f5562394eb46b85a767f1f41ff770be589f9cc9e468838f199897587f05c0"
+        }
+      ]
+    },
+    {
+      "name": "dotnet-tests",
+      "leading": "Apps-Normal",
+      "files": [
+        {
+          "path": "project/tools/dotnet-tests/Test-Stufen.ps1",
+          "sha256": "79514b6ffb79a89ced2837cef99a928c42d2818bf00d1fabe33e10657c5a84f7"
+        },
+        {
+          "path": "project/tools/dotnet-tests/Test-DotnetStufen.ps1",
+          "sha256": "1e14a287e7584af65a831a610eb7360c1bde8ffdcae0e6e8e9c792168acfb44e"
+        }
+      ]
+    },
+    {
+      "name": "release-stand",
+      "leading": "Apps-Normal",
+      "files": [
+        {
+          "path": "project/tools/release_state.py",
+          "sha256": "217c4a01fb7398f18cad52e9d000952bd039350b04278ef31922123f6d4ea1d6"
+        },
+        {
+          "path": "project/tools/test_release_state.py",
+          "sha256": "f82f28ae73f3c0eadd6990694e0b8d76b2a8516a3796e6dae3872eaa68682618"
+        }
+      ]
+    },
+    {
+      "name": "stammpruefung",
+      "leading": "Apps-Normal",
+      "files": [
+        {
+          "path": "project/tools/check_repository.py",
+          "sha256": "578dc27737ee50beb9780d0a898a606d02b9c681577ec0767c3e2b6f2f08ae7d"
+        },
+        {
+          "path": "project/tools/test_check_repository.py",
+          "sha256": "b774e74e0f3eb0e3ba7219d9d48c52e5639fbae2250eb132cd458932ef2c8ed7"
+        }
+      ]
+    },
+    {
+      "name": "testauswahl",
+      "leading": "Apps-Normal",
+      "files": [
+        {
+          "path": "project/tools/select_tests.py",
+          "sha256": "ed54c684ce62c257d0ce81b3470c8619ef9b92ba3841fa4cdd5eba8b3b40cde0"
+        },
+        {
+          "path": "project/tools/test_select_tests.py",
+          "sha256": "c58db7c2c2943be29e20d3820f5cec9be6b40eecbe0141d8eaa0ed40d7b42c3f"
+        }
+      ]
+    },
+    {
+      "name": "windows-release",
+      "leading": "Apps-Normal",
+      "files": [
+        {
+          "path": "project/tools/windows-release/Test-WindowsInstaller.ps1",
+          "sha256": "b8045baaea4f795858b5232172d7ba794393f73bd872c7d3ad0dba526759df16"
+        },
+        {
+          "path": "project/tools/windows-release/Test-WindowsInstallerProbe.ps1",
+          "sha256": "89b664ab902655d23d768930fee42c9143d5bc1fa70cd63ea0b405e71816c3f7"
+        }
+      ]
+    }
+  ]
+}

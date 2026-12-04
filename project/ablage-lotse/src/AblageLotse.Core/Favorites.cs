@@ -17,7 +17,8 @@ public sealed class Favorites
         {
             var saved = JsonSerializer.Deserialize<FavoriteFile>(File.ReadAllText(file));
             if (saved?.SchemaVersion != 1 || saved.Paths == null) throw new InvalidDataException();
-            foreach (var path in saved.Paths) paths.Add(ArchiveBrowser.ValidateFolder(path));
+            // Favoriten aus früheren Archivgliederungen ziehen mit an den heutigen Ort um.
+            foreach (var path in saved.Paths) paths.Add(ArchiveBrowser.ValidateFolder(ArchiveAreas.MigrateTarget(path)));
         }
         catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException)
         {

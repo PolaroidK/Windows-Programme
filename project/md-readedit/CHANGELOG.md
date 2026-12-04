@@ -1,6 +1,8 @@
 # Änderungen
 
-## Noch nicht veröffentlicht
+## Version 1.1 – 4. Dezember 2026
+
+- Solvex-Identität: Hersteller Solvex, technische Kennung `de.solvex.mdreadedit`, Installation unter `C:\Program Files\Solvex\MD ReadEdit`. Einstellungen und WebView2-Profil werden beim ersten Start aus `%LOCALAPPDATA%\MD ReadEdit` übernommen; eine Installation im bisherigen Programmordner entfernt das Setup selbst.
 
 - Lange JSON-Dokumente beginnen übersichtlich mit eingeklappten Unterabschnitten; Listeneinträge verwenden vorhandene Titel. Dateinamen und technische Schlüssel bleiben korrekt, und Markdown-Links im Text sind sicher anklickbar.
 

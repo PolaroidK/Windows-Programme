@@ -70,7 +70,7 @@ internal abstract class MainWindowDriver(MainWindow window)
     protected Task<string?> RestoreCollectionAsync(WindowsRecycleBin.DeletedArea area, string name) => main.RestoreCollectionAsync(area, name);
 
     protected void CaptureFrame(Window dialog, string name, int width, int height) =>
-        Rendering.Save(Rendering.Prepare(dialog, width, height), width, height, Path.Combine(settingsStore.DirectoryPath, name + ".png"));
+        Rendering.Save(Rendering.Prepare(dialog, width, height), width, height, Testarchiv.ImagePath(settingsStore.DirectoryPath, name));
 
     protected Image ArchiveBackground => main.ArchiveBackground;
     protected ListBox AreaList => main.AreaList;
@@ -109,4 +109,7 @@ internal abstract class MainWindowDriver(MainWindow window)
     protected Button UseTemplateButton => main.UseTemplateButton;
     protected Button CancelButton => main.CancelButton;
     protected Button OpenCopyButton => main.OpenCopyButton;
+    protected Border NameHint => main.NameHint;
+    protected TextBlock NameHintText => main.NameHintText;
+    protected Button NameHintButton => main.NameHintButton;
 }

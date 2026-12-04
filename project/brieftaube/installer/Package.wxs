@@ -1,0 +1,49 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <!-- Installation für alle Benutzer unter Programme\Solvex\Brieftaube. Einstellungen, Zustand und Anmeldung liegen je
+       Benutzer außerhalb des Installationsordners und bleiben bei Updates erhalten. -->
+  <Package Name="$(var.ProductName)" Manufacturer="$(var.Manufacturer)" Version="$(var.ProductVersion)" UpgradeCode="7C1E5B52-3A2F-4E0B-9D7A-6B1C2F8E4D30" Scope="perMachine">
+    <MajorUpgrade DowngradeErrorMessage="Eine neuere Version von Brieftaube ist bereits installiert." />
+    <MediaTemplate EmbedCab="yes" />
+    <Icon Id="Brieftaube.ico" SourceFile="$(var.AreaDir)\src\Brieftaube.App\Assets\Brieftaube.ico" />
+    <Property Id="ARPPRODUCTICON" Value="Brieftaube.ico" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="SOLVEXFOLDER" Name="Solvex">
+        <Directory Id="INSTALLFOLDER" Name="Brieftaube">
+          <Directory Id="LICENSEFOLDER" Name="licenses" />
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <!-- Bei der Deinstallation (nicht beim Update) den Autostart-Eintrag des deinstallierenden Benutzers entfernen. -->
+    <CustomAction Id="RemoveAutostart" Directory="INSTALLFOLDER" ExeCommand="&quot;[INSTALLFOLDER]Brieftaube.exe&quot; --autostart-entfernen" Execute="immediate" Return="ignore" />
+    <InstallExecuteSequence>
+      <Custom Action="RemoveAutostart" After="InstallInitialize" Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+    </InstallExecuteSequence>
+
+    <ComponentGroup Id="ApplicationFiles" Directory="INSTALLFOLDER">
+      <!-- Das Programm selbst trägt die Startmenüverknüpfung; alle übrigen Dateien der Veröffentlichung folgen. -->
+      <Component>
+        <File Id="BrieftaubeExe" Source="$(var.PublishDir)Brieftaube.exe" KeyPath="yes">
+          <Shortcut Id="BrieftaubeShortcut" Directory="ProgramMenuFolder" Name="Brieftaube"
+                    Description="Releases aller GitHub-Repositories geprüft ablegen" WorkingDirectory="INSTALLFOLDER" Advertise="no">
+            <!-- Gleiche AppUserModelID wie im Prozess (de.solvex.brieftaube), damit Benachrichtigungen zugeordnet werden. -->
+            <ShortcutProperty Key="System.AppUserModel.ID" Value="de.solvex.brieftaube" />
+          </Shortcut>
+        </File>
+      </Component>
+      <Files Include="$(var.PublishDir)**">
+        <Exclude Files="$(var.PublishDir)Brieftaube.exe" />
+      </Files>
+      <File Source="$(var.AreaDir)\THIRD_PARTY_NOTICES.md" />
+      <Files Directory="LICENSEFOLDER" Include="$(var.AreaDir)\licenses\*.txt" />
+    </ComponentGroup>
+
+    <Feature Id="Main">
+      <ComponentGroupRef Id="ApplicationFiles" />
+    </Feature>
+  </Package>
+</Wix>

@@ -18,6 +18,7 @@ internal sealed class ImportActions(ActionContext context)
         {
             var batch = await Task.Run(() => Expand(paths, token), token);
             var catalog = await Task.Run(() => new ImportCatalog(Repository.Scan(token)), token);
+            var images = ProposeImageFolder(batch, folder);
             int done = 0;
             try
             {
@@ -25,7 +26,8 @@ internal sealed class ImportActions(ActionContext context)
                 {
                     token.ThrowIfCancellationRequested();
                     Prompts.SetStatus($"Übernahme {++done}/{batch.Length}: {Path.GetFileName(source)}");
-                    try { report.Add(await ImportOneAsync(source, relative, folder, catalog, token)); }
+                    var target = images is { } proposal && proposal.Sources.Contains(source) ? proposal.Folder : folder;
+                    try { report.Add(await ImportOneAsync(source, relative, target, catalog, token)); }
                     catch (OperationCanceledException) { throw; }
                     catch (Exception ex) when (ex is not OutOfMemoryException) { report.Add(new(source, "", ex.Message, false)); }
                 }
@@ -34,6 +36,20 @@ internal sealed class ImportActions(ActionContext context)
             Prompts.SetStatus($"Übernahme abgeschlossen: {report.Count(r => r.Success && !r.Duplicate)} neu, {report.Count(r => r.Duplicate)} bereits vorhanden, {report.Count(r => !r.Success)} offen.");
         });
         return report;
+    }
+
+    /// <summary>Schlägt einzelne Bilddateien sichtbar für den Unterordner „Bilder“ des Ziels vor; übernommen wird nur nach Bestätigung.</summary>
+    private (string Folder, HashSet<string> Sources)? ProposeImageFolder((string Source, string Relative)[] batch, string folder)
+    {
+        bool Exists(string path) { try { return Directory.Exists(Repository.Resolve(path)); } catch (InvalidDataException) { return false; } }
+        if (ArchiveAreas.ImageFolderFor(folder, Exists) is not { } target) return null;
+        var images = batch.Where(item => !item.Relative.Contains(Path.DirectorySeparatorChar) && !item.Relative.Contains('/') && FileFormats.Images.Contains(Path.GetExtension(item.Source)))
+            .Select(item => item.Source).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (images.Count == 0) return null;
+        var names = string.Join("\n", images.Take(8).Select(path => "• " + Path.GetFileName(path))) + (images.Count > 8 ? $"\n• und {images.Count - 8} weitere" : "");
+        var question = (images.Count == 1 ? "Dieses Bild" : $"Diese {images.Count} Bilder") + $" in „{ArchiveBrowser.FriendlyPath(target)}“ ablegen statt in „{ArchiveBrowser.FriendlyPath(folder)}“?\n\n" + names +
+            "\n\nMit „Nein“ landen sie wie gewählt im geöffneten Ordner.";
+        return Prompts.Confirm(question, "Bilder ablegen") ? (target, images) : null;
     }
 
     private static (string Source, string Relative)[] Expand(string[] paths, CancellationToken token)

@@ -1,0 +1,24 @@
+<Project Sdk="WixToolset.Sdk/6.0.2">
+  <!-- Baut die vollständige, unsignierte MSI: veröffentlicht die Anwendung eigenständig (win-x64) und verpackt sie
+       (Baustein windows-release: dotnet build mit -p:Version=<Version> genügt). -->
+  <PropertyGroup>
+    <OutputName>Brieftaube-$(Version)</OutputName>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <!-- Das WiX-Projekt hat keine Paketverweise; keine Sperrdatei neben den Quellen. -->
+    <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
+    <!-- Die Installation gilt immer für alle Benutzer (ALLUSERS=1): Die Startmenüverknüpfung liegt im gemeinsamen
+         Startmenü. ICE43/ICE57 setzen ein Benutzerprofil voraus. -->
+    <SuppressIces>ICE43;ICE57</SuppressIces>
+    <AppPublishDir>$(BaseIntermediateOutputPath)publish\</AppPublishDir>
+    <DefineConstants>ProductVersion=$(Version);ProductName=$(Product);Manufacturer=$(Company);PublishDir=$(AppPublishDir);AreaDir=$(MSBuildThisFileDirectory)..</DefineConstants>
+  </PropertyGroup>
+  <!-- Die Anwendung erhält dieselbe Version wie das Paket; die öffentliche Client-ID der Anmeldung kommt aus der Build-Konfiguration. -->
+  <Target Name="PublishApplication" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <DotnetHost>$(DOTNET_HOST_PATH)</DotnetHost>
+      <DotnetHost Condition="'$(DotnetHost)' == ''">dotnet</DotnetHost>
+    </PropertyGroup>
+    <RemoveDir Directories="$(AppPublishDir)" />
+    <Exec Command="&quot;$(DotnetHost)&quot; publish &quot;$(MSBuildThisFileDirectory)..\src\Brieftaube.App\Brieftaube.App.csproj&quot; -c Release -p:Version=$(Version) -p:GitHubClientId=&quot;$(GitHubClientId)&quot; -o &quot;$(AppPublishDir).&quot; --nologo" />
+  </Target>
+</Project>

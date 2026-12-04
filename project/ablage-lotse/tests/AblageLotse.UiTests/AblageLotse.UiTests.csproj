@@ -3,16 +3,18 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <ImplicitUsings>disable</ImplicitUsings>
-    <OutputType>WinExe</OutputType>
-    <ApplicationManifest>../../src/AblageLotse.App/app.manifest</ApplicationManifest>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <SatelliteResourceLanguages>de;en</SatelliteResourceLanguages>
+    <!-- Wie die Anwendung eigenständig gebaut, damit der mitkopierte Dokumentleser im Testordner startet. -->
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
     <RuntimeFrameworkVersion>10.0.14</RuntimeFrameworkVersion>
-    <SatelliteResourceLanguages>de;en</SatelliteResourceLanguages>
-    <StartupObject>AblageLotse.UiTests.Program</StartupObject>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
     <ProjectReference Include="../../src/AblageLotse.App/AblageLotse.App.csproj" />
-    <ProjectReference Include="../../src/AblageLotse.Reader/AblageLotse.Reader.csproj" />
   </ItemGroup>
 </Project>

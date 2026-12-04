@@ -1,0 +1,45 @@
+name: AblageLotse prüfen
+# Prüfweg des Bereichs ablage-lotse: Stufen 1 bis 3 über den Baustein dotnet-tests.
+# Stufe 3 wählt die Funktionseinheiten aus testplan.json gegen den vorherigen Stand; ohne Vergleichsstand laufen alle.
+on:
+  push:
+    branches: ['**']
+    paths: ['project/ablage-lotse/**', 'project/tools/dotnet-tests/**', 'project/tools/select_tests.py', 'project/tools/windows-release/Test-WindowsInstaller.ps1', '.github/workflows/ablage-lotse-check.yml']
+  pull_request:
+    paths: ['project/ablage-lotse/**', 'project/tools/dotnet-tests/**', 'project/tools/select_tests.py', 'project/tools/windows-release/Test-WindowsInstaller.ps1', '.github/workflows/ablage-lotse-check.yml']
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ablage-lotse-check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  checks:
+    name: Stufen 1 bis 3
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      # Vergleichsstand der Testauswahl; lauter Nullen wählen alle Einheiten (neuer Branch, Release, manueller Lauf).
+      TEST_BASIS: ${{ github.event_name == 'push' && github.event.before || github.event_name == 'pull_request' && github.event.pull_request.base.sha || '0' }}
+    steps:
+      # Die Testauswahl braucht die Historie bis zum Vergleichsstand.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          global-json-file: project/ablage-lotse/global.json
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.14'
+      - name: Stufe 1 – Grundlagen
+        shell: pwsh
+        run: ./project/tools/dotnet-tests/Test-Stufen.ps1 -Bereich ablage-lotse -Stufe 1
+      - name: Stufe 2 – Grundtest
+        shell: pwsh
+        run: ./project/tools/dotnet-tests/Test-Stufen.ps1 -Bereich ablage-lotse -Stufe 2
+      - name: Stufe 3 – geänderte Funktionen
+        shell: pwsh
+        run: ./project/tools/dotnet-tests/Test-Stufen.ps1 -Bereich ablage-lotse -Stufe 3

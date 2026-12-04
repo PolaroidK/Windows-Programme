@@ -30,63 +30,85 @@ Datenmodelle, die Engine die HTTP-Verträge. Infrastructure implementiert Speich
 Anmeldeinformationen, Audioexport und Montage. Tests liegen in `project/sprecherai/tests/`,
 Offscreen-Prüfungen und Werkzeuge in `project/sprecherai/tools/`.
 
-`Directory.Build.props` lenkt .NET-Artefakte nach `build/sprecherai/`. Der Installer-Build
-trennt Läufe unter `build/sprecherai/artifacts/`, `build/sprecherai/publish/` und `build/sprecherai/installer/`.
-Der fertige Installer heißt `build/sprecherai/delivery/SprecherAI-1.0-Setup.exe`.
+`Directory.Build.props` lenkt .NET-Artefakte und die Zwischenstände des WiX-Projekts
+nach `build/sprecherai/`. Die fertige MSI heißt `build/sprecherai/delivery/SprecherAI-1.1.msi`.
 
 ## Bauen
 
 ### Vollständiger lokaler Release-Build
 
 ```powershell
-pwsh -NoProfile -File project/sprecherai/tools/prepare-inno.ps1
-pwsh -NoProfile -File project/sprecherai/tools/build.ps1 -SkipDesktopExport -InnoCompiler "$PWD/build/sprecherai/tools/InnoCompiler-7.1.0/ISCC.exe"
+dotnet build project/sprecherai/installer/SprecherAI.Installer.wixproj -c Release -o build/sprecherai/delivery
 ```
 
-`prepare-inno.ps1` beschafft Inno Setup 7.1.0 aus dem festgelegten NuGet-Paket,
-prüft Archiv-Hash und Compiler-Signatur und entpackt nur unter `build/sprecherai/tools/`.
-Es installiert kein Programm. Ein vorhandener Compiler ab 6.7.1 kann über
-`-InnoCompiler` angegeben werden; der vorhandene Prüfweg muss ihn akzeptieren.
+Das WiX-Projekt nutzt das NuGet-Paket `WixToolset.Sdk`; eine lokale WiX-Installation
+ist nicht nötig. Es veröffentlicht die App eigenständig für win-x64 und erzeugt die
+unsignierte MSI `SprecherAI-<Version>.msi`.
 
 Das Infrastrukturprojekt beschafft automatisch mp3rgain 3.16.1 über
 `prepare-mp3rgain.ps1`. Archiv und EXE werden per SHA-256 geprüft; die unveränderte
 EXE wird als `tools/mp3rgain.exe` mitgeliefert. Weitere Läufe verwenden das geprüfte
 lokale Werkzeug. Rust, Python, CUDA und lokale Sprachmodelle sind nicht erforderlich.
 
-Das Buildskript führt Restore, Release-Build und Self-contained-Publish aus und
-prüft Laufzeitdateien, ausgeschlossene private/alte Engine-Dateien sowie Setup-Version.
-Die oben genannten xUnit-, UI- und Artefaktprüfungen sind eigene lokale und CI-Schritte.
-Produktversion ist 1.0, Windows-Dateiversion 1.0.0.0. Der gegenwärtige Build besitzt
+Die xUnit-, UI- und Installerprüfungen sind eigene lokale und CI-Schritte.
+Die Produktversion steht in `Directory.Build.props`. Der gegenwärtige Build besitzt
 keine Authenticode-Signierung und braucht keine privaten Signierschlüssel oder
 Entschlüsselungspasswörter. Er installiert und veröffentlicht nichts.
 
-Der normale Build legt den Installer unter `build/sprecherai/delivery/` ab. Nur mit `-ExportRelease` kopiert das Skript zusätzlich in den eigenen Dokumente-Ordner unter
-`Releases/Windows/SprecherAI`; `-DesktopReleaseDirectory` konfiguriert dieses Ziel.
-Ein fremder Klon benötigt keinen persönlichen Maintainer-Pfad. Bei einer beauftragten
-fertigen Auslieferung gelten der bestätigte Releases-Ordner und der Asset-Abgleich.
+Releases-Ablage: Brieftaube ruft den veröffentlichten GitHub-Release nach
+`<Dokumente>\Releases\Windows\SprecherAI\` ab; lokale Builds bleiben unter `build/sprecherai/`.
+Ein fremder Klon benötigt keinen persönlichen Maintainer-Pfad.
 
 ## Prüfen
 
-### Lokale Prüfungen
+Die Teststufen laufen über den Baustein dotnet-tests im Repository-Stamm:
+
+```powershell
+pwsh project/tools/dotnet-tests/Test-Stufen.ps1 -Bereich sprecherai -Stufe 1
+pwsh project/tools/dotnet-tests/Test-Stufen.ps1 -Bereich sprecherai -Stufe 2
+pwsh project/tools/dotnet-tests/Test-Stufen.ps1 -Bereich sprecherai -Stufe 3
+pwsh project/tools/dotnet-tests/Test-Stufen.ps1 -Bereich sprecherai -Stufe 3 -Alle
+pwsh project/tools/dotnet-tests/Test-Stufen.ps1 -Bereich sprecherai -Stufe 4
+```
+
+Einziges Testprojekt ist `tests/SprecherAI.Tests/` (xUnit); jeder Test trägt genau eine Kategorie
+`[Trait("Category", …)]`.
+
+- Stufe 1 (`Grundlagen`): Übernahme von Datenordner und API-Schlüssel aus Version 1.0 in die
+  Kennung `de.solvex.sprecherai` (mit eigenen Testeinträgen im Anmeldeinformationsspeicher) und
+  der User-Agent.
+- Stufe 2 (`Grundtest`): Stimmen laden, Sprache erzeugen und Vorschau prüfen; nach einem
+  Neustart bleiben Stimme, Modell, Aufnahme und Stimmenkatalog ohne erneute Netzabfrage erhalten.
+- Stufe 3 (`Funktion:<einheit>`): Die Einheiten `stimmen`, `erzeugung`, `api`, `audio`,
+  `beitraege` und `wiedergabe` ordnet [testplan.json](../testplan.json) ihren Pfaden zu. Ohne
+  `-Alle` wählt die Testauswahl (`project/tools/select_tests.py`) die Einheiten, deren Pfade sich
+  gegenüber `TEST_BASIS` beziehungsweise `origin/main` geändert haben; ein fehlender oder leerer
+  Vergleichsstand wählt alle.
+- Stufe 4: baut mit dem Baustein windows-release (`project/tools/windows-release/Test-WindowsInstaller.ps1`)
+  die MSI der Version 0.0.1 und der aktuellen Version. Installiert, aktualisiert und deinstalliert
+  wird nur auf einem gehosteten GitHub-Runner; lokal endet die Stufe nach dem Bau mit einem Hinweis.
+
+Alle Tests laufen gegen eine simulierte ElevenLabs-Gegenstelle mit synthetischen Daten. Es werden
+keine privaten API-Schlüssel gelesen, keine Live-Erzeugungen gestartet und keine Credits verbraucht.
+Temporäre Dateien liegen unter `build/sprecherai/test-temp/` und werden von den Tests entfernt.
+
+### Abnahme
+
+- [ ] MSI über eine installierte Vorversion installieren: Update ohne Verlust von Projekten, Exporten, Favoriten und gespeichertem API-Schlüssel.
+- [ ] Erststart: Hauptfenster erscheint, Versionsangabe stimmt, ohne Schlüssel erscheint der Hinweis zur Eingabe.
+- [ ] Mit eigenem Schlüssel eine kurze Erzeugung starten, Vorschau anhören und als MP3 exportieren.
+- [ ] Ohne Netz startet die App mit dem lokal gespeicherten Stimmenkatalog und meldet fehlgeschlagene Erzeugungen verständlich.
+- [ ] Hauptfenster und Beitragsfenster bei kleiner und großer Fenstergröße bedienbar.
+- [ ] Deinstallation entfernt Programm und Startmenüeintrag; `C:\ProgramData\de.solvex.sprecherai` bleibt erhalten.
+
+### Lokale Sichtprüfungen
 
 Vom Repository-Stamm:
 
 ```powershell
-Push-Location project/sprecherai
-try {
-    dotnet test tests/SprecherAI.Tests/SprecherAI.Tests.csproj -c Release
-    if ($LASTEXITCODE -ne 0) { throw 'Die Tests sind fehlgeschlagen.' }
-} finally { Pop-Location }
-node --test project/tools/cleanup-artifacts.test.cjs
 pwsh -NoProfile -File project/sprecherai/tools/Capture-Screenshot.ps1 -OutputPath build/sprecherai/sprecherai-pruefung.png
 pwsh -NoProfile -File project/sprecherai/tools/Capture-Screenshot.ps1 -Workspace Contribution -Width 1080 -Height 820 -OutputPath build/sprecherai/sprecherai-beitrag-pruefung.png
 ```
-
-Die Tests prüfen Katalog, Favoriten, simulierte API-Fehler, Modellgrenzen,
-Credits-Bestätigung, Pause/Fortsetzen, Audiodauer, Bibliothek, Beitrags-Rundlauf,
-Schnitte, Überblendungen und sicheren Export bei Abbruch oder Dateifehlern.
-Es werden keine privaten API-Schlüssel gelesen, Live-Erzeugungen gestartet oder
-Credits verbraucht.
 
 Die Offscreen-WPF-Ansicht verwendet fiktive Stimmen, Kommentare und lokal erzeugte
 Medien. Sie liest weder Anmeldeinformationsspeicher noch echtes ProgramData-Profil,
@@ -108,9 +130,13 @@ Der [Aufnahmeweg](VORSCHAU.md) beschreibt die isolierten WPF-Aufnahmen.
 
 ## Version und Release
 
-Die Produktversion steht in `project/sprecherai/Directory.Build.props`. Der oben beschriebene lokale Build veröffentlicht nichts.
+Die Produktversion und der Name der Auslieferungsdatei (`<ReleaseAsset>`) stehen in `project/sprecherai/Directory.Build.props`. Der oben beschriebene lokale Build veröffentlicht nichts. Veröffentlicht wird über `sprecherai-release.yml` mit dem Tag `sprecherai/v<Version>`.
+
+Die MSI hat einen festen UpgradeCode und ersetzt ältere MSI-Versionen. Eine noch vorhandene frühere Installation bis Version 1.0 (Windows-Deinstallationseintrag `{D72BC85D-8440-43B2-985A-642CC1A12B8C}_is1`) wird bei der Installation mit ihrem eigenen Deinstallationsprogramm still entfernt; Projekte und Exporte bleiben erhalten.
 
 ## CI
+
+`sprecherai-check.yml` führt bei Änderungen am Bereich die Stufen 2 und 3 aus. `sprecherai-release.yml` ruft diese Prüfung auf, führt Stufe 4 auf einem gehosteten Runner aus, baut die MSI und veröffentlicht sie.
 
 ### GitHub, Forks und Veröffentlichungen
 
@@ -120,9 +146,9 @@ dieselben Werkzeuge. Prüfungen brauchen `contents: read`, der Release-Job
 oder Environments sind nicht erforderlich. Token und Repository kommen aus dem
 Kontext des eigenen Forks.
 
-Pushes auf `main`, Pull Requests und `workflow_dispatch` prüfen den Quellstand.
-Der Releaseworkflow für Version 1.0 wurde auf GitHub erfolgreich ausgeführt. Tag,
-Produktversion und Setup-Version müssen übereinstimmen. Für 1.0 gilt `sprecherai/v1.0`;
+Pushes, Pull Requests und `workflow_dispatch` prüfen den Quellstand.
+Der Releaseworkflow für Version 1.0 wurde auf GitHub erfolgreich ausgeführt. Tag
+und Produktversion müssen übereinstimmen. Für 1.0 gilt `sprecherai/v1.0`;
 die vorhandene Zuordnung wird ohne passenden Auftrag nicht geändert. Historische
 Starter-Freigaben erlauben keine weiteren Commits, Pushes, Releases oder Sichtbarkeitswechsel.
 
@@ -132,10 +158,8 @@ den neuesten vollständigen erfolgreichen Build. Ein stündlicher Metadatenlauf 
 auch neue oder umbenannte Workflows. Release-Dateien bleiben erhalten. Lokale Tests
 und Konfiguration ersetzen keinen neuen Remote-Nachweis.
 
-`verify-installer.ps1` läuft ausschließlich auf einem frischen gehosteten GitHub-Runner.
-Es prüft Installation, Offline-Start mit nur für den Kindprozess gesetztem nicht
-erreichbarem Proxy, Update, Deinstallation und bytegleichen Erhalt synthetischer
-Projekte, Exporte, Jingles und Beiträge. Echte ElevenLabs-Erzeugung, Hörabnahme,
+Stufe 4 installiert ausschließlich auf einem frischen gehosteten GitHub-Runner.
+Sie prüft Installation, Start, Update und Deinstallation der MSI. Echte ElevenLabs-Erzeugung, Hörabnahme,
 vollständige Bildschirmleserbedienung und sämtliche physischen DPI-/Mehrmonitor-Konfigurationen
 werden dadurch nicht bestätigt.
 
@@ -144,8 +168,8 @@ werden dadurch nicht bestätigt.
 ### Entwicklungsstart und Datenverträge
 
 Aus `project/sprecherai/` startet `dotnet run --project src/SprecherAI.App` die Entwicklungsfassung.
-Dieser reguläre Start nutzt das echte `ProgramData\SprecherAI` und den
-Anmeldeinformationsspeicher. Er setzt passende Schreibrechte voraus; das Setup richtet
+Dieser reguläre Start nutzt das echte `ProgramData\de.solvex.sprecherai` und den
+Anmeldeinformationsspeicher. Er setzt passende Schreibrechte voraus; die MSI richtet
 sie für die installierte App ein. Für isolierte Prüfungen den Aufnahmeweg verwenden.
 Echte Erzeugung braucht eigene ElevenLabs-Zugangsdaten, Internet und Guthaben.
 
@@ -162,7 +186,7 @@ WAV und FLAC bleiben dabei unverändert. Montagen nutzen 44,1 kHz, Stereo, block
 Float-PCM, Lautheitsausgleich und Spitzenpegel-Schutz. Die Vorschau entspricht dem
 Exportformat; Export kopiert das fertige Ergebnis atomar.
 
-Das Setup enthält App, Laufzeit, Pegelwerkzeug, Anleitung, Symbol und Fremdlizenzen.
-Es entfernt die vereinbarten alten Modell-/Engine-Dateien und bewahrt Projekte und
-Exporte beim Update. Stille Deinstallation erhält ProgramData; interaktive Datenlöschung
-braucht die ausdrückliche Bestätigung im Uninstaller.
+Die MSI enthält App, Laufzeit, Pegelwerkzeug, Anleitung, Symbol und Fremdlizenzen.
+Sie legt `C:\ProgramData\de.solvex.sprecherai` mit `projects`, `logs` und `output` an
+und gibt Benutzern dort Änderungsrechte. Update und Deinstallation erhalten ProgramData;
+Projekte und Exporte werden nie vom Installer gelöscht.

@@ -5,10 +5,11 @@ namespace SprecherAI.Tests;
 
 public sealed class AudioDurationTests
 {
-    [Fact]
-    public async Task Duration_IsReadFromSyntheticWavAndEncodedMp3()
+    [Fact(DisplayName = "Die Audiodauer wird aus WAV und kodierter MP3 gelesen und lässt sich vor dem Öffnen abbrechen")]
+    [Trait("Category", "Funktion:audio")]
+    public async Task Duration_IsReadFromWavAndMp3AndHonoursCancellation()
     {
-        var directory = Path.Combine(Path.GetTempPath(), "SprecherAI-DurationTests", Guid.NewGuid().ToString("N"));
+        var directory = TestOrdner.Neu("Audiodauer");
         Directory.CreateDirectory(directory);
         try
         {
@@ -20,15 +21,10 @@ public sealed class AudioDurationTests
             await new WindowsAudioExporter().ExportMp3Async(wav, mp3, CancellationToken.None);
             var duration = await reader.ReadAsync(mp3, CancellationToken.None);
             Assert.InRange(duration.TotalSeconds, 1, 1.2);
+            using var cancellation = new CancellationTokenSource();
+            cancellation.Cancel();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => reader.ReadAsync(Path.Combine(directory, "fehlt.mp3"), cancellation.Token));
         }
         finally { Directory.Delete(directory, true); }
-    }
-
-    [Fact]
-    public async Task Duration_CanBeCancelledBeforeOpeningFile()
-    {
-        using var cancellation = new CancellationTokenSource();
-        cancellation.Cancel();
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new WindowsAudioDurationReader().ReadAsync("missing.mp3", cancellation.Token));
     }
 }

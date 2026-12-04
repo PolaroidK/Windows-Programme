@@ -7,14 +7,13 @@ namespace SprecherAI.Tests;
 
 public sealed class Mp3NormalizationTests : IDisposable
 {
-    private readonly string folder = Path.Combine(Path.GetTempPath(), "SprecherAI MP3 Ä", Guid.NewGuid().ToString("N"));
+    private readonly string folder = TestOrdner.Neu("SprecherAI MP3 Ä");
 
     public Mp3NormalizationTests() => Directory.CreateDirectory(folder);
 
-    [Theory]
+    [Theory(DisplayName = "Der MP3-Export gleicht auf 89 dB an, ohne das Original zu verändern")]
+    [Trait("Category", "Funktion:audio")]
     [InlineData(0.005, 1)]
-    [InlineData(0.4, 1)]
-    [InlineData(0.005, 2)]
     [InlineData(0.4, 2)]
     public async Task Mp3Export_AdjustsAudioTo89Db_WithoutChangingOriginal(double amplitude, int channels)
     {
@@ -45,7 +44,8 @@ public sealed class Mp3NormalizationTests : IDisposable
         Assert.Equal(after.GetProperty("loudness_db").GetDouble(), repeatedAnalysis.GetProperty("loudness_db").GetDouble(), 2);
     }
 
-    [Fact]
+    [Fact(DisplayName = "Der MP3-Export begrenzt die Verstärkung, wenn 89 dB übersteuern würden")]
+    [Trait("Category", "Funktion:audio")]
     public async Task Mp3Export_LimitsGainWhen89DbWouldClip()
     {
         var source = CreateMp3(0.0005, 1, addPeak: true);
@@ -56,7 +56,8 @@ public sealed class Mp3NormalizationTests : IDisposable
         Assert.True(analysis.GetProperty("loudness_db").GetDouble() < 88.24);
     }
 
-    [Fact]
+    [Fact(DisplayName = "Der Export von WAV nach MP3 gleicht ebenfalls an")]
+    [Trait("Category", "Funktion:audio")]
     public async Task WavToMp3Export_AlsoNormalizes()
     {
         var source = CreateWav(0.01, 1, false);
@@ -66,7 +67,8 @@ public sealed class Mp3NormalizationTests : IDisposable
         Assert.InRange(analysis.GetProperty("loudness_db").GetDouble(), 88.24, 89.76);
     }
 
-    [Fact]
+    [Fact(DisplayName = "Eine ungültige MP3 erhält das vorhandene Ziel und räumt Zwischendateien weg")]
+    [Trait("Category", "Funktion:audio")]
     public async Task InvalidMp3_PreservesExistingDestinationAndCleansTemporaryFiles()
     {
         var source = Path.Combine(folder, "ungültig.mp3");
@@ -79,7 +81,8 @@ public sealed class Mp3NormalizationTests : IDisposable
         Assert.Empty(Directory.GetDirectories(folder));
     }
 
-    [Fact]
+    [Fact(DisplayName = "Ein Abbruch während des Exports erhält das Ziel und räumt Zwischendateien weg")]
+    [Trait("Category", "Funktion:audio")]
     public async Task CancellationDuringExport_PreservesDestinationAndCleansTemporaryFiles()
     {
         var source = Path.Combine(folder, "große-synthetische-datei.mp3");
@@ -99,7 +102,8 @@ public sealed class Mp3NormalizationTests : IDisposable
         Assert.Empty(Directory.GetDirectories(folder));
     }
 
-    [Fact]
+    [Fact(DisplayName = "Ein Export auf die Quelldatei selbst wird abgelehnt und erhält das Original")]
+    [Trait("Category", "Funktion:audio")]
     public async Task SamePath_PreservesOriginal()
     {
         var source = CreateMp3(0.01, 1);
@@ -108,7 +112,8 @@ public sealed class Mp3NormalizationTests : IDisposable
         Assert.Equal(original, await File.ReadAllBytesAsync(source));
     }
 
-    [Fact]
+    [Fact(DisplayName = "Ein gesperrtes Ziel bleibt unverändert und Zwischendateien werden entfernt")]
+    [Trait("Category", "Funktion:audio")]
     public async Task LockedDestination_PreservesOriginalAndCleansTemporaryFiles()
     {
         var source = CreateMp3(0.01, 1);

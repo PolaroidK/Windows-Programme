@@ -1,68 +1,204 @@
-import importlib.util
+"""Tests der gemeinsamen Stammprüfung an künstlichen Repositories unter build/tools/test-temp/."""
+import hashlib
 import json
-from pathlib import Path
+import shutil
+import subprocess
+import tempfile
 import unittest
-from unittest import mock
+from pathlib import Path
 
-SPEC = importlib.util.spec_from_file_location('repository_check', Path(__file__).with_name('check-repository.py'))
-checker = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(checker)
+import check_repository as check
 
-class RepositoryCheckTests(unittest.TestCase):
-    def test_duplicate_keys_are_rejected_at_any_depth(self):
-        with self.assertRaisesRegex(ValueError, 'Doppelter JSON-Schlüssel'):
-            json.loads('{"outer":{"x":1,"x":2}}', object_pairs_hook=checker.unique_pairs)
+REPOSITORY = Path(__file__).resolve().parents[2]
+PIN = 'actions/checkout@' + 'a' * 40 + ' # v1'
+ENTRY = 'Lies vor jeder Änderung [agent-rules.json](agent-rules.json) und befolge den Standard.'
+BASE = {
+    '.gitattributes': ['* text=auto eol=lf', '*.png binary'],
+    '.editorconfig': ['root = true', '', '[*]', 'charset = utf-8'],
+}
+CHECK = f"""name: Probe prüfen
+on:
+  push:
+    branches: ['**']
+    paths: ['project/probe/**', '.github/workflows/probe-check.yml']
+  pull_request:
+    paths: ['project/probe/**', '.github/workflows/probe-check.yml']
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: probe-check-${{{{ github.workflow }}}}-${{{{ github.ref }}}}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: {PIN}
+        with:
+          persist-credentials: false
+"""
+STEM = """name: Repository prüfen
+on:
+  push:
+    branches: ['**']
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: repository-check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  stamm:
+    runs-on: ubuntu-latest
+    steps:
+      - run: python -B project/tools/check_repository.py
+"""
+RELEASE = """name: Probe veröffentlichen
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        required: true
+      publish:
+        type: boolean
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ inputs.tag }}
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo veröffentlichen
+"""
 
-    def test_malformed_nested_section_is_rejected(self):
-        valid = [{'title': 'A', 'content': ['Text'], 'sections': []}]
-        self.assertTrue(checker.sections_valid(valid))
-        valid[0]['sections'] = [{'title': 'B', 'content': 'nicht als Liste', 'sections': []}]
-        self.assertFalse(checker.sections_valid(valid))
 
-    def test_modified_standard_hash_is_detected(self):
-        with mock.patch.object(checker.hashlib, 'sha256') as sha, mock.patch.object(checker, 'ERRORS', []):
-            sha.return_value.hexdigest.return_value = '0' * 64
-            with mock.patch.object(checker.sys, 'stderr'):
-                self.assertEqual(checker.main(), 1)
-            self.assertIn('Der kanonische Standard-Hash stimmt nicht.', checker.ERRORS)
+def rules(profile, area_rules, deviations=()):
+    standard = {'version': 1, 'prompt': {
+        'agent_instructions': {'entry_file': {'path': 'AGENTS.md', 'content': ENTRY}},
+        'project_directory_standard': {'file_catalog': {'base_contents': BASE}}}}
+    sections = [{'title': 'Produkte und Bereiche', 'content': ['Probe.'], 'sections': []}]
+    if deviations:
+        sections.append({'title': 'Benannte Abweichungen', 'content': list(deviations), 'sections': []})
+    return {
+        'schema_version': 1,
+        'standard_source': {'version': 1, 'common_standard_sha256': hashlib.sha256(check.canonical(standard)).hexdigest()},
+        'common_standard': standard,
+        'repository_rules': {'scope': '.', 'rules_file': 'agent-rules.json', 'profile': profile, 'includes_descendants': True, 'sections': sections},
+        'area_rules': area_rules,
+    }
 
-class WorkflowChecks(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.path = checker.ROOT / '.github/workflows/md-readedit-ci.yml'
-        cls.original = cls.path.read_text(encoding='utf-8')
-        cls.areas = {'ablage-lotse', 'md-readedit', 'sprecherai', 'update-checker'}
 
-    def issues(self, text):
-        return checker.workflow_issues(self.path.name, text, self.areas)
+class StammpruefungTest(unittest.TestCase):
+    def repository(self, profile='monorepo', files=None, deviations=(), tag='probe/v1.0'):
+        build = REPOSITORY / 'build' / 'tools' / 'test-temp'
+        build.mkdir(parents=True, exist_ok=True)
+        root = Path(tempfile.mkdtemp(prefix='stamm-', dir=build))
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        unit = 'project/probe' if profile == 'monorepo' else 'project'
+        prefix = 'project/probe/' if profile == 'monorepo' else ''
+        area_rules = [{'scope': 'project/probe', 'includes_descendants': True, 'sections': [
+            {'title': 'Bereich und Auslieferung', 'content': ['Probe.'], 'sections': []}]}] if profile == 'monorepo' else []
+        release_link = f'https://github.com/x/y/releases/tag/{tag}'
+        content = {
+            'AGENTS.md': ENTRY + '\n',
+            'agent-rules.json': json.dumps(rules(profile, area_rules, deviations), ensure_ascii=False, indent=2) + '\n',
+            '.gitignore': 'build/\n',
+            **{name: '\n'.join(lines) + '\n' for name, lines in BASE.items()},
+            'project/tools/werkzeug.py': 'print(1)\n',
+            f'{prefix}CHANGELOG.md': '# Änderungen\n\n## Version 1.0 – 1. Dezember 2026\n',
+            f'{unit}/docs/ENTWICKLUNG.md': '# Entwicklung\n\n## Voraussetzungen\n\n## Prüfen\n',
+            f'{unit}/docs/RELEASE_NOTES.md': 'Probe 1.0\n',
+            f'{unit}/package.json': '{"version": "1.0"}\n',
+            f'{unit}/src/index.js': 'export {};\n',
+            '.github/workflows/repository-check.yml': STEM,
+        }
+        if profile == 'monorepo':
+            content |= {
+                'README.md': f'# Probe\n\n[Überblick](project/probe/UEBERBLICK.md), [Release 1.0]({release_link})\n',
+                'project/probe/UEBERBLICK.md': '# Probe\n\n![CI](https://github.com/x/y/actions/workflows/probe-check.yml/badge.svg)\n\n'
+                                               'Siehe [README](../../README.md).\n\n## Funktionen\n',
+                '.github/workflows/probe-check.yml': CHECK,
+                '.github/workflows/probe-release.yml': RELEASE,
+            }
+        else:
+            content |= {
+                'README.md': f'# Probe\n\n![CI](https://github.com/x/y/actions/workflows/check.yml/badge.svg) [Release 1.0]({release_link})\n',
+                '.github/workflows/check.yml': CHECK.replace('probe-check', 'check').replace('project/probe/**', 'project/**'),
+                '.github/workflows/release.yml': RELEASE,
+            }
+        content |= files or {}
+        for name, text in content.items():
+            if text is None:
+                continue
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            (root / name).write_text(text, encoding='utf-8', newline='\n')
+        blocks = {'building_blocks': [{'name': 'werkzeug', 'leading': 'Apps-Normal', 'files': [
+            {'path': 'project/tools/werkzeug.py', 'sha256': check.file_digest(root / 'project/tools/werkzeug.py')}]}]}
+        (root / check.BUILDING_BLOCKS).write_text(json.dumps(blocks), encoding='utf-8', newline='\n')
+        git = ['git', '-C', str(root), '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', '-c', 'core.autocrlf=false']
+        subprocess.run([*git, 'init', '-q'], check=True)
+        subprocess.run([*git, 'add', '-A'], check=True)
+        subprocess.run([*git, 'commit', '-q', '-m', 'Basis'], check=True)
+        subprocess.run([*git, 'tag', tag], check=True)
+        return root
 
-    def test_existing_product_workflow_passes(self):
-        self.assertEqual(self.issues(self.original), [])
+    def messages(self, root):
+        return [finding.message for finding in check.collect(root)]
 
-    def test_privileged_product_job_is_rejected(self):
-        self.assertTrue(any('Repositoryrechte' in item for item in self.issues(self.original.replace('contents: read', 'contents: write', 1))))
+    def test_standardgerechtes_monorepo_ist_ohne_befund(self):
+        self.assertEqual(self.messages(self.repository()), [])
 
-    def test_mismatched_paths_are_rejected(self):
-        altered = self.original.replace("paths: ['project/md-readedit/**', '.github/workflows/md-readedit-ci.yml']", "paths: ['project/md-readedit/**', 'README.md']", 1)
-        self.assertTrue(any('Pfadfilter' in item for item in self.issues(altered)))
+    def test_verstoesse_werden_gemeldet_und_benannte_abweichungen_nehmen_genau_ihren_befund_aus(self):
+        broken = {
+            'NOTIZ.txt': 'x\n',
+            'project/probe/start.ps1': 'Write-Host 1\n',
+            'project/probe/docs/USAGE.md': '# Nutzung\n',
+            'project/probe/backup/alt.js': 'export {};\n',
+            'project/probe/docs/RELEASE_NOTES.md': '# Probe 1.0\n',
+            '.github/workflows/probe-ci.yml': CHECK.replace(PIN, 'actions/checkout@v4'),
+            '.github/workflows/probe-check.yml': CHECK.replace("    paths: ['project/probe/**', '.github/workflows/probe-check.yml']\n  workflow_call",
+                                                               "    paths: ['project/probe/**']\n  workflow_call"),
+        }
+        root = self.repository(files=broken)
+        (root / 'project/tools/werkzeug.py').write_text('print(2)\n', encoding='utf-8')
+        found = '\n'.join(self.messages(root))
+        for expected in ['NOTIZ.txt: im Repository-Stamm nicht vorgesehen', 'start.ps1: Skript in der Wurzel', 'USAGE.md: synonymer Dokumentname',
+                         'RELEASE_NOTES.md: erste Zeile muss „Probe 1.0“', 'probe-ci.yml: Name nicht nach workflow_catalog.names',
+                         'nicht an Commit-SHA gebunden', 'push und pull_request verwenden unterschiedliche Pfade', 'werkzeug.py weicht vom eingetragenen Stand ab',
+                         'backup/alt.js: nicht zulässig']:
+            self.assertIn(expected, found)
+        deviation = 'project_directory_standard.file_catalog.not_allowed: project/probe/start.ps1 liegt in der Bereichswurzel. Grund: Test. Abbau: auf Auftrag.'
+        root = self.repository(files=broken, deviations=[deviation])
+        found = '\n'.join(self.messages(root))
+        self.assertNotIn('start.ps1', found)
+        self.assertIn('NOTIZ.txt', found)
+        root = self.repository(deviations=['Freitext ohne Schlüsselpfad: Stand.'])
+        self.assertIn('nicht im Format', '\n'.join(self.messages(root)))
 
-    def test_release_cancellation_is_rejected(self):
-        altered = self.original.replace("!startsWith(github.ref, 'refs/tags/')", 'true')
-        self.assertTrue(any('Abbruch' in item for item in self.issues(altered)))
+    def test_abweichung_fuer_eine_punktdatei_nimmt_ihren_befund_aus(self):
+        extra = {'.gitattributes': '\n'.join(BASE['.gitattributes']) + '\n"Roh.md" -text\n'}
+        self.assertIn('.gitattributes: Grundinhalt aus base_contents weicht ab', '\n'.join(self.messages(self.repository(files=extra))))
+        deviation = ('project_directory_standard.file_catalog.base_contents (.gitattributes): Roh.md ist mit -text ausgenommen. '
+                     'Grund: Test. Dauerhaft.')
+        self.assertEqual(self.messages(self.repository(files=extra, deviations=[deviation])), [])
 
-    def test_unpinned_action_and_missing_retention_are_rejected(self):
-        altered = self.original.replace('actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1', 'actions/checkout@v7').replace('retention-days: 1', 'retention-days: 7')
-        issues = self.issues(altered)
-        self.assertTrue(any('vollständigen SHA' in item for item in issues))
-        self.assertTrue(any('Artefaktfrist' in item for item in issues))
+    def test_pruefweg_ohne_dateinamen_in_der_gruppe_wird_gemeldet(self):
+        """Per workflow_call nennt github.workflow den Aufrufer; nur der Dateiname hält die Gruppe eindeutig."""
+        ambiguous = CHECK.replace('group: probe-check-', 'group: ')
+        found = '\n'.join(self.messages(self.repository(files={'.github/workflows/probe-check.yml': ambiguous})))
+        self.assertIn('probe-check.yml: Prüfweg löst überholte Läufe nicht eindeutig ab', found)
 
-    def test_shared_tool_workflow_covers_cleanup_changes(self):
-        path = checker.ROOT / '.github/workflows/repository-release-export-tests.yml'
-        text = path.read_text(encoding='utf-8')
-        push, pull = checker.workflow_paths(text)
-        self.assertEqual(push, pull)
-        self.assertIn('project/tools/cleanup-artifacts.cjs', push)
-        self.assertIn('node --test project/tools/cleanup-artifacts.test.cjs', text)
+    def test_code_pakete_mit_sammelordnernamen_sind_erlaubt(self):
+        root = self.repository(files={'project/probe/src/data/backup/Sicherung.kt': 'package data.backup\n',
+                                      'project/probe/src/ui/archive/Woche.kt': 'package ui.archive\n'})
+        self.assertEqual(self.messages(root), [])
+
+    def test_einzelrepo_nutzt_v_tags_und_die_readme_als_einstieg(self):
+        self.assertEqual(self.messages(self.repository(profile='einzelrepo', tag='v1.0')), [])
+
 
 if __name__ == '__main__':
     unittest.main()

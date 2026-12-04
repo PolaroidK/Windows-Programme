@@ -1,13 +1,15 @@
 <Project>
   <PropertyGroup>
-    <Version>1.0</Version>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.0.0.0</FileVersion>
-    <InformationalVersion>1.0</InformationalVersion>
+    <Version>1.1</Version>
+    <Product>MD ReadEdit</Product>
+    <Company>Solvex</Company>
+    <ReleaseAsset>MDReadEdit-$(Version).msi</ReleaseAsset>
+    <AssemblyVersion>1.1.0.0</AssemblyVersion>
+    <FileVersion>1.1.0.0</FileVersion>
+    <InformationalVersion>1.1</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
-    <BuildFlavor Condition="'$(MDReadEditChecks)' == 'true'">checks-</BuildFlavor>
-    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)..\..\build\md-readedit\obj\$(BuildFlavor)$(MSBuildProjectName)\</BaseIntermediateOutputPath>
-    <BaseOutputPath>$(MSBuildThisFileDirectory)..\..\build\md-readedit\bin\$(BuildFlavor)$(MSBuildProjectName)\</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)..\..\build\md-readedit\obj\$(MSBuildProjectName)\</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)..\..\build\md-readedit\bin\$(MSBuildProjectName)\</BaseOutputPath>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <NuGetAuditMode>all</NuGetAuditMode>
   </PropertyGroup>

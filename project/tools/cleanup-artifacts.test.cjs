@@ -1,7 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { planCleanup, cleanup, githubApi, areaResolver, areasFromRules, DAY } = require('./cleanup-artifacts.cjs');
-const path = require('node:path');
 const now = Date.parse('2026-11-11T20:00:00Z');
 const iso = offset => new Date(now + offset).toISOString();
 const run = (id, extra = {}) => ({ id, status: 'completed', conclusion: 'success', run_attempt: 1,
@@ -136,6 +135,16 @@ test('mehrdeutige Bereichspräfixe verhindern die Zuordnung', () => {
   assert.equal(resolve({ path: '.github/workflows/radio-ci.yml' }), 'radio');
 });
 test('die Bereichsliste stammt aus den area_rules der Regeldatei', () => {
-  const areas = areasFromRules(path.resolve(__dirname, '../../agent-rules.json'));
-  for (const area of ['ablage-lotse', 'md-readedit', 'sprecherai', 'update-checker']) assert.ok(areas.includes(area), area);
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const path = require('node:path');
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'bereiche-'));
+  try {
+    const rules = path.join(directory, 'agent-rules.json');
+    fs.writeFileSync(rules, JSON.stringify({ area_rules: [{ scope: 'project/radio' }, { scope: 'project/radio-web' },
+      { scope: 'project/radio/app' }, { scope: '.github' }] }));
+    assert.deepEqual(areasFromRules(rules), ['radio', 'radio-web']);
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
 });

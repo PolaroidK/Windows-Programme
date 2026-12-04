@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Brieftaube.Core/Brieftaube.Core.csproj" />
+    <Project Path="src/Brieftaube.App/Brieftaube.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Brieftaube.Tests/Brieftaube.Tests.csproj" />
+  </Folder>
+</Solution>

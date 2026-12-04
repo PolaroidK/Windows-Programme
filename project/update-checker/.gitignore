@@ -1,12 +1,4 @@
-**/bin/
-**/obj/
-build/*
-dist/*
-!project/installer/
-*.user
-*.suo
-.vs/
-# Persönliche Einstellungen und Anmeldedaten
+# Persönliche Einstellungen, Anmeldedaten und Protokolle aus lokalen Testläufen
 settings.json
 solvex.token
 *.log

@@ -8,10 +8,17 @@
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
     <UseArtifactsOutput>true</UseArtifactsOutput>
     <ArtifactsPath>$(MSBuildThisFileDirectory)..\..\build\sprecherai\</ArtifactsPath>
-    <Version>1.0</Version>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.0.0.0</FileVersion>
-    <InformationalVersion>1.0</InformationalVersion>
+    <Version>1.1</Version>
+    <Product>SprecherAI</Product>
+    <Company>Solvex</Company>
+    <ReleaseAsset>SprecherAI-$(Version).msi</ReleaseAsset>
+    <AssemblyVersion>1.1.0.0</AssemblyVersion>
+    <FileVersion>1.1.0.0</FileVersion>
+    <InformationalVersion>1.1</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+  <!-- Das WiX-SDK kennt die Artefaktausgabe nicht; seine Zwischenstände liegen ebenfalls unter build/sprecherai/. -->
+  <PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.wixproj'">
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)..\..\build\sprecherai\obj\$(MSBuildProjectName)\</BaseIntermediateOutputPath>
   </PropertyGroup>
 </Project>

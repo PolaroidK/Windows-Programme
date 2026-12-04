@@ -8,7 +8,8 @@ namespace SprecherAI.Tests;
 
 public sealed class ElevenLabsApiTests
 {
-    [Fact]
+    [Fact(DisplayName = "Die Stimmensuche filtert serverseitig auf Deutsch, übernimmt mehrsprachige Treffer und behält Stimmen ohne Hörprobe")]
+    [Trait("Category", "Funktion:api")]
     public async Task SearchVoices_UsesGermanFilterAndKeepsVoicesWithoutPreviews()
     {
         var handler = new StubHttpMessageHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
@@ -40,7 +41,8 @@ public sealed class ElevenLabsApiTests
         Assert.Equal("synthetic-key", handler.LastRequest.Headers.GetValues("xi-api-key").Single());
     }
 
-    [Theory]
+    [Theory(DisplayName = "Die Stimmensuche blättert mit Schlüssel seitenweise und begrenzt die anonyme Vorschau")]
+    [Trait("Category", "Funktion:api")]
     [InlineData("synthetic-key", "2", 100, "3", 120)]
     [InlineData("", null, 3, null, null)]
     public async Task SearchVoices_PaginatesWithKeyAndLimitsAnonymousPreview(string key, string? token, int size, string? next, int? total)
@@ -56,7 +58,8 @@ public sealed class ElevenLabsApiTests
         Assert.Equal(!string.IsNullOrEmpty(key), handler.LastRequest.Headers.Contains("xi-api-key"));
     }
 
-    [Fact]
+    [Fact(DisplayName = "Die Erzeugung schreibt die gelieferte Aufnahme und meldet den Abschluss")]
+    [Trait("Category", "Funktion:api")]
     public async Task Generate_WritesSyntheticAudioAndReportsCompletion()
     {
         var audioBytes = Enumerable.Range(0, 256).Select(index => (byte)index).ToArray();
@@ -66,7 +69,7 @@ public sealed class ElevenLabsApiTests
         });
         using var client = CreateClient(handler);
         var api = new ElevenLabsApi(client);
-        var folder = Path.Combine(Path.GetTempPath(), "SprecherAI-tests", Guid.NewGuid().ToString("N"));
+        var folder = TestOrdner.Neu("API");
         var outputPath = Path.Combine(folder, "synthetic.mp3");
         var progress = new InlineProgress<double>();
 
@@ -86,7 +89,8 @@ public sealed class ElevenLabsApiTests
         }
     }
 
-    [Fact]
+    [Fact(DisplayName = "Anmeldefehler werden verständlich gemeldet, ohne den Schlüssel preiszugeben oder eine Datei anzulegen")]
+    [Trait("Category", "Funktion:api")]
     public async Task Generate_MapsAuthenticationErrorsWithoutLeakingSecrets()
     {
         var handler = new StubHttpMessageHandler(_ => new HttpResponseMessage(HttpStatusCode.Unauthorized)
@@ -95,7 +99,7 @@ public sealed class ElevenLabsApiTests
         });
         using var client = CreateClient(handler);
         var api = new ElevenLabsApi(client);
-        var outputPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "error.mp3");
+        var outputPath = Path.Combine(TestOrdner.Neu("API"), "error.mp3");
 
         var error = await Assert.ThrowsAsync<HttpRequestException>(() => api.GenerateAsync(
             "synthetic-secret", "voice", "eleven_v4", "Text", new SpeechVoiceSettings(0.5, 0.5), outputPath, null, CancellationToken.None));

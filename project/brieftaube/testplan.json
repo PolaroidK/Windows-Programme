@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "einheiten": {
+    "abgleich": [
+      "src/Brieftaube.Core/Catalog/**",
+      "src/Brieftaube.Core/Sync/**",
+      "src/Brieftaube.Core/Delivery/DeliveryKinds.cs",
+      "src/Brieftaube.Core/Delivery/DeliveryModel.cs",
+      "tests/Brieftaube.Tests/AbgleichTests.cs"
+    ],
+    "ablage": [
+      "src/Brieftaube.Core/Delivery/AssetPlacer.cs",
+      "src/Brieftaube.Core/Delivery/FileDeliveryStrategy.cs",
+      "src/Brieftaube.Core/Storage/**",
+      "tests/Brieftaube.Tests/AblageTests.cs"
+    ],
+    "userapp": [
+      "src/Brieftaube.Core/Delivery/UserApp*.cs",
+      "tests/Brieftaube.Tests/UserAppTests.cs"
+    ],
+    "github": [
+      "src/Brieftaube.Core/GitHub/**",
+      "src/Brieftaube.Core/Auth/**",
+      "tests/Brieftaube.Tests/GitHubTests.cs",
+      "tests/Brieftaube.Tests/FakeGitHub.cs",
+      "tests/Brieftaube.Tests/Harness.cs"
+    ]
+  },
+  "ignoriert": [
+    "docs/**",
+    "UEBERBLICK.md",
+    "CHANGELOG.md",
+    "THIRD_PARTY_NOTICES.md",
+    "licenses/**",
+    "assets/**"
+  ]
+}

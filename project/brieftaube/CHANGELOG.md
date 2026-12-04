@@ -1,0 +1,9 @@
+# Änderungen
+
+## Version 1.0 – 4. Dezember 2026
+
+- Erste Version: Programm im Infobereich, das veröffentlichte Releases aller Repositories des angemeldeten GitHub-Kontos beim Start und im eingestellten Abstand geprüft in der Releases-Ablage ablegt.
+- Anmeldung per GitHub-Gerätecode oder Fine-grained Token, gespeichert in der Windows-Anmeldeinformationsverwaltung; Abmelden jederzeit möglich.
+- Ablage unter `<Ablage>\<Art>\<Produkt>` mit SHA-256-Prüfung, atomarem Ablegen und ohne Überschreiben abweichender Dateien; Android-Unterordner aus `signing/release.json`, sichtbare Hinweise bei Ersatzannahmen.
+- Knuddels-UserApps: Prüfung, Entpacken, exakter Abgleich mit dem Manifest und Freigabe per Klick oder automatisch je Produkt.
+- MSI-Installation unter `C:\Program Files\Solvex\Brieftaube`, Autostart, Einrichtung beim ersten Start und Windows-Benachrichtigungen.

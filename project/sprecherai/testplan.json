@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "einheiten": {
+    "stimmen": [
+      "src/SprecherAI.Application/VoiceCatalog.cs",
+      "src/SprecherAI.Infrastructure/JsonVoiceCatalogStore.cs",
+      "src/SprecherAI.Infrastructure/JsonVoiceFavoritesStore.cs",
+      "src/SprecherAI.App/ViewModels/MainViewModel.cs",
+      "tests/SprecherAI.Tests/VoiceCatalog*.cs",
+      "tests/SprecherAI.Tests/VoiceFavoritesStoreTests.cs",
+      "tests/SprecherAI.Tests/VoiceSelectionTests.cs",
+      "tests/SprecherAI.Tests/MainViewModelFixture.cs",
+      "tests/SprecherAI.Tests/TestOrdner.cs"
+    ],
+    "erzeugung": [
+      "src/SprecherAI.Application/Ports.cs",
+      "src/SprecherAI.App/ViewModels/MainViewModel.cs",
+      "tests/SprecherAI.Tests/GenerationTests.cs",
+      "tests/SprecherAI.Tests/MainViewModelFixture.cs",
+      "tests/SprecherAI.Tests/TestOrdner.cs"
+    ],
+    "api": [
+      "src/SprecherAI.Engine.ElevenLabs/**",
+      "tests/SprecherAI.Tests/ElevenLabsApiTests.cs",
+      "tests/SprecherAI.Tests/TestOrdner.cs"
+    ],
+    "audio": [
+      "src/SprecherAI.Infrastructure/WindowsAudioDurationReader.cs",
+      "src/SprecherAI.Infrastructure/WindowsAudioExporter.cs",
+      "src/SprecherAI.Infrastructure/WindowsMp3Normalizer.cs",
+      "tools/prepare-mp3rgain.ps1",
+      "tests/SprecherAI.Tests/Audio*.cs",
+      "tests/SprecherAI.Tests/Mp3NormalizationTests.cs",
+      "tests/SprecherAI.Tests/TestOrdner.cs"
+    ],
+    "beitraege": [
+      "src/SprecherAI.Application/Contributions.cs",
+      "src/SprecherAI.Infrastructure/Contribution*.cs",
+      "src/SprecherAI.Infrastructure/WindowsAudioCompositionService.cs",
+      "src/SprecherAI.App/ViewModels/ContributionViewModel.cs",
+      "tests/SprecherAI.Tests/ContributionTests.cs",
+      "tests/SprecherAI.Tests/TestOrdner.cs"
+    ],
+    "wiedergabe": [
+      "src/SprecherAI.App/PlaybackSession.cs",
+      "tests/SprecherAI.Tests/PlaybackSessionTests.cs"
+    ]
+  },
+  "ignoriert": [
+    "docs/**",
+    "UEBERBLICK.md",
+    "CHANGELOG.md"
+  ]
+}

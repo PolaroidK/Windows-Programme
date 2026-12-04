@@ -51,12 +51,26 @@ public partial class MainWindow
     {
         if (Idle is not { } session) return;
         var dialog = new NewFolderWindow(session.Folders, parent, newCollection) { Owner = this };
-        if (dialog.ShowDialog() == true) await CreateFolderAsync(dialog.ParentFolder, dialog.FolderName);
+        if (dialog.ShowDialog() == true) await CreateFolderAsync(dialog.ParentFolder, dialog.FolderName, dialog.WithSubfolders);
     }
-    internal async Task CreateFolderAsync(string parent, string name)
+    internal async Task CreateFolderAsync(string parent, string name, bool withSubfolders = false)
     {
-        if (Idle == null || await Entries!.CreateFolderAsync(parent, name) is not { } created) return;
+        if (Idle == null || await Entries!.CreateFolderAsync(parent, name, withSubfolders) is not { } created) return;
         Navigate(parent); SelectEntry(created); FileGrid.Focus();
+        ShowNameHint(name);
+    }
+    /// <summary>Einmaliger, wegklickbarer Hinweis auf Statuswörter im Ordnernamen; er sperrt nichts.</summary>
+    internal void ShowNameHint(string name)
+    {
+        if (settings.NameHintDismissed || ArchiveAreas.StatusWord(name) is not { } word) return;
+        NameHintText.Text = $"Tipp: „{word}“ beschreibt einen Stand, der sich ändert. Ordner nach Inhalt benannt, etwa „Spielideen“ statt „Spiele (offen)“, bleiben dauerhaft passend.";
+        NameHint.Visibility = Visibility.Visible;
+    }
+    private void NameHint_Click(object sender, RoutedEventArgs e)
+    {
+        NameHint.Visibility = Visibility.Collapsed;
+        settings = settings with { NameHintDismissed = true };
+        try { SettingsStore.Save(settings); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { SetStatus("Einstellung konnte nicht gespeichert werden: " + ex.Message); }
     }
     private async void RestoreCollections_Click(object sender, RoutedEventArgs e)
     {
@@ -81,7 +95,7 @@ public partial class MainWindow
     private async void Rename_Click(object sender, RoutedEventArgs e)
     {
         if (Idle == null || contextEntry is not { } entry || TextPrompt.Ask(this, "Umbenennen", "Neuer Name:", entry.Name) is not { } name) return;
-        if (await Entries!.RenameAsync(entry.RelativePath, name) is { } renamed) SelectEntry(renamed);
+        if (await Entries!.RenameAsync(entry.RelativePath, name) is { } renamed) { SelectEntry(renamed); if (entry.IsDirectory) ShowNameHint(name); }
     }
     private async void Delete_Click(object sender, RoutedEventArgs e) => await DeleteSelectionAsync();
     private async Task DeleteSelectionAsync()
@@ -112,12 +126,14 @@ public partial class MainWindow
     private async void UseTemplate_Click(object sender, RoutedEventArgs e)
     {
         if (Idle is not { } session || Selected is not { } template || FileGrid.SelectedItems.Count != 1) return;
-        var personal = Path.Combine(session.Repository.Root, "Persönliches");
+        string? start;
+        try { start = session.Repository.Resolve(ArchiveAreas.CopyStartFolder(CurrentFolder)); }
+        catch (Exception ex) when (ex is InvalidDataException or IOException) { start = null; }
         var picker = new SaveFileDialog
         {
             Title = "Kopie speichern", FileName = Path.GetFileNameWithoutExtension(template.Name) + " - Kopie" + Path.GetExtension(template.Name),
             DefaultExt = Path.GetExtension(template.Name), AddExtension = true, CheckPathExists = true, OverwritePrompt = false, Filter = "Alle Dateien (*.*)|*.*",
-            InitialDirectory = Directory.Exists(personal) ? personal : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
+            InitialDirectory = start != null && Directory.Exists(start) ? start : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
         };
         if (picker.ShowDialog(this) == true) await CreateTemplateCopyAsync(template, picker.FileName);
     }

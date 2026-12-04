@@ -1,26 +1,56 @@
 name: Repository prüfen
+# Stammprüfung und Tests der gemeinsamen Werkzeuge; läuft ohne Pfadfilter bei jedem Push auf Branches.
 on:
   push:
-    branches: [main]
-    paths: ['AGENTS.md', 'agent-rules.json', 'README.md', 'project/tools/check-repository.py', 'project/tools/test_check_repository.py', 'project/*/UEBERBLICK.md', 'project/*/CHANGELOG.md', 'project/*/docs/**', 'project/*/Directory.Build.props', 'project/update-checker/UpdateChecker/UpdateChecker.csproj', '.github/workflows/**']
+    branches: ['**']
   pull_request:
-    paths: ['AGENTS.md', 'agent-rules.json', 'README.md', 'project/tools/check-repository.py', 'project/tools/test_check_repository.py', 'project/*/UEBERBLICK.md', 'project/*/CHANGELOG.md', 'project/*/docs/**', 'project/*/Directory.Build.props', 'project/update-checker/UpdateChecker/UpdateChecker.csproj', '.github/workflows/**']
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: repository-check-${{ github.ref }}
+  group: repository-check-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   check:
+    name: Stammprüfung und Werkzeugtests
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
+      # Die Stammprüfung braucht Historie und Versions-Tags.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Gemeinsame Regeln und Struktur prüfen
-        run: python3 -B project/tools/check-repository.py
-      - name: Stammprüfung gegen Fehlerfälle prüfen
-        run: python3 -B -m unittest discover -s project/tools -p "test_check_repository.py" -v
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.14'
+      - name: Gemeinsame Werkzeuge testen
+        run: python -m unittest discover -s project/tools -p 'test_*.py'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+      - name: Gemeinsame Node-Werkzeuge testen
+        run: node --test project/tools/*.test.cjs
+      - name: Stammprüfung
+        run: python -B project/tools/check_repository.py
+
+  windows_werkzeuge:
+    name: Windows-Werkzeuge
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.14'
+      - name: Installer-Abnahme prüfen
+        shell: pwsh
+        run: ./project/tools/windows-release/Test-WindowsInstallerProbe.ps1
+      - name: Teststufen für .NET prüfen
+        shell: pwsh
+        run: ./project/tools/dotnet-tests/Test-DotnetStufen.ps1

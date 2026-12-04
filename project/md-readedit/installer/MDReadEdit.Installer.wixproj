@@ -1,0 +1,35 @@
+<Project Sdk="WixToolset.Sdk/6.0.2">
+  <!-- Baut die vollständige, unsignierte MSI: veröffentlicht die Anwendung eigenständig (win-x64) und verpackt sie
+       (Baustein windows-release: dotnet build mit -p:Version=<Version> genügt). -->
+  <PropertyGroup>
+    <OutputName>MDReadEdit-$(Version)</OutputName>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <!-- Das WiX-Projekt hat keine Paketverweise; keine Sperrdatei neben den Quellen. -->
+    <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
+    <!-- Die Installation gilt immer für alle Benutzer (ALLUSERS=1): Die Startmenüverknüpfung liegt im gemeinsamen
+         Startmenü. ICE43/ICE57 setzen ein Benutzerprofil voraus. -->
+    <SuppressIces>ICE43;ICE57</SuppressIces>
+    <AppPublishDir>$(BaseIntermediateOutputPath)publish\</AppPublishDir>
+    <DefineConstants>ProductVersion=$(Version);ProductName=$(Product);Manufacturer=$(Company);PublishDir=$(AppPublishDir);AreaDir=$(MSBuildThisFileDirectory)..</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Geprüfter Microsoft-WebView2-Evergreen-Bootstrapper; eine Abweichung bricht den Bau ab. -->
+    <WebView2Bootstrapper Include="$(MSBuildThisFileDirectory)prerequisites\MicrosoftEdgeWebView2Setup.exe" />
+  </ItemGroup>
+  <!-- Die Anwendung erhält dieselbe Version wie das Paket. -->
+  <Target Name="PublishApplication" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <DotnetHost>$(DOTNET_HOST_PATH)</DotnetHost>
+      <DotnetHost Condition="'$(DotnetHost)' == ''">dotnet</DotnetHost>
+    </PropertyGroup>
+    <RemoveDir Directories="$(AppPublishDir)" />
+    <Exec Command="&quot;$(DotnetHost)&quot; publish &quot;$(MSBuildThisFileDirectory)..\src\MDReadEdit\MDReadEdit.csproj&quot; -c Release -p:Version=$(Version) -p:DebugType=None -p:DebugSymbols=false -o &quot;$(AppPublishDir).&quot; --nologo" />
+  </Target>
+  <Target Name="VerifyWebView2Bootstrapper" BeforeTargets="CoreCompile">
+    <GetFileHash Files="@(WebView2Bootstrapper)" Algorithm="SHA256">
+      <Output TaskParameter="Hash" PropertyName="WebView2BootstrapperHash" />
+    </GetFileHash>
+    <Error Condition="'$(WebView2BootstrapperHash)' != 'CF2F2445FEF0C5C14E372045F84998771EEB8BB01D59BE4AFD00692FA160082E'"
+           Text="Der WebView2-Bootstrapper weicht vom geprüften Stand ab." />
+  </Target>
+</Project>

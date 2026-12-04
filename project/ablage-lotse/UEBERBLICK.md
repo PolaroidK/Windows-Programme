@@ -2,7 +2,7 @@
 
 # AblageLotse
 
-![Version 1.1](https://img.shields.io/badge/Version-1.1-996B45) ![Windows](https://img.shields.io/badge/Plattform-Windows-0078D6)
+![Version 1.2](https://img.shields.io/badge/Version-1.2-996B45) ![Windows](https://img.shields.io/badge/Plattform-Windows-0078D6)
 
 [Zurück zur Übersicht aller Windows-Programme](../../README.md)
 
@@ -12,13 +12,13 @@ Der Bereich **AblageLotse** in diesem Mono-Repository enthält das Programm. Die
 
 Das Programm-Repository liegt lokal und privat auf GitHub vor. Es übernimmt keine Git-Historie oder echten Dateien des privaten Datenarchivs.
 
-[![CI](https://github.com/PolaroidK/Windows-Programme/actions/workflows/ablage-lotse-ci.yml/badge.svg)](https://github.com/PolaroidK/Windows-Programme/actions/workflows/ablage-lotse-ci.yml)
+[![CI](https://github.com/PolaroidK/Windows-Programme/actions/workflows/ablage-lotse-check.yml/badge.svg)](https://github.com/PolaroidK/Windows-Programme/actions/workflows/ablage-lotse-check.yml)
 
 ## Vorschau
 
 [Aufnahmeweg](docs/VORSCHAU.md)
 
-![Themenübersicht mit synthetischen Beispieldaten](docs/ablagelotse-overview.png)
+![Themenübersicht mit synthetischen Beispieldaten](docs/screenshots/ablagelotse-overview.png)
 
 ## Funktionen
 
@@ -71,7 +71,7 @@ Originale werden bytegleich kopiert und bleiben am Quellort. Identische Inhalte 
 
 Im Rechtsklickmenü bleiben **Neuer Ordner …**, **Umbenennen …**, Öffnen, Zuordnen, Vorschau, Kopieren und Explorer erreichbar. Nicht passende Aktionen sind deaktiviert. Bei einem Ordner heißt die Anlage **Neuer Unterordner …** und schlägt diesen als Ziel vor. In der Übersicht heißt die direkte Rechtsklickaktion **Neue Ablage erstellen**. Sie fragt nur nach dem Namen und legt die Ablage unmittelbar neben den vorhandenen Themen an. Auch beim Rechtsklick auf ein vorhandenes Thema bleibt diese Aktion verfügbar; **Neuer Unterordner …** legt weiterhin darin einen Unterordner an. Der Button in der Übersicht heißt entsprechend **Neue Ablage …**. Eingang und Archiv behalten ihre Namen.
 
-![Neue Ablage mit einem einzigen Namensfeld, ohne Zielauswahl](docs/ablagelotse-new-collection.png)
+![Neue Ablage mit einem einzigen Namensfeld, ohne Zielauswahl](docs/screenshots/ablagelotse-new-collection.png)
 
 Umbenennen erhält Inhalte und führt README-Verweise, gemerkte Zielordner und Verlaufspfade mit. Vorhandene Ziele werden nicht überschrieben. Reine Änderungen der Großschreibung werden mit einem Hinweis abgewiesen. Internes Drag-and-drop verschiebt Dateien und Unterordner einschließlich Unterbaum; Ziele werden kupferfarben hervorgehoben. Mehrfachauswahl mit Strg oder Umschalt ist möglich. Ordner werden nicht zusammengeführt und Hauptthemen nicht ineinander verschoben.
 
@@ -83,7 +83,7 @@ Die wiederhergestellte Ablage wird unmittelbar in der Übersicht ausgewählt; ih
 
 Für ältere Löschungen fehlen diese Angaben zum früheren Aktivzustand. Falls passende ausgeschaltete Zuordnungen vorhanden sind, bietet der Dialog deshalb **Zusätzlich … zuvor deaktivierte oder ältere Zuordnungen aktivieren** an. Diese Zusatzoption ist zunächst ausgeschaltet. Sie erlaubt auch die ausdrückliche Reaktivierung einer bereits zuvor ausgeschalteten Zuordnung. Die automatische Reaktivierung benötigt die Wiederherstellung in der App; bei Wiederherstellung über den Windows-Papierkorb lassen sich die Zuordnungen unter **Gemerkte Zuordnungen** aktivieren. Löschen und Wiederherstellen bleiben zunächst lokal; **Abgleichen** überträgt den gewählten Stand.
 
-![Gelöschte Ablagen direkt auswählen und unter dem bisherigen oder einem anderen Namen wiederherstellen](docs/ablagelotse-restore-collection.png)
+![Gelöschte Ablagen direkt auswählen und unter dem bisherigen oder einem anderen Namen wiederherstellen](docs/screenshots/ablagelotse-restore-collection.png)
 
 **Als Kopie verwenden …** funktioniert für jede einzelne Datei. Der Speicherdialog wählt Namen und Ziel, ohne vorhandene Dateien zu überschreiben. **Kopie öffnen** öffnet erst auf bewussten Klick. Leere selbst angelegte Ordner erhalten die interne, in der App unsichtbare Datei `.ablagelotse-folder`, die unter Windows ausgeblendet wird. Die globale Explorer-Einstellung bleibt unverändert.
 
@@ -97,7 +97,7 @@ Es gibt keinen Force-Push. Vorgemerkte oder ausstehende Programmänderungen und 
 
 ## Voraussetzungen und Installation
 
-[Installer für Version 1.1 herunterladen](https://github.com/PolaroidK/Windows-Programme/releases/download/ablage-lotse/v1.1/AblageLotse-Setup-1.1-win-x64.exe). Der Download aus dem privaten Repository erfordert eine GitHub-Anmeldung mit Zugriffsberechtigung. Der Installer lässt sich auch lokal bauen. Eine portable Ausgabe gibt es nicht. Der Installer bietet eine Zielordnerauswahl, installiert standardmäßig unter `C:\Program Files\AblageLotse` und benötigt Administratorrechte. Die App läuft danach mit normalen Benutzerrechten. Windows 10/11 x64 und die enthaltene .NET-Laufzeit sind die Grundlage; GitHub-Funktionen benötigen zusätzlich [Git für Windows](https://git-scm.com/download/win).
+[Installer für Version 1.1 herunterladen](https://github.com/PolaroidK/Windows-Programme/releases/download/ablage-lotse/v1.1/AblageLotse-Setup-1.1-win-x64.exe). Der Download aus dem privaten Repository erfordert eine GitHub-Anmeldung mit Zugriffsberechtigung. Der Installer lässt sich auch lokal bauen. Eine portable Ausgabe gibt es nicht. Ab Version 1.2 ist der Installer eine MSI (`AblageLotse-<Version>.msi`); sie installiert fest unter `C:\Program Files\Solvex\AblageLotse` und benötigt Administratorrechte. Eine frühere Installation bis Version 1.1 (Standardordner `C:\Program Files\AblageLotse`) entfernt die MSI dabei selbst. Die App läuft danach mit normalen Benutzerrechten. Windows 10/11 x64 und die enthaltene .NET-Laufzeit sind die Grundlage; GitHub-Funktionen benötigen zusätzlich [Git für Windows](https://git-scm.com/download/win).
 
 ## Erste Schritte
 
@@ -108,21 +108,21 @@ Es gibt keinen Force-Push. Vorgemerkte oder ausstehende Programmänderungen und 
 
 ## Konfiguration und Daten
 
-Archivpfad, Farbschema und gemerkte Zuordnungen einschließlich ihrer Löschpausen liegen unter `%LOCALAPPDATA%\AblageLotse`, getrennt nach lokalem Archiv. Dieser Profilordner wird nicht automatisch nach GitHub gesichert. Installation und Deinstallation erhalten Archiv und Profil. Alte Regelziele werden beim Laden auf die Themenordnung übertragen; beschädigte Regeldateien werden gemeldet.
+Archivpfad, Farbschema und gemerkte Zuordnungen einschließlich ihrer Löschpausen liegen unter `%LOCALAPPDATA%\de.solvex.ablagelotse`, getrennt nach lokalem Archiv; ein Profil unter dem bisherigen Ordner `%LOCALAPPDATA%\AblageLotse` übernimmt AblageLotse beim ersten Start und entfernt danach den alten Ordner. Dieser Profilordner wird nicht automatisch nach GitHub gesichert. Installation und Deinstallation erhalten Archiv und Profil. Alte Regelziele werden beim Laden auf die Themenordnung übertragen; beschädigte Regeldateien werden gemeldet.
 
 ## Entwicklung
 
-Für Entwickler: .NET SDK 10, PowerShell 7, Git für Windows und zur Paketierung Inno Setup 6. Im Repository-Stamm:
+Für Entwickler: .NET SDK 10, PowerShell 7 und Git für Windows; die MSI entsteht mit dem NuGet-Paket `WixToolset.Sdk`. Im Repository-Stamm:
 
 ```powershell
 ./project/ablage-lotse/tools/build.ps1
-./project/ablage-lotse/tools/build.ps1 -Package
-./project/ablage-lotse/tools/install-smoke.ps1
+pwsh -NoProfile -File project/tools/dotnet-tests/Test-Stufen.ps1 -Bereich ablage-lotse -Stufe 2
+dotnet build project/ablage-lotse/installer/AblageLotse.Installer.wixproj -c Release -o build/ablage-lotse/delivery
 ```
 
-Der Build führt Fachtests, unsichtbare WPF-Prüfungen und prüft den Installationsvertrag aus. `-Package` ergänzt den Installer. Quellen liegen unter `project/ablage-lotse/`, Bauzwischenstände unter `build/ablage-lotse/`. Der lokale Release-Befehl `build.ps1 -Package` erzeugt `build/ablage-lotse/setup/AblageLotse-Setup-1.1-win-x64.exe`; eine Veröffentlichung löst er nicht aus. Beauftragte fertige Auslieferungen werden getrennt davon im Ordner `Releases\Windows\AblageLotse` der eigenen Dokumente abgelegt. Frische geprüfte Screenshots aus `build/ablage-lotse/screenshots/` werden nach `project/ablage-lotse/docs/` übernommen. Der Windows-Releaseworkflow wurde für Version 1.1 erfolgreich ausgeführt; weitere Veröffentlichungen bleiben ein eigener Schritt.
+Stufe 2 führt Fachtests und unsichtbare WPF-Prüfungen aus. Quellen liegen unter `project/ablage-lotse/`, Bauzwischenstände unter `build/ablage-lotse/`. Der MSI-Build erzeugt `build/ablage-lotse/delivery/AblageLotse-1.2.msi`; eine Veröffentlichung löst er nicht aus. Beauftragte fertige Auslieferungen werden getrennt davon im Ordner `Releases\Windows\AblageLotse` der eigenen Dokumente abgelegt. Frische geprüfte Screenshots aus `build/ablage-lotse/screenshots/` werden nach `project/ablage-lotse/docs/screenshots/` übernommen. Der Windows-Releaseworkflow wurde für Version 1.1 erfolgreich ausgeführt; weitere Veröffentlichungen bleiben ein eigener Schritt.
 
-Der lokale Release-Build benötigt weder private Archivdaten noch GitHub-Secrets oder Signierschlüssel. Der Installer wird derzeit ohne Authenticode-Signierung erzeugt; eine offizielle Signieridentität ist nicht eingerichtet. Ein frischer Checkout benötigt die genannten Werkzeuge, Zugriff auf die deklarierten NuGet-Pakete und für die Paketierung Inno Setup 6. Der Datenzugriff in der gestarteten App setzt weiterhin einen eigenen zugänglichen privaten Datenklon und dessen bestehende Git-Anmeldung voraus.
+Der lokale Release-Build benötigt weder private Archivdaten noch GitHub-Secrets oder Signierschlüssel. Die MSI wird derzeit ohne Authenticode-Signierung erzeugt; eine offizielle Signieridentität ist nicht eingerichtet. Ein frischer Checkout benötigt die genannten Werkzeuge und Zugriff auf die deklarierten NuGet-Pakete. Der Datenzugriff in der gestarteten App setzt weiterhin einen eigenen zugänglichen privaten Datenklon und dessen bestehende Git-Anmeldung voraus.
 
 ## Hilfe und Mitwirken
 
@@ -132,4 +132,4 @@ Für Fragen und Beiträge mit Alex beziehungsweise PolaroidK abstimmen.
 
 Maintainer ist Alex. Eine öffentliche Lizenz für den eigenen Programmcode ist noch nicht festgelegt; eine Lizenzfreigabe ist damit nicht erteilt. Die enthaltenen Drittanbieterhinweise bleiben davon getrennt.
 
-Weitere Informationen: [Architektur](docs/ARCHITEKTUR.md), [Entwicklung und Prüfung](docs/ENTWICKLUNG.md), [Designsystem](docs/DESIGNSYSTEM.md), [Drittanbieterhinweise](docs/THIRD-PARTY-NOTICES.txt).
+Weitere Informationen: [Architektur](docs/ARCHITEKTUR.md), [Entwicklung und Prüfung](docs/ENTWICKLUNG.md), [Designsystem](docs/DESIGNSYSTEM.md), [Drittanbieterhinweise](THIRD_PARTY_NOTICES.md).

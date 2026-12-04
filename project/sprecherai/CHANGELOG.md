@@ -1,7 +1,9 @@
 # Änderungen
 
-## Noch nicht veröffentlicht
+## Version 1.1 – 4. Dezember 2026
 
+- Herausgeber Solvex und Kennung `de.solvex.sprecherai`: Installation unter `Programme\Solvex\SprecherAI`, Daten unter `ProgramData\de.solvex.sprecherai`, API-Schlüssel im Anmeldeinformationsspeicher unter `de.solvex.sprecherai`, User-Agent `de.solvex.sprecherai/<Version>`.
+- Übernahme beim ersten Start: Der bisherige Datenordner `ProgramData\SprecherAI` und der Schlüssel `SprecherAI:ElevenLabs` werden übernommen und danach entfernt; das Setup entfernt eine Installation unter `Programme\SprecherAI`.
 - Bereichsdokumentation, Lizenzhinweise und Prüfabläufe an den gemeinsamen Standard angepasst.
 
 ## Version 1.0 – 1. Dezember 2026

@@ -1,7 +1,0 @@
-SprecherAI 1.0
-
-SprecherAI verwendet die ElevenLabs-API. Für die Erzeugung sind ein ElevenLabs-Konto, API-Schlüssel, Internetzugriff und Nutzungskontingent erforderlich. Tarife und verfügbare Stimmen werden von ElevenLabs festgelegt.
-
-Der API-Schlüssel wird in SprecherAI eingegeben und im Windows-Anmeldeinformationsspeicher des aktuellen Benutzers geschützt. Text, Stimme und Regie-Tags werden nur bei ausdrücklich gestarteter Erzeugung an ElevenLabs gesendet.
-
-SprecherAI installiert keine lokalen Sprachmodelle, Python-Laufzeit oder CUDA-Komponenten. Bei einer Aktualisierung entfernt das Setup frühere Modellgewichte unter C:\ProgramData\SprecherAI\models. Projekte, Einstellungen und Exporte bleiben erhalten.

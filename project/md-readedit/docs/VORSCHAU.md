@@ -1,11 +1,9 @@
 # Vorschau erzeugen
 
-Die isolierte WPF-/WebView2-Aufnahme verwendet synthetische Dokumente und ein getrenntes Profil. Die Befehle laufen unter Windows im Repository-Stamm. Voraussetzungen und weitere Angaben stehen in der [Entwicklungsanleitung](ENTWICKLUNG.md).
+Die Vorschaubilder werden von Hand aus der laufenden App aufgenommen. Voraussetzungen und Startbefehl stehen in der [Entwicklungsanleitung](ENTWICKLUNG.md).
 
-```powershell
-python -B project/md-readedit/tools/build.py check --update-preview
-```
+1. Die App mit `dotnet run --project project/md-readedit/src/MDReadEdit/MDReadEdit.csproj -c Release` starten.
+2. Ausschließlich synthetische Beispieldokumente öffnen, etwa eine kurze Markdown-Notiz mit Aufgabenliste und Tabelle sowie eine kleine JSON-Datei.
+3. Das Fenster in der Leseansicht aufnehmen (Windows-Snipping-Tool, nur das App-Fenster) und als PNG speichern.
 
-Prüfausgabe: `build/md-readedit/`. Die verwendeten Vorschaubilder liegen unter `project/md-readedit/docs/screenshots/md-readedit-leseansicht.png`. Vor einer Übernahme Inhalt, Lesbarkeit und ausschließlich synthetische Angaben prüfen.
-
-Die JSON-Aufnahme entsteht zusätzlich unter `build/md-readedit/json-preview.png`. Nach Sichtprüfung kann sie als `project/md-readedit/docs/screenshots/md-readedit-json.png` übernommen werden. Der JSON-Editor wird ebenfalls synthetisch unter `build/md-readedit/json-editor-preview.png` aufgenommen.
+Die verwendeten Bilder liegen unter `project/md-readedit/docs/screenshots/md-readedit-leseansicht.png` und `project/md-readedit/docs/screenshots/md-readedit-json.png`. Vor einer Übernahme Inhalt, Lesbarkeit und ausschließlich synthetische Angaben prüfen; Dateinamen, Pfade und Kontodaten des eigenen Rechners dürfen nicht sichtbar sein.

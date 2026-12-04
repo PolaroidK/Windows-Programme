@@ -64,8 +64,10 @@ public partial class MainWindow
     {
         navigating = true;
         while (AreaList.Items.Count > 3) AreaList.Items.RemoveAt(AreaList.Items.Count - 1);
-        foreach (var area in Session!.Areas.Where(a => a != "Eingang").OrderBy(a => a == "Archiv" ? 1 : 0).ThenBy(a => a, StringComparer.CurrentCultureIgnoreCase))
-            AreaList.Items.Add(new ListBoxItem { Content = area, Tag = area });
+        foreach (var area in ArchiveAreas.SidebarOrder(Session!.Areas))
+            AreaList.Items.Add(area.Equals(ArchiveAreas.Access, StringComparison.OrdinalIgnoreCase)
+                ? new ListBoxItem { Content = area, Tag = area, ToolTip = "Zugangsdaten: öffnen nur extern, ohne Vorschau und ohne Inhaltssuche." }
+                : new ListBoxItem { Content = area, Tag = area });
         SelectSidebar();
         navigating = false;
     }

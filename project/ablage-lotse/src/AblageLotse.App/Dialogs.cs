@@ -12,6 +12,8 @@ internal sealed class NewFolderWindow : Window
     private readonly TextBox name = new() { Text = "Neuer Ordner" };
     public string ParentFolder => parent == null ? "" : ((FolderChoice)parent.SelectedItem).Path;
     public string FolderName => name.Text;
+    internal CheckBox Subfolders { get; } = new() { Content = "Unterordner „Bilder“ und „Prompts“ mit anlegen", IsChecked = false, Margin = new Thickness(0, 12, 0, 0) };
+    public bool WithSubfolders => Subfolders.IsChecked == true;
 
     public NewFolderWindow(IEnumerable<string> directories, string initialParent, bool newCollection = false)
     {
@@ -31,6 +33,7 @@ internal sealed class NewFolderWindow : Window
         var panel = new StackPanel { Margin = new Thickness(22) };
         if (parent != null) { panel.Children.Add(new TextBlock { Text = "Anlegen in", Margin = new Thickness(0, 0, 0, 5) }); panel.Children.Add(parent); }
         panel.Children.Add(new TextBlock { Text = newCollection ? "Name der Ablage" : "Ordnername", Margin = new Thickness(0, 0, 0, 5) }); panel.Children.Add(name);
+        panel.Children.Add(Subfolders);
         var error = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };
         error.SetResourceReference(ForegroundProperty, "AccentBrush"); panel.Children.Add(error);
         var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 16, 0, 0) };

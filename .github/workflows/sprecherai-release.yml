@@ -1,0 +1,113 @@
+name: SprecherAI Release
+# Release-Weg nach Standard: auf dem Bereichstag starten (Use workflow from: Tag sprecherai/v<Version>).
+# Prüft den Tag, führt den Prüfweg des Bereichs vollständig per workflow_call aus, führt Stufe 4 mit der
+# MSI-Abnahme aus, baut die MSI selbst und veröffentlicht nur mit publish=true.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Bereichstag, zum Beispiel sprecherai/v1.0; den Lauf auf genau diesem Tag starten
+        required: true
+        type: string
+      publish:
+        description: GitHub-Release veröffentlichen; ohne Haken nur Abnahmelauf
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.tag }}
+  cancel-in-progress: false
+jobs:
+  tag:
+    name: Bereichstag prüfen
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+    steps:
+      - name: Lauf auf dem Bereichstag verlangen
+        run: |
+          if [ "$GITHUB_REF" != "refs/tags/$RELEASE_TAG" ]; then
+            echo "Den Lauf auf dem Tag $RELEASE_TAG starten, damit Prüfung und Build denselben Stand nutzen." >&2
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Versionsstelle und Release-Notes am Tag prüfen (Baustein release-stand)
+        run: python3 -B project/tools/release_state.py --root . --area sprecherai --tag "$RELEASE_TAG" --release
+
+  check:
+    needs: tag
+    uses: ./.github/workflows/sprecherai-check.yml
+
+  build:
+    name: Stufe 4 und MSI bauen
+    needs: tag
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          global-json-file: project/sprecherai/global.json
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.14'
+      - name: Stufe 4 – Abnahme mit Installation, Update und Deinstallation der MSI
+        shell: pwsh
+        run: ./project/tools/dotnet-tests/Test-Stufen.ps1 -Bereich sprecherai -Stufe 4
+      - name: MSI aus dem Stand des Tags bauen
+        shell: pwsh
+        run: |
+          $version = $env:RELEASE_TAG -replace '^sprecherai/v', ''
+          $delivery = 'build/sprecherai/delivery'
+          dotnet build project/sprecherai/installer/SprecherAI.Installer.wixproj -c Release --no-incremental "-p:Version=$version" -o $delivery
+          if ($LASTEXITCODE -ne 0) { throw 'Die MSI ließ sich nicht bauen.' }
+          Get-ChildItem $delivery -File | Where-Object Extension -ne '.msi' | Remove-Item
+          if (-not (Test-Path -LiteralPath "$delivery/SprecherAI-$version.msi" -PathType Leaf)) { throw "SprecherAI-$version.msi fehlt." }
+      - name: Geprüfte Auslieferung kurzzeitig bereitstellen
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: sprecherai-delivery
+          path: build/sprecherai/delivery/
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: GitHub-Release anlegen
+    if: inputs.publish
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: sprecherai-delivery
+          path: build/sprecherai/delivery
+      - name: Release mit Release-Notes und MSI anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Der Release existiert bereits; vorhandene Dateien bleiben unverändert.' >&2
+            exit 1
+          fi
+          version="${RELEASE_TAG#sprecherai/v}"
+          product="$(sed -n 's/^# //p' project/sprecherai/UEBERBLICK.md | head -n 1)"
+          msi="build/sprecherai/delivery/SprecherAI-$version.msi"
+          test -f "$msi"
+          gh release create "$RELEASE_TAG" "$msi" --verify-tag --title "$product $version" --notes-file project/sprecherai/docs/RELEASE_NOTES.md --repo "$GITHUB_REPOSITORY"

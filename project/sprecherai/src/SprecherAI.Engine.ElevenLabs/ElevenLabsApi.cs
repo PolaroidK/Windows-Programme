@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
+using System.Reflection;
 using System.Text;
 using System.Text.Json;
 using SprecherAI.Application;
@@ -9,6 +10,10 @@ namespace SprecherAI.Engine.ElevenLabs;
 public sealed class ElevenLabsApi : IElevenLabsApi
 {
     private static readonly Uri ApiRoot = new("https://api.elevenlabs.io/");
+
+    /// <summary>Kennung de.solvex.sprecherai mit Produktversion, etwa <c>de.solvex.sprecherai/1.1</c>.</summary>
+    public static readonly string UserAgent = "de.solvex.sprecherai/" +
+        (typeof(ElevenLabsApi).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0");
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private readonly HttpClient httpClient;
 
@@ -22,7 +27,7 @@ public sealed class ElevenLabsApi : IElevenLabsApi
     private static HttpClient CreateHttpClient()
     {
         var client = new HttpClient { BaseAddress = ApiRoot, Timeout = TimeSpan.FromMinutes(3) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("SprecherAI/1.0");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent);
         return client;
     }
 

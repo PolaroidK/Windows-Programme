@@ -6,11 +6,11 @@
 
 ![Windows](https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows&logoColor=white) ![C%23 / .NET 10](https://img.shields.io/badge/C%23%20%2F%20.NET%2010-512BD4?logo=dotnet&logoColor=white) ![Speech](https://img.shields.io/badge/Speech-ElevenLabs-7B68EE)
 
-**Version 1.0 · Sprachstudio mit ElevenLabs**
+**Version 1.1 · Sprachstudio mit ElevenLabs**
 
 SprecherAI ist ein Windows-Sprachstudio für die ElevenLabs-API. Stimmen werden aus der ElevenLabs-Stimmenbibliothek geladen und lokal behalten. Deutsche Regie-Schaltflächen ergänzen Audio-Tags für Stimme, Gefühl, Tempo, Pausen und Reaktionen. Die Ausgabe lässt sich anhören und als MP3, WAV oder FLAC exportieren.
 
-[![CI](https://github.com/PolaroidK/Windows-Programme/actions/workflows/sprecherai-checks.yml/badge.svg)](https://github.com/PolaroidK/Windows-Programme/actions/workflows/sprecherai-checks.yml)
+[![CI](https://github.com/PolaroidK/Windows-Programme/actions/workflows/sprecherai-check.yml/badge.svg)](https://github.com/PolaroidK/Windows-Programme/actions/workflows/sprecherai-check.yml)
 
 ## Vorschau
 
@@ -37,7 +37,7 @@ SprecherAI ist ein Windows-Sprachstudio für die ElevenLabs-API. Stimmen werden 
 - Jingles als MP3, WAV oder FLAC einmal importieren und dauerhaft aus der lokalen Bibliothek wiederverwenden. Die Originaldateien bleiben unverändert; Export und Wiederverwendung verbrauchen keine ElevenLabs-Credits.
 - Schnittgrenzen, Pegel und Übergänge je Teil einstellen; Lautstärke automatisch angleichen und den gesamten Beitrag vorhören.
 - Deutsche Regie-Buttons fügen englische Tags direkt an der Cursorposition ein.
-- Stimmeinstellungen lokal speichern; Exporte nach `C:\ProgramData\SprecherAI\output`.
+- Stimmeinstellungen lokal speichern; Exporte nach `C:\ProgramData\de.solvex.sprecherai\output`.
 - Keine lokalen Sprachmodelle, Engine-Worker, Python- oder CUDA-Laufzeiten.
 
 *Das Starter-Release 1.0 enthält auch das Beitragsfenster, die Jingle-Bibliothek und die erweiterten Textgrenzen.*
@@ -49,10 +49,10 @@ SprecherAI ist ein Windows-Sprachstudio für die ElevenLabs-API. Stimmen werden 
 Voraussetzungen sind Windows x64 sowie für Spracherzeugung ein ElevenLabs-Konto
 mit API-Schlüssel, Internetzugriff und ausreichendem Nutzungskontingent.
 Die .NET-Laufzeit und das MP3-Pegelwerkzeug sind enthalten; ein SDK ist zur Nutzung
-nicht nötig. Das Setup benötigt Administratorrechte.
+nicht nötig. Die Installation benötigt Administratorrechte.
 
 1. Den [Installer für Version 1.0 herunterladen](https://github.com/PolaroidK/Windows-Programme/releases/download/sprecherai/v1.0/SprecherAI-1.0-Setup.exe). Das private Repository erfordert eine GitHub-Anmeldung mit Zugriffsberechtigung. Alternativ lässt sich der Installer lokal nach der Entwicklungsanleitung bauen.
-2. Setup ausführen. Es installiert nach `%ProgramFiles%\SprecherAI` und legt einen Startmenü-Eintrag an.
+2. Den Installer ausführen; ab Version 1.1 ist es die MSI `SprecherAI-<Version>.msi`. Sie installiert nach `%ProgramFiles%\Solvex\SprecherAI` und legt einen Startmenü-Eintrag an. Eine Installation bis Version 1.0 unter `%ProgramFiles%\SprecherAI` entfernt die MSI dabei selbst.
 3. SprecherAI über das Startmenü öffnen und einen persönlichen ElevenLabs-API-Schlüssel hinterlegen.
 
 Versionshinweise stehen im [Änderungsprotokoll](CHANGELOG.md).
@@ -73,13 +73,13 @@ Für einen zusammengesetzten Beitrag oben **Beitrag zusammenstellen** öffnen. U
 
 ## Konfiguration und Daten
 
-Anwendungsdaten und Exporte liegen unter `C:\ProgramData\SprecherAI`. Die öffentlichen Stimmenmetadaten liegen lokal in `cache\voices-de-v1.json`; der Katalog enthält keinen API-Schlüssel. Der API-Schlüssel liegt geschützt im Windows-Anmeldeinformationsspeicher und wird nicht in Projekt- oder Installerdateien geschrieben. Text, Stimme und Regie-Tags werden nur für ausdrücklich gestartete Erzeugungen an ElevenLabs gesendet. Projekte und Exporte bleiben lokal.
+Anwendungsdaten und Exporte liegen unter `C:\ProgramData\de.solvex.sprecherai`. Den bisherigen Datenordner `C:\ProgramData\SprecherAI` übernimmt SprecherAI beim ersten Start und entfernt ihn danach. Die öffentlichen Stimmenmetadaten liegen lokal in `cache\voices-de-v1.json`; der Katalog enthält keinen API-Schlüssel. Der API-Schlüssel liegt geschützt im Windows-Anmeldeinformationsspeicher unter `de.solvex.sprecherai` (ein Eintrag `SprecherAI:ElevenLabs` aus Version 1.0 wird beim ersten Lesen übernommen und entfernt) und wird nicht in Projekt- oder Installerdateien geschrieben. Text, Stimme und Regie-Tags werden nur für ausdrücklich gestartete Erzeugungen an ElevenLabs gesendet. Projekte und Exporte bleiben lokal.
 
-Favoriten und Kommentare liegen getrennt in `C:\ProgramData\SprecherAI\voice-favorites.json`. Die Kommentare bleiben lokal und werden weder an ElevenLabs übertragen noch veröffentlicht.
+Favoriten und Kommentare liegen getrennt in `C:\ProgramData\de.solvex.sprecherai\voice-favorites.json`. Die Kommentare bleiben lokal und werden weder an ElevenLabs übertragen noch veröffentlicht.
 
-Die Jingle-Bibliothek liegt unter `C:\ProgramData\SprecherAI\media-library`, Beitragsprojekte unter `projects\contributions`. Beim Import legt SprecherAI eine eigene Kopie an; auch nach dem Verschieben des Originals bleibt sie verwendbar. Projektdateien speichern Text, Stimme, Modelleinstellungen, Medienkennungen, Schnitte und Übergänge. Das Entfernen eines Beitragsteils löscht keine Aufnahme. Temporäre Mischungen liegen unter `cache\contributions` und werden nach der Verwendung bereinigt; verwaiste Renderdateien werden beim nächsten Rendern nach einem Tag entfernt.
+Die Jingle-Bibliothek liegt unter `C:\ProgramData\de.solvex.sprecherai\media-library`, Beitragsprojekte unter `projects\contributions`. Beim Import legt SprecherAI eine eigene Kopie an; auch nach dem Verschieben des Originals bleibt sie verwendbar. Projektdateien speichern Text, Stimme, Modelleinstellungen, Medienkennungen, Schnitte und Übergänge. Das Entfernen eines Beitragsteils löscht keine Aufnahme. Temporäre Mischungen liegen unter `cache\contributions` und werden nach der Verwendung bereinigt; verwaiste Renderdateien werden beim nächsten Rendern nach einem Tag entfernt.
 
-Das Setup entfernt beim Produktwechsel frühere lokale Modellgewichte aus `C:\ProgramData\SprecherAI\models` sowie alte Engine-Dateien. Projekte und Exporte bleiben erhalten.
+Installation, Aktualisierung und Deinstallation erhalten Projekte und Exporte.
 
 ## Entwicklung
 
@@ -89,13 +89,12 @@ Werkzeugdownloads müssen erreichbar sein. Das Monorepository liegt privat auf G
 
 ```powershell
 cd Windows-Programme
-pwsh -NoProfile -File project/sprecherai/tools/prepare-inno.ps1
-pwsh -NoProfile -File project/sprecherai/tools/build.ps1 -SkipDesktopExport -InnoCompiler "$PWD/build/sprecherai/tools/InnoCompiler-7.1.0/ISCC.exe"
+dotnet build project/sprecherai/installer/SprecherAI.Installer.wixproj -c Release -o build/sprecherai/delivery
 ```
 
-Der lokale Release-Build erzeugt `build/sprecherai/delivery/SprecherAI-1.0-Setup.exe` ohne Installation
+Der lokale MSI-Build erzeugt `build/sprecherai/delivery/SprecherAI-1.1.msi` ohne Installation
 oder Veröffentlichung. Er benötigt keine privaten Signierschlüssel, API-Schlüssel
-oder Maintainer-Secrets; der gegenwärtige Installer ist nicht Authenticode-signiert.
+oder Maintainer-Secrets; die MSI ist nicht Authenticode-signiert.
 Temporäre Ausgaben liegen unter `build/sprecherai/`. Restore, Tests, Entwicklungsstart,
 isolierte UI-Prüfungen, Paketinhalt und Fork-Konfiguration stehen in der
 [Build- und Entwicklungsanleitung](docs/ENTWICKLUNG.md).
@@ -113,7 +112,7 @@ lokalen Prüfungen aus. ElevenLabs-Live-Aufrufe sind kein Bestandteil der Routin
 ## Lizenz und Verantwortliche
 
 Das Repository wird unter [PolaroidK](https://github.com/PolaroidK) verwaltet;
-das Setup nennt `BerlinAlexK93` als Herausgeber. Eine allgemeine Quellcode-Lizenz
-ist im Repository nicht festgelegt. Vorhandene [Installationshinweise](docs/INSTALL-LICENSE.txt)
+der Installer nennt `Solvex` als Herausgeber (bis Version 1.0 `BerlinAlexK93`). Eine allgemeine Quellcode-Lizenz
+ist im Repository nicht festgelegt. Vorhandene [Installationshinweise](installer/INSTALL-LICENSE.txt)
 und [Drittanbieterhinweise](THIRD_PARTY_NOTICES.md) bleiben erhalten.
 Für ElevenLabs gelten die Bedingungen und Tarife des eigenen Kontos.

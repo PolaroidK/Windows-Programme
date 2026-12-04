@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "einheiten": {
+    "abgleich": [
+      "src/UpdateChecker/Services/VersionService.cs",
+      "src/UpdateChecker/Services/ComparisonService.cs",
+      "src/UpdateChecker/Services/AndroidManifestReader.cs",
+      "tests/UpdateChecker.Tests/AbgleichTests.cs",
+      "tests/UpdateChecker.Tests/Fixtures.cs"
+    ],
+    "solvex": [
+      "src/UpdateChecker/Services/SolvexService.cs",
+      "tests/UpdateChecker.Tests/SolvexTests.cs",
+      "tests/UpdateChecker.Tests/Fixtures.cs"
+    ],
+    "filter": [
+      "src/UpdateChecker/Services/EntryFilter.cs",
+      "src/UpdateChecker/Models/UpdateEntry.cs",
+      "tests/UpdateChecker.Tests/FilterTests.cs"
+    ],
+    "oberflaeche": [
+      "src/UpdateChecker/App.xaml",
+      "src/UpdateChecker/App.xaml.cs",
+      "src/UpdateChecker/MainWindow.xaml",
+      "src/UpdateChecker/MainWindow.xaml.cs",
+      "src/UpdateChecker/Styles/**",
+      "src/UpdateChecker/Views/**",
+      "src/UpdateChecker/Services/TableLayout.cs",
+      "tests/UpdateChecker.Tests/OberflaecheTests.cs",
+      "tests/UpdateChecker.Tests/Fixtures.cs"
+    ]
+  },
+  "ignoriert": [
+    "docs/**",
+    "UEBERBLICK.md",
+    "CHANGELOG.md",
+    "licenses/**"
+  ]
+}

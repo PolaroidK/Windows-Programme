@@ -1,5 +1,10 @@
 <Project>
   <PropertyGroup>
+    <Version>1.1</Version>
+    <Product>UpdateChecker</Product>
+    <Company>Solvex</Company>
+    <ReleaseAsset>UpdateChecker-$(Version).msi</ReleaseAsset>
+    <InformationalVersion>$(Version)</InformationalVersion>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <Deterministic>true</Deterministic>
     <BaseOutputPath>$(MSBuildThisFileDirectory)..\..\build\update-checker\bin\</BaseOutputPath>

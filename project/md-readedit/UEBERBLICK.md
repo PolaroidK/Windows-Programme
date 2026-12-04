@@ -1,4 +1,4 @@
-<p align="center"><img src="MDReadEdit/Assets/md-readedit.png" width="120" alt="MD ReadEdit-Symbol"></p>
+<p align="center"><img src="src/MDReadEdit/Assets/md-readedit.png" width="120" alt="MD ReadEdit-Symbol"></p>
 
 # MD ReadEdit
 
@@ -9,7 +9,7 @@
 
 **MD ReadEdit** ist eine Windows-App zum Lesen und Bearbeiten von Markdown-Dateien. Sie startet in einer formatierten Leseansicht; mit **Strg+E** wechselst du direkt in den Editor.
 
-[![CI](https://github.com/PolaroidK/Windows-Programme/actions/workflows/md-readedit-ci.yml/badge.svg)](https://github.com/PolaroidK/Windows-Programme/actions/workflows/md-readedit-ci.yml)
+[![CI](https://github.com/PolaroidK/Windows-Programme/actions/workflows/md-readedit-check.yml/badge.svg)](https://github.com/PolaroidK/Windows-Programme/actions/workflows/md-readedit-check.yml)
 
 Die folgenden JSON-Verbesserungen und die JSON-Vorschau zeigen den noch nicht veröffentlichten Entwicklungsstand. Der herunterladbare Installer 1.0 enthält diese Änderungen noch nicht.
 
@@ -21,7 +21,7 @@ Die folgenden JSON-Verbesserungen und die JSON-Vorschau zeigen den noch nicht ve
 
 ![JSON-Leseansicht mit synthetischem Titel, Feldern und einer geöffneten Liste](docs/screenshots/md-readedit-json.png)
 
-**Version 1.0**
+**Version 1.1**
 
 ## Funktionen
 
@@ -42,15 +42,15 @@ MD ReadEdit ist noch nicht vollständig ausgereift. Insbesondere die JSON-Ansich
 - Fortsetzung von Aufzählungen, Aufgabenlisten, Nummerierungen und Zitaten mit **Eingabe**
 - Text suchen und ersetzen
 - Ungespeicherte Änderungen werden markiert und vor dem Verwerfen abgefragt
-- Startmenü-Verknüpfung und Installation unter `C:\Program Files\MD ReadEdit`
+- Startmenü-Verknüpfung und Installation unter `C:\Program Files\Solvex\MD ReadEdit`
 
 ## Voraussetzungen und Installation
 
-Die Setup-Datei wird mit Inno Setup aus dem veröffentlichten Programm erstellt. Der Installer richtet MD ReadEdit fest unter `C:\Program Files\MD ReadEdit` ein und benötigt dafür Administratorrechte.
+Ab Version 1.1 ist der Installer eine MSI (`MDReadEdit-<Version>.msi`). Sie richtet MD ReadEdit fest unter `C:\Program Files\Solvex\MD ReadEdit` ein und benötigt dafür Administratorrechte. Hersteller ist Solvex; eine Installation unter dem bis Version 1.0 verwendeten Ordner `C:\Program Files\MD ReadEdit` entfernt die MSI dabei selbst.
 
-[Installer für Version 1.0 herunterladen](https://github.com/PolaroidK/Windows-Programme/releases/download/md-readedit/v1.0/MDReadEdit-1.0-Setup.exe); das private Repository erfordert eine GitHub-Anmeldung mit Zugriffsberechtigung. Der Installer lässt sich auch lokal bauen. Starte `MDReadEdit-1.0-Setup.exe` und bestätige die Administratorabfrage. Der Installer ergänzt „Öffnen mit“ für Markdown und JSON; die bestehende Standard-App bleibt erhalten. Bei erneuter Installation und Deinstallation bleiben deine Dokumente und Einstellungen erhalten.
+[Installer für Version 1.0 herunterladen](https://github.com/PolaroidK/Windows-Programme/releases/download/md-readedit/v1.0/MDReadEdit-1.0-Setup.exe); das private Repository erfordert eine GitHub-Anmeldung mit Zugriffsberechtigung. Der Installer lässt sich auch lokal bauen. Starte die heruntergeladene Datei und bestätige die Administratorabfrage. Der Installer ergänzt „Öffnen mit“ für Markdown und JSON; die bestehende Standard-App bleibt erhalten. Bei erneuter Installation und Deinstallation bleiben deine Dokumente und Einstellungen erhalten.
 
-Die Leseansicht nutzt die **Microsoft Edge WebView2 Runtime**. Der Setup-Installer richtet sie bei Bedarf automatisch ein. Dafür benötigt der Computer während der Installation eine Internetverbindung; bereits vorhandene Installationen werden weiterverwendet.
+Die Leseansicht nutzt die **Microsoft Edge WebView2 Runtime**. Der Installer richtet sie bei Bedarf automatisch ein. Dafür benötigt der Computer während der Installation eine Internetverbindung; bereits vorhandene Installationen werden weiterverwendet.
 
 ## Erste Schritte
 
@@ -71,11 +71,11 @@ Die Leseansicht nutzt die **Microsoft Edge WebView2 Runtime**. Der Setup-Install
 - **Strg+1**: Leseansicht
 - **Strg+2**: Editor
 - JSON-Dateien werden im Reader strukturiert dargestellt; den ursprünglichen JSON-Quelltext kannst du dort zusätzlich aufklappen.
-- Ein Klick auf einen lokalen JSON-Link öffnet die Datei direkt in MD ReadEdit. Beispielsweise verweist `[Daten öffnen](Daten.json)` auf die JSON-Datei im selben Ordner wie das Markdown-Dokument.
+- Ein Klick auf einen lokalen JSON-Link öffnet die Datei direkt in MD ReadEdit. Beispielsweise öffnet ein Markdown-Link mit dem Ziel `Daten.json` die gleichnamige JSON-Datei im selben Ordner wie das Markdown-Dokument.
 
 ## Konfiguration und Daten
 
-Dokumente bleiben an ihrem gewählten Speicherort. Einstellungen und WebView2-Profildaten liegen unter `%LOCALAPPDATA%\MD ReadEdit`; das Design wird lokal gespeichert. Die App verwendet keinen eigenen Cloud-Dienst. Externe Markdown-Bilder, beispielsweise Badges, werden über HTTP/HTTPS geladen und kontaktieren damit deren Anbieter. Lokale relative Bilder werden aus dem Dokumentverzeichnis aufgelöst; automatische Zugriffe auf Netzwerkfreigaben sind gesperrt.
+Dokumente bleiben an ihrem gewählten Speicherort. Einstellungen und WebView2-Profildaten liegen unter `%LOCALAPPDATA%\de.solvex.mdreadedit` (technische Kennung `de.solvex.mdreadedit`); der bisherige Ordner `%LOCALAPPDATA%\MD ReadEdit` wird beim ersten Start übernommen und danach entfernt; das Design wird lokal gespeichert. Die App verwendet keinen eigenen Cloud-Dienst. Externe Markdown-Bilder, beispielsweise Badges, werden über HTTP/HTTPS geladen und kontaktieren damit deren Anbieter. Lokale relative Bilder werden aus dem Dokumentverzeichnis aufgelöst; automatische Zugriffe auf Netzwerkfreigaben sind gesperrt.
 
 Skripte, Frames, automatische Downloads und Browserberechtigungen sind deaktiviert. Web-/Mail-Links sowie ausgewählte passive Dateitypen öffnen sich nur nach einer Nutzeraktion extern. Ausführbare Dateien und unbekannte lokale Linktypen bleiben gesperrt. Lokale Markdown-, JSON- und Textlinks öffnen sich in Tabs. Das ist keine Zusicherung, dass jedes fremde Dokument ungefährlich ist.
 

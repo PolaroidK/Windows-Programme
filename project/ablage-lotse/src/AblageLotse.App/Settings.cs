@@ -6,7 +6,7 @@ using AblageLotse.Core;
 namespace AblageLotse.App;
 
 public sealed record AppSettings(string Repository = "", string Theme = "System", double? Left = null, double? Top = null,
-    double? Width = null, double? Height = null, bool Maximized = false, string? LastFolder = null);
+    double? Width = null, double? Height = null, bool Maximized = false, string? LastFolder = null, bool NameHintDismissed = false);
 public sealed class SettingsStore(string directory)
 {
     public string DirectoryPath => directory;

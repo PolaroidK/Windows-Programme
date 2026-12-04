@@ -4,7 +4,17 @@ namespace AblageLotse.App;
 
 public partial class App : Application
 {
+    /// <summary>Technische Kennung im Kennungsraum de.solvex.&lt;name&gt;; benennt den Profilordner.</summary>
+    public const string Identity = "de.solvex.ablagelotse";
+
     protected override void OnExit(ExitEventArgs e) { PreviewWorker.Shutdown(); base.OnExit(e); }
+
+    // Profil unter %LOCALAPPDATA%\de.solvex.ablagelotse; ein Profil unter dem bisherigen Namen „AblageLotse“ wird übernommen.
+    private static string DefaultProfile()
+    {
+        var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        return AblageLotse.Core.LegacyDataMigration.Migrate(Path.Combine(local, "AblageLotse"), Path.Combine(local, Identity));
+    }
 
     protected override async void OnStartup(StartupEventArgs e)
     {
@@ -24,7 +34,7 @@ public partial class App : Application
             Shutdown(await SelfCheck.RunAsync(new MainWindow(profile, repository, "light"), result));
             return;
         }
-        var window = new MainWindow(profile ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AblageLotse"), repository, Arg("--theme"));
+        var window = new MainWindow(profile ?? DefaultProfile(), repository, Arg("--theme"));
         MainWindow = window;
         ShutdownMode = ShutdownMode.OnMainWindowClose;
         window.Show();

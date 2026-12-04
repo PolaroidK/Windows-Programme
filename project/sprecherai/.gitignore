@@ -1,9 +1,2 @@
-/build/
-/dist/
-**/bin/
-**/obj/
-.vs/
-*.user
-*.suo
-__pycache__/
+# Bereichseigene Muster: lokale Python-Umgebung
 .venv/

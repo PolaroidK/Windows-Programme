@@ -1,16 +1,27 @@
-* text=auto
-*.md text eol=lf
-*.json text eol=lf
-*.yml text eol=lf
-*.yaml text eol=lf
-*.ps1 text eol=lf
-*.sh text eol=lf
+# Einheitliche Zeilenenden; nur Windows-Batchdateien bleiben CRLF.
+* text=auto eol=lf
 *.bat text eol=crlf
+*.cmd text eol=crlf
+# Binärdateien
 *.png binary
 *.jpg binary
+*.jpeg binary
+*.gif binary
 *.webp binary
 *.ico binary
-*.exe binary
-*.dll binary
+*.pdf binary
 *.zip binary
 *.jar binary
+*.exe binary
+*.dll binary
+*.gpg binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.mp3 binary
+*.wav binary
+*.ogg binary
+# Unverändert übernommene Fremdlizenztexte behalten ihre ursprünglichen Leerzeichen.
+project/*/licenses/** -whitespace
+project/md-readedit/installer/licenses/** -whitespace

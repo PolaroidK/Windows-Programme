@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Kernlogik ohne Oberfläche: GitHub-Zugriff, Zuordnung, geprüfte Ablage, Einstellungen und Anmeldung. -->
+  <PropertyGroup>
+    <RootNamespace>Brieftaube.Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Brieftaube.Tests" />
+  </ItemGroup>
+</Project>

@@ -94,7 +94,9 @@ public partial class MainWindow : Window, IUserPrompts
         RepositoryLabel.Text = Path.GetFileName(next.Repository.Root); RepositoryLabel.ToolTip = next.Repository.Root;
         await next.RefreshAsync();
         if (Session != next) return;
-        if (settings.LastFolder is { Length: > 0 } last && next.Folders.Contains(last)) { Navigate(last); History.Clear(); UpdateNavigationButtons(); }
+        // Ein umgezogener oder entfernter Ordner führt still zum nächsten vorhandenen Elternordner.
+        if (settings.LastFolder is { Length: > 0 } saved && ArchiveAreas.NearestExisting(saved, folder => next.Folders.Contains(folder, StringComparer.OrdinalIgnoreCase)) is { Length: > 0 } last)
+        { Navigate(last); History.Clear(); UpdateNavigationButtons(); }
         SetStatus("Bereit.");
         await next.RefreshGitAsync();
     }

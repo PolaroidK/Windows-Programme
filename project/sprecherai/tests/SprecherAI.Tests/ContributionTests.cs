@@ -9,7 +9,7 @@ namespace SprecherAI.Tests;
 
 public sealed class ContributionTests : IDisposable, IPathProvider
 {
-    public string Root { get; } = Path.Combine(Path.GetTempPath(), "SprecherAI Beiträge Ä", Guid.NewGuid().ToString("N"));
+    public string Root { get; } = TestOrdner.Neu("SprecherAI Beiträge Ä");
     public string Projects => Path.Combine(Root, "projects");
     public string Logs => Path.Combine(Root, "logs");
     public string Output => Path.Combine(Root, "output");
@@ -41,7 +41,8 @@ public sealed class ContributionTests : IDisposable, IPathProvider
     private static ContributionProject Project(params ContributionPart[] parts) => new(Guid.NewGuid(), "Nachrichten mit Intro und Outro", parts);
     private WindowsAudioCompositionService Composer(IMediaLibrary? library = null, IAudioExporter? exporter = null) => new(this, library ?? Library, exporter ?? new WindowsAudioExporter());
 
-    [Fact]
+    [Fact(DisplayName = "Importierte Medien überstehen gelöschte Originale und Neustart und werden nicht doppelt abgelegt")]
+    [Trait("Category", "Funktion:beitraege")]
     public async Task Import_SurvivesDeletedOriginalAndRestart_AndDeduplicates()
     {
         var source = Tone("Jingle", rate: 48000, channels: 2);
@@ -66,7 +67,8 @@ public sealed class ContributionTests : IDisposable, IPathProvider
         Assert.Equal(bytes, await File.ReadAllBytesAsync(restarted.ResolvePath(media)));
     }
 
-    [Fact]
+    [Fact(DisplayName = "Ein gespeicherter Beitrag bewahrt Rezepte, Schnitte, Format und gemeinsam genutzte Medien")]
+    [Trait("Category", "Funktion:beitraege")]
     public async Task Project_RoundTripPreservesRecipesCutsAndSharedMedia()
     {
         var media = await Library.ImportAsync(Tone("Intro"), "Intro", Recipe(), CancellationToken.None);
@@ -87,7 +89,8 @@ public sealed class ContributionTests : IDisposable, IPathProvider
         Assert.True(File.Exists(Library.ResolvePath(media)));
     }
 
-    [Fact]
+    [Fact(DisplayName = "Beschädigte Bibliotheks- und Beitragsdateien werden nie überschrieben")]
+    [Trait("Category", "Funktion:beitraege")]
     public async Task CorruptIndexesAndProjectsAreNeverOverwritten()
     {
         var library = Library;
@@ -105,7 +108,8 @@ public sealed class ContributionTests : IDisposable, IPathProvider
         Assert.Equal("beschädigt", await File.ReadAllTextAsync(file));
     }
 
-    [Theory]
+    [Theory(DisplayName = "Die Montage wandelt gemischte Quellen um und setzt Übergänge samplegenau")]
+    [Trait("Category", "Funktion:beitraege")]
     [InlineData(AudioTransition.Direct, 0, 2)]
     [InlineData(AudioTransition.Pause, .25, 2.25)]
     [InlineData(AudioTransition.Crossfade, .15, 1.85)]
@@ -142,7 +146,8 @@ public sealed class ContributionTests : IDisposable, IPathProvider
         return Math.Sqrt(sin * sin + cos * cos);
     }
 
-    [Theory]
+    [Theory(DisplayName = "Fertige Formate sind abspielbar, spitzenpegelgeschützt und werden bytegleich exportiert")]
+    [Trait("Category", "Funktion:beitraege")]
     [InlineData("wav")]
     [InlineData("flac")]
     [InlineData("mp3")]
@@ -166,7 +171,8 @@ public sealed class ContributionTests : IDisposable, IPathProvider
         Assert.Equal(await File.ReadAllBytesAsync(destination), await File.ReadAllBytesAsync(library.ResolvePath(imported)));
     }
 
-    [Fact]
+    [Fact(DisplayName = "Lautheitsausgleich und manuelle Korrektur bewahren die relativen Pegel")]
+    [Trait("Category", "Funktion:beitraege")]
     public async Task LoudnessMatchingAndManualCorrection_PreserveRelativeLevels()
     {
         var library = Library;
@@ -184,7 +190,8 @@ public sealed class ContributionTests : IDisposable, IPathProvider
         Assert.InRange(first - reduced, 5.85, 6.15);
     }
 
-    [Fact]
+    [Fact(DisplayName = "Stille und Schnitte erfinden kein Audio und verändern das Original nicht")]
+    [Trait("Category", "Funktion:beitraege")]
     public async Task SilenceAndCuts_DoNotInventAudioOrChangeOriginal()
     {
         var library = Library;
@@ -195,7 +202,8 @@ public sealed class ContributionTests : IDisposable, IPathProvider
         Assert.Equal(double.NegativeInfinity, Audio.Measure(rendered.FilePath).TruePeakDbtp);
     }
 
-    [Fact]
+    [Fact(DisplayName = "Ungültige Quellen, Schnitte und Überlappungen schlagen fehl und hinterlassen keine Arbeitsdateien")]
+    [Trait("Category", "Funktion:beitraege")]
     public async Task InvalidSourcesCutsAndOverlapsFailAndCleanWorkFiles()
     {
         var library = Library;
@@ -215,7 +223,8 @@ public sealed class ContributionTests : IDisposable, IPathProvider
         Assert.Empty(Directory.EnumerateDirectories(Path.Combine(Root, "cache", "contributions")));
     }
 
-    [Fact]
+    [Fact(DisplayName = "Gesperrte und abgebrochene Exporte erhalten das Ziel und schützen die Bibliothek")]
+    [Trait("Category", "Funktion:beitraege")]
     public async Task LockedAndCancelledExportsPreserveDestination_AndProtectLibrary()
     {
         var library = Library;
@@ -231,7 +240,8 @@ public sealed class ContributionTests : IDisposable, IPathProvider
         Assert.Empty(Directory.EnumerateFiles(Root, "*.tmp"));
     }
 
-    [Fact]
+    [Fact(DisplayName = "Fehlgeschlagene und abgebrochene Montagen räumen Zwischendateien weg")]
+    [Trait("Category", "Funktion:beitraege")]
     public async Task FailedRenderAndCancellation_CleanTemporaryFiles()
     {
         var library = Library;
@@ -245,7 +255,8 @@ public sealed class ContributionTests : IDisposable, IPathProvider
         Assert.True(File.Exists(library.ResolvePath(media)));
     }
 
-    [Fact]
+    [Fact(DisplayName = "Die Beitragserzeugung hält Grenzen ein und ersetzt nur auf ausdrücklichen Wunsch den gewählten Teil")]
+    [Trait("Category", "Funktion:beitraege")]
     public async Task Generation_EnforcesLimitsAndOnlyReplacesSelectedPart_WhenExplicitlyRequested()
     {
         var api = new FakeApi(); var library = Library;
@@ -279,7 +290,8 @@ public sealed class ContributionTests : IDisposable, IPathProvider
         Assert.Equal(requests, api.Requests);
     }
 
-    [Fact]
+    [Fact(DisplayName = "Ein laufender Vorgang verhindert einen Doppelstart und lässt sich abbrechen")]
+    [Trait("Category", "Funktion:beitraege")]
     public async Task BusyOperationRejectsDoubleStartAndCanBeCancelled()
     {
         using var model = new ContributionViewModel(Library, new JsonContributionStore(this), Composer(), new ContributionSpeechService(this, new FakeApi(), new FakeApi(), Library), []);
