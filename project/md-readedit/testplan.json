@@ -23,6 +23,10 @@
     "profil": [
       "src/MDReadEdit/LegacyDataMigration.cs",
       "tests/MDReadEdit.UnitTests/LegacyDataMigrationTests.cs"
+    ],
+    "dateitypen": [
+      "installer/Package.wxs",
+      "tests/MDReadEdit.UnitTests/DateitypenTests.cs"
     ]
   },
   "ignoriert": [

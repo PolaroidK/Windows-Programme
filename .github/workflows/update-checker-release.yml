@@ -111,3 +111,10 @@ jobs:
           msi="build/update-checker/delivery/UpdateChecker-$version.msi"
           test -f "$msi"
           gh release create "$RELEASE_TAG" "$msi" --verify-tag --title "$product $version" --notes-file project/update-checker/docs/RELEASE_NOTES.md --repo "$GITHUB_REPOSITORY"
+      - name: Veröffentlichte Assets mit der gebauten MSI abgleichen (Baustein release-abgleich)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="${RELEASE_TAG#update-checker/v}"
+          python3 -B project/tools/release_assets.py --repo "$GITHUB_REPOSITORY" --tag "$RELEASE_TAG" "build/update-checker/delivery/UpdateChecker-$version.msi"

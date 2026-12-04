@@ -214,5 +214,5 @@ internal sealed class EntryActions(ActionContext context)
         var names = string.Join("\n", administrative.Select(path => "• " + path));
         return Task.FromResult(Prompts.Confirm("Im Archiv sind Verwaltungsänderungen vorgemerkt:\n\n" + names +
             "\n\nMitsichern? Gesichert wird genau der vorgemerkte Stand, mit derselben Prüfung wie bei jedem Abgleich. Ohne Mitsichern bleibt alles unverändert.", "Abgleichen"));
-    })));
+    }, Session.Credentials)));
 }

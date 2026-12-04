@@ -43,7 +43,7 @@ pwsh -NoProfile -File project/tools/dotnet-tests/Test-Stufen.ps1 -Bereich ablage
 
 Stufe 3 wählt die Funktionseinheiten aus `testplan.json` gegen `TEST_BASIS` (sonst `origin/main`); `-Alle` führt alle aus. Stufe 4 baut mit dem Baustein windows-release (`project/tools/windows-release/Test-WindowsInstaller.ps1`) die MSI einer älteren und der aktuellen Version. Installiert, aktualisiert und deinstalliert wird nur auf einem gehosteten GitHub-Runner; lokal endet die Stufe nach dem Bau mit einem Hinweis.
 
-Stufe 2 führt Build, Fachtests und isolierte WPF-Prüfungen aus; die weiteren Prüfgrenzen stehen unten.
+Stufe 2 führt Build, Fachtests und isolierte WPF-Prüfungen aus; die weiteren Prüfgrenzen stehen unten. Die Funktionseinheit `zugaenge` benötigt GnuPG aus Git für Windows (wie auf den GitHub-Runnern vorhanden) und arbeitet nur mit synthetischen Archiven und einem Testpasswort.
 
 ### Abnahme
 
@@ -51,6 +51,7 @@ Stufe 2 führt Build, Fachtests und isolierte WPF-Prüfungen aus; die weiteren P
 - [ ] Erststart nach Neuinstallation: Fenster erscheint, Versionsangabe stimmt mit `Directory.Build.props` überein.
 - [ ] Ein echtes Archiv öffnen, eine Datei importieren und in der Vorschau ansehen.
 - [ ] Sicherung zu GitHub mit einem eigenen Testarchiv: Lokal- und GitHub-Stand in der Seitenleiste stimmen danach überein.
+- [ ] Zugänge mit einem eigenen Testarchiv auf zwei Geräten: Passwort wird je Sitzung einmal abgefragt, Änderung wird verschlüsselt übertragen und auf dem anderen Gerät entpackt.
 - [ ] Ohne Netz bleiben Suche, Import und Bearbeiten nutzbar; die Sicherung meldet den Ausfall verständlich.
 - [ ] Deinstallation entfernt Programm und Startmenüeintrag; Profil und Archiv bleiben erhalten.
 

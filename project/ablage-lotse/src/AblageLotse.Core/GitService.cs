@@ -98,6 +98,7 @@ public sealed partial class GitService(string root)
     /// </summary>
     private async Task<(bool Saved, IReadOnlySet<string> Administrative)> CommitArchiveAsync(Func<IReadOnlyList<string>, Task<bool>>? includeAdministrative, CancellationToken cancellation)
     {
+        await AssertNoPlainCredentialsAsync(cancellation);
         var administrative = await ConfirmAdministrativeAsync(includeAdministrative, cancellation);
         // Eine mitgesicherte Startseite wird nicht noch einmal mit ihrem ungesicherten Arbeitsstand übernommen.
         var scope = (await ScopeAsync(cancellation)).Where(p => !administrative.Contains(p)).ToArray();

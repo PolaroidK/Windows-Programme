@@ -1,5 +1,9 @@
 # Änderungen
 
+## Noch nicht veröffentlicht
+
+- Dateizuordnungen auf die Solvex-Kennung umgestellt: Die MSI registriert „Öffnen mit“ für `.md`, `.markdown` und `.json` über `de.solvex.mdreadedit.markdown` und `de.solvex.mdreadedit.json`. Die bisherigen Kennungen `MDReadEdit.Markdown` und `MDReadEdit.Json` bleiben als ausgeblendeter Verweis auf dieselbe App bestehen, damit eine gewählte Standard-App weiter funktioniert; Windows kann einmalig nach der App fragen. Die Deinstallation entfernt alte und neue Kennungen.
+
 ## Version 1.1 – 4. Dezember 2026
 
 - Solvex-Identität: Hersteller Solvex, technische Kennung `de.solvex.mdreadedit`, Installation unter `C:\Program Files\Solvex\MD ReadEdit`. Einstellungen und WebView2-Profil werden beim ersten Start aus `%LOCALAPPDATA%\MD ReadEdit` übernommen; eine Installation im bisherigen Programmordner entfernt das Setup selbst.

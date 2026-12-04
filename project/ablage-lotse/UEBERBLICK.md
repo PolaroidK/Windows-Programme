@@ -95,9 +95,20 @@ Ein Klick auf **Abgleichen** erledigt alles: GitHub prüfen, eigene Änderungen 
 
 Es gibt keinen Force-Push. Vorgemerkte oder ausstehende Programmänderungen und inhaltliche Änderungen der Stamm-README werden nicht mitgesichert, sondern gemeldet. **Lokal** und **GitHub** in der Seitenleiste zeigen den zuletzt bekannten Stand. Offline bleiben Suche, Import und Bearbeiten nutzbar. Git-Name und E-Mail müssen eingerichtet sein; das Zusammenführen benötigt Git 2.40 oder neuer.
 
+#### Zugänge
+
+Der Ordner **Zugänge** ist ein geschützter Bereich: Auf GitHub liegt nur das verschlüsselte Archiv `Zugänge/Zugangsdaten.tar.gpg`, die entpackten Dateien bleiben auf dem Gerät und sind in der `.gitignore` des Archivs ausgenommen. Beim ersten **Abgleichen** einer Sitzung fragt AblageLotse einmal das Passwort ab. Es bleibt nur im Arbeitsspeicher und wird beim Schließen verworfen; **Ohne Zugänge** gleicht alles andere ab und lässt die Zugänge unverändert.
+
+- Lokal geänderte Zugänge werden beim Abgleichen neu verschlüsselt und nur als Archiv hochgeladen. Unveränderte Zugänge erzeugen keine neue Fassung.
+- Ist auf GitHub ein neueres Archiv eingetroffen, werden die Zugänge danach automatisch entpackt und aktualisiert.
+- Wurden die Zugänge hier geändert und zugleich auf einem anderen Gerät neu gesichert, fragt die App, welche Fassung gelten soll. Ersetzte Dateien dieses Geräts kommen in den Papierkorb, die GitHub-Fassung bleibt im Git-Verlauf erhalten.
+- Würden entpackte Zugänge versehentlich mitgesichert, bricht der Abgleich vor dem Commit ab.
+
+Verschlüsselt wird mit GnuPG (AES-256) aus Git für Windows oder Gpg4win; fehlt GnuPG, meldet die App das und lässt die Zugänge unverändert.
+
 ## Voraussetzungen und Installation
 
-[Installer für Version 1.1 herunterladen](https://github.com/PolaroidK/Windows-Programme/releases/download/ablage-lotse/v1.1/AblageLotse-Setup-1.1-win-x64.exe). Der Download aus dem privaten Repository erfordert eine GitHub-Anmeldung mit Zugriffsberechtigung. Der Installer lässt sich auch lokal bauen. Eine portable Ausgabe gibt es nicht. Ab Version 1.2 ist der Installer eine MSI (`AblageLotse-<Version>.msi`); sie installiert fest unter `C:\Program Files\Solvex\AblageLotse` und benötigt Administratorrechte. Eine frühere Installation bis Version 1.1 (Standardordner `C:\Program Files\AblageLotse`) entfernt die MSI dabei selbst. Die App läuft danach mit normalen Benutzerrechten. Windows 10/11 x64 und die enthaltene .NET-Laufzeit sind die Grundlage; GitHub-Funktionen benötigen zusätzlich [Git für Windows](https://git-scm.com/download/win).
+[Installer für Version 1.1 herunterladen](https://github.com/PolaroidK/Windows-Programme/releases/download/ablage-lotse/v1.1/AblageLotse-Setup-1.1-win-x64.exe). Der Download aus dem privaten Repository erfordert eine GitHub-Anmeldung mit Zugriffsberechtigung. Der Installer lässt sich auch lokal bauen. Eine portable Ausgabe gibt es nicht. Ab Version 1.2 ist der Installer eine MSI (`AblageLotse-<Version>.msi`); sie installiert fest unter `C:\Program Files\Solvex\AblageLotse` und benötigt Administratorrechte. Eine frühere Installation bis Version 1.1 (Standardordner `C:\Program Files\AblageLotse`) entfernt die MSI dabei selbst. Die App läuft danach mit normalen Benutzerrechten. Windows 10/11 x64 und die enthaltene .NET-Laufzeit sind die Grundlage; GitHub-Funktionen benötigen zusätzlich [Git für Windows](https://git-scm.com/download/win); dessen GnuPG oder ein installiertes [Gpg4win](https://gpg4win.org/) verschlüsselt die Zugänge.
 
 ## Erste Schritte
 
@@ -108,7 +119,7 @@ Es gibt keinen Force-Push. Vorgemerkte oder ausstehende Programmänderungen und 
 
 ## Konfiguration und Daten
 
-Archivpfad, Farbschema und gemerkte Zuordnungen einschließlich ihrer Löschpausen liegen unter `%LOCALAPPDATA%\de.solvex.ablagelotse`, getrennt nach lokalem Archiv; ein Profil unter dem bisherigen Ordner `%LOCALAPPDATA%\AblageLotse` übernimmt AblageLotse beim ersten Start und entfernt danach den alten Ordner. Dieser Profilordner wird nicht automatisch nach GitHub gesichert. Installation und Deinstallation erhalten Archiv und Profil. Alte Regelziele werden beim Laden auf die Themenordnung übertragen; beschädigte Regeldateien werden gemeldet.
+Archivpfad, Farbschema und gemerkte Zuordnungen einschließlich ihrer Löschpausen liegen unter `%LOCALAPPDATA%\de.solvex.ablagelotse`, getrennt nach lokalem Archiv; ein Profil unter dem bisherigen Ordner `%LOCALAPPDATA%\AblageLotse` übernimmt AblageLotse beim ersten Start und entfernt danach den alten Ordner. Dort steht je Archiv auch `credentials.json` mit der Git-Kennung des zuletzt abgeglichenen Zugänge-Archivs, kein Passwort und kein Inhalt. Dieser Profilordner wird nicht automatisch nach GitHub gesichert. Installation und Deinstallation erhalten Archiv und Profil. Alte Regelziele werden beim Laden auf die Themenordnung übertragen; beschädigte Regeldateien werden gemeldet.
 
 ## Entwicklung
 

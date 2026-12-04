@@ -37,7 +37,18 @@ dotnet run --project project/md-readedit/src/MDReadEdit/MDReadEdit.csproj -c Rel
 
 ## Bauen
 
-Die MSI mit `dotnet build project/md-readedit/installer/MDReadEdit.Installer.wixproj -c Release -o build/md-readedit/delivery` lokal erzeugen. Sie heißt `MDReadEdit-<Version>.msi`, installiert für alle Benutzer nach `C:\Program Files\Solvex\MD ReadEdit`, registriert „Öffnen mit“ für `.md`, `.markdown` und `.json` (ProgIDs `MDReadEdit.Markdown` und `MDReadEdit.Json`) und richtet bei Bedarf die WebView2 Runtime ein.
+Die MSI mit `dotnet build project/md-readedit/installer/MDReadEdit.Installer.wixproj -c Release -o build/md-readedit/delivery` lokal erzeugen. Sie heißt `MDReadEdit-<Version>.msi`, installiert für alle Benutzer nach `C:\Program Files\Solvex\MD ReadEdit`, registriert „Öffnen mit“ für `.md`, `.markdown` und `.json` (ProgIDs `de.solvex.mdreadedit.markdown` und `de.solvex.mdreadedit.json`) und richtet bei Bedarf die WebView2 Runtime ein.
+
+### Dateizuordnungen
+
+Die ProgIDs folgen der Kennung `de.solvex.mdreadedit` mit dem Dateityp als Zusatz in Kleinbuchstaben. Bis Version 1.1 hießen sie `MDReadEdit.Markdown` und `MDReadEdit.Json`. Windows speichert eine gewählte Standard-App je Konto als `UserChoice` mit Prüfwert; ein Installer darf und kann diese Wahl nicht still auf eine neue ProgID übertragen. Die MSI behält die alten ProgIDs deshalb als Verweis:
+
+- Die neuen ProgIDs tragen Symbol und Öffnen-Befehl und stehen unter `OpenWithProgids` von `.md`, `.markdown` und `.json`.
+- Die alten ProgIDs öffnen weiterhin dieselbe EXE, zeigen per `CurVer` auf die neue ProgID und sind mit `NoOpenWith` aus „Öffnen mit“ ausgeblendet; unter `OpenWithProgids` stehen sie nicht mehr. Wer MD ReadEdit bisher als Standard-App gewählt hatte, öffnet seine Dateien damit unverändert weiter.
+- Grenze: Windows kann nach dem Update einmalig fragen, mit welcher App ein Dateityp geöffnet werden soll, weil eine neue ProgID hinzugekommen ist. Erst eine erneute Auswahl von MD ReadEdit stellt die Standard-App auf die neue ProgID um; bis dahin bleibt die alte ProgID in Gebrauch und darf nicht entfallen.
+- Deinstallation entfernt alte und neue ProgIDs samt `OpenWithProgids`-Einträgen.
+
+Die Unit-Tests der Einheit `dateitypen` prüfen diese Registrierung in `installer/Package.wxs`; die Registry-Tabelle der gebauten MSI lässt sich ohne Installation über die COM-Schnittstelle `WindowsInstaller.Installer` (`OpenDatabase`, Abfrage der Tabelle `Registry`) einsehen.
 
 ## Prüfen
 
@@ -55,20 +66,20 @@ Die Tests liegen als xUnit-Tests in `tests/MDReadEdit.UnitTests/` und tragen je 
 
 - **Stufe 1 – Grundlagen:** Der Bereich hat keine eigenen gemeinsamen Bausteine; die Stufe ist leer.
 - **Stufe 2 – Grundtest:** Eine Markdown-Datei wird geöffnet, geändert, gespeichert und dargestellt; nach erneutem Laden sind Inhalt, Kodierung samt BOM und Prüfsumme erhalten.
-- **Stufe 3 – Funktionstests:** `testplan.json` ordnet die Einheiten `dateien` (Kodierung, Schutz vor fremden Änderungen und Schreibfehlern), `links` (Linkfreigabe und HTML-Bereinigung), `json` (Leseansicht und Formatierung), `editor` (Fortsetzen von Listen und Zitaten) und `profil` (Übernahme des bisherigen Einstellungsordners) ihren Pfaden zu. Ohne `-Alle` laufen nur die gegenüber `TEST_BASIS` (sonst `origin/main`) geänderten Einheiten.
+- **Stufe 3 – Funktionstests:** `testplan.json` ordnet die Einheiten `dateien` (Kodierung, Schutz vor fremden Änderungen und Schreibfehlern), `links` (Linkfreigabe und HTML-Bereinigung), `json` (Leseansicht und Formatierung), `editor` (Fortsetzen von Listen und Zitaten), `profil` (Übernahme des bisherigen Einstellungsordners) und `dateitypen` (Dateizuordnungen der MSI in `installer/Package.wxs`) ihren Pfaden zu. Ohne `-Alle` laufen nur die gegenüber `TEST_BASIS` (sonst `origin/main`) geänderten Einheiten.
 - **Stufe 4 – Abnahme:** Der Baustein windows-release (`project/tools/windows-release/Test-WindowsInstaller.ps1`) baut die MSI der Version 0.0.1 und der aktuellen Version. Installiert, aktualisiert und deinstalliert wird nur auf einem gehosteten GitHub-Runner; lokal endet die Stufe nach dem Bau mit einem Hinweis.
 
 ### Abnahme
 
 Am Release-Build auf einem Windows-Rechner prüfen:
 
-- [ ] Installation der MSI und Aktualisierung einer älteren Version ohne Verlust von Einstellungen und Dokumenten.
+- [ ] Installation der MSI und Aktualisierung einer älteren Version ohne Verlust von Einstellungen und Dokumenten; war MD ReadEdit zuvor Standard-App für `.md`, öffnet ein Doppelklick die Datei weiterhin darin.
 - [ ] Erststart mit Willkommensdokument; die Versionsangabe stimmt mit dem Release überein.
 - [ ] Eine Markdown- und eine JSON-Datei über „Öffnen mit“ öffnen, mit **Strg+E** bearbeiten und speichern.
 - [ ] Hell- und Dunkelmodus mit **Strg+T** umschalten; die Auswahl bleibt nach einem Neustart erhalten.
 - [ ] Ein Dokumentlink öffnet sich erst nach einem Klick in einem Tab; Weblinks öffnen den Browser.
 - [ ] Ohne Internetverbindung startet die installierte App und zeigt lokale Dateien samt relativer Bilder an.
-- [ ] Deinstallation entfernt die App und lässt Dokumente unverändert.
+- [ ] Deinstallation entfernt die App samt alten und neuen Dateitypkennungen und lässt Dokumente unverändert.
 
 ## Vorschau
 

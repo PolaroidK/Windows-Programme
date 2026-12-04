@@ -67,19 +67,43 @@
       <Files Directory="LICENSEFOLDER" Include="$(var.AreaDir)\installer\licenses\*.txt" />
     </ComponentGroup>
 
-    <!-- Dateitypkennungen wie bisher: MDReadEdit.Markdown und MDReadEdit.Json bleiben unverändert, damit eine gewählte
-         Standard-App erhalten bleibt. „Öffnen mit“ wird ergänzt; die bestehende Standard-App wird nicht verändert. -->
+    <!-- Dateitypkennungen nach Solvex-Kennung: de.solvex.mdreadedit.markdown und de.solvex.mdreadedit.json. „Öffnen mit“
+         wird ergänzt; die bestehende Standard-App wird nicht verändert.
+         Übergang von den bis Version 1.1 verwendeten Kennungen MDReadEdit.Markdown und MDReadEdit.Json: Windows schützt
+         die gewählte Standard-App (UserChoice mit Prüfwert) und erlaubt keine stille Übertragung auf eine neue Kennung.
+         Die alten Kennungen bleiben deshalb als Verweis bestehen: Sie öffnen weiterhin dieselbe EXE, zeigen per CurVer auf
+         die neue Kennung und sind mit NoOpenWith aus der Auswahl „Öffnen mit“ ausgeblendet, damit MD ReadEdit dort nur
+         einmal erscheint. Eine bisher gewählte Standard-App funktioniert so unverändert weiter. Bei Deinstallation werden
+         alte und neue Kennungen entfernt. -->
     <ComponentGroup Id="FileTypes" Directory="INSTALLFOLDER">
       <Component Id="ProgIdMarkdown">
-        <RegistryKey Root="HKLM" Key="Software\Classes\MDReadEdit.Markdown">
+        <RegistryKey Root="HKLM" Key="Software\Classes\de.solvex.mdreadedit.markdown">
           <RegistryValue Type="string" Value="Markdown-Datei" KeyPath="yes" />
           <RegistryValue Key="DefaultIcon" Type="string" Value="[INSTALLFOLDER]MDReadEdit.exe,0" />
           <RegistryValue Key="shell\open\command" Type="string" Value="&quot;[INSTALLFOLDER]MDReadEdit.exe&quot; &quot;%1&quot;" />
         </RegistryKey>
       </Component>
       <Component Id="ProgIdJson">
+        <RegistryKey Root="HKLM" Key="Software\Classes\de.solvex.mdreadedit.json">
+          <RegistryValue Type="string" Value="JSON-Datei" KeyPath="yes" />
+          <RegistryValue Key="DefaultIcon" Type="string" Value="[INSTALLFOLDER]MDReadEdit.exe,0" />
+          <RegistryValue Key="shell\open\command" Type="string" Value="&quot;[INSTALLFOLDER]MDReadEdit.exe&quot; &quot;%1&quot;" />
+        </RegistryKey>
+      </Component>
+      <Component Id="LegacyProgIdMarkdown">
+        <RegistryKey Root="HKLM" Key="Software\Classes\MDReadEdit.Markdown">
+          <RegistryValue Type="string" Value="Markdown-Datei" KeyPath="yes" />
+          <RegistryValue Name="NoOpenWith" Type="string" Value="" />
+          <RegistryValue Key="CurVer" Type="string" Value="de.solvex.mdreadedit.markdown" />
+          <RegistryValue Key="DefaultIcon" Type="string" Value="[INSTALLFOLDER]MDReadEdit.exe,0" />
+          <RegistryValue Key="shell\open\command" Type="string" Value="&quot;[INSTALLFOLDER]MDReadEdit.exe&quot; &quot;%1&quot;" />
+        </RegistryKey>
+      </Component>
+      <Component Id="LegacyProgIdJson">
         <RegistryKey Root="HKLM" Key="Software\Classes\MDReadEdit.Json">
           <RegistryValue Type="string" Value="JSON-Datei" KeyPath="yes" />
+          <RegistryValue Name="NoOpenWith" Type="string" Value="" />
+          <RegistryValue Key="CurVer" Type="string" Value="de.solvex.mdreadedit.json" />
           <RegistryValue Key="DefaultIcon" Type="string" Value="[INSTALLFOLDER]MDReadEdit.exe,0" />
           <RegistryValue Key="shell\open\command" Type="string" Value="&quot;[INSTALLFOLDER]MDReadEdit.exe&quot; &quot;%1&quot;" />
         </RegistryKey>
@@ -90,9 +114,9 @@
           <RegistryValue Name=".markdown" Type="string" Value="" />
           <RegistryValue Name=".json" Type="string" Value="" />
         </RegistryKey>
-        <RegistryValue Root="HKLM" Key="Software\Classes\.md\OpenWithProgids" Name="MDReadEdit.Markdown" Type="string" Value="" />
-        <RegistryValue Root="HKLM" Key="Software\Classes\.markdown\OpenWithProgids" Name="MDReadEdit.Markdown" Type="string" Value="" />
-        <RegistryValue Root="HKLM" Key="Software\Classes\.json\OpenWithProgids" Name="MDReadEdit.Json" Type="string" Value="" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\.md\OpenWithProgids" Name="de.solvex.mdreadedit.markdown" Type="string" Value="" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\.markdown\OpenWithProgids" Name="de.solvex.mdreadedit.markdown" Type="string" Value="" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\.json\OpenWithProgids" Name="de.solvex.mdreadedit.json" Type="string" Value="" />
       </Component>
     </ComponentGroup>
 

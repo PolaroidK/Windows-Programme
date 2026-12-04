@@ -76,7 +76,7 @@ public partial class MainWindow : Window, IUserPrompts
     {
         if (Operations.IsRunning) return;
         // Erst vollständig öffnen; bei einem Fehler bleibt die bisherige Verbindung bestehen.
-        var next = new ArchiveSession(root, SettingsStore, () => !Operations.IsRunning && Drag.Active == null);
+        var next = new ArchiveSession(root, SettingsStore, () => !Operations.IsRunning && Drag.Active == null, this);
         Session?.Dispose();
         Session = next;
         var context = new ActionContext(next, Operations, this);
@@ -137,6 +137,8 @@ public partial class MainWindow : Window, IUserPrompts
     void IUserPrompts.ShowError(string message, string title) => AppMessage.Show(this, message, title);
     bool IUserPrompts.Confirm(string message, string title) => AppMessage.Show(this, message, title, MessageBoxButton.YesNo) == MessageBoxResult.Yes;
     string? IUserPrompts.AskName(string title, string description, string initial) => TextPrompt.Ask(this, title, description, initial);
+    char[]? IUserPrompts.AskPassphrase(bool newArchive) => disposed ? null : PassphraseWindow.Ask(this, newArchive);
+    CredentialChoice IUserPrompts.ChooseCredentials(CredentialConflict conflict) => disposed ? CredentialChoice.Cancel : CredentialConflictWindow.Ask(this, conflict);
     void IUserPrompts.ShowReport(IReadOnlyList<ImportResult> report) { if (!disposed) ReportWindow.Show(this, report); }
 
     private void Theme_Changed(object sender, SelectionChangedEventArgs e)

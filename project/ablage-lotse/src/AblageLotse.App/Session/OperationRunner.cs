@@ -10,6 +10,9 @@ internal interface IUserPrompts
     bool Confirm(string message, string title);
     string? AskName(string title, string description, string initial);
     void ShowReport(IReadOnlyList<ImportResult> report);
+    /// <summary>Passwort der Zugänge; <c>null</c> bei Abbruch.</summary>
+    char[]? AskPassphrase(bool newArchive);
+    CredentialChoice ChooseCredentials(CredentialConflict conflict);
 }
 
 /// <summary>Führt höchstens einen abbrechbaren Vorgang gleichzeitig aus.</summary>

@@ -64,6 +64,14 @@
       "src/AblageLotse.Core/GitStatusText.cs",
       "tests/AblageLotse.Tests/GitTests.cs"
     ],
+    "zugaenge": [
+      "src/AblageLotse.Core/CredentialArchive.cs",
+      "src/AblageLotse.Core/CredentialVault.cs",
+      "src/AblageLotse.Core/GpgTool.cs",
+      "src/AblageLotse.Core/GitService.Credentials.cs",
+      "src/AblageLotse.Core/GitService.Sync.cs",
+      "tests/AblageLotse.Tests/ZugaengeTests.cs"
+    ],
     "verlauf": [
       "src/AblageLotse.Core/GitService.History.cs",
       "tests/AblageLotse.Tests/VerlaufTests.cs"

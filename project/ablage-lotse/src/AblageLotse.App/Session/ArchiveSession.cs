@@ -28,6 +28,9 @@ internal sealed class ArchiveSession : IDisposable
     public ContentSearchIndex Search { get; } = new();
     public Favorites Favorites { get; }
     public WatchedFolders Watched { get; }
+    /// <summary>Geschützter Bereich Zugänge/ mit dem Sitzungspasswort.</summary>
+    public CredentialVault Credentials { get; }
+    private readonly CredentialSession credentialSession;
     public UndoHistory Undo { get; } = new();
     public IReadOnlyList<ArchiveFile> Files { get; private set; } = [];
     public IReadOnlyList<string> Directories { get; private set; } = [];
@@ -44,13 +47,15 @@ internal sealed class ArchiveSession : IDisposable
     public event Action? NewFilesChanged;
     public event Action<string>? Failed;
 
-    public ArchiveSession(string root, SettingsStore store, Func<bool> canRefresh)
+    public ArchiveSession(string root, SettingsStore store, Func<bool> canRefresh, IUserPrompts prompts)
     {
         this.store = store; this.canRefresh = canRefresh;
         Repository = new(root); Git = new(Repository.Root);
         Rules.Load(store.RulesPath(Repository.Root));
         Favorites = new(store.FavoritesPath(Repository.Root));
         Watched = new(store.WatchedPath(Repository.Root), Repository.Root);
+        credentialSession = new(prompts);
+        Credentials = new(Repository.Root, store.CredentialStatePath(Repository.Root), credentialSession, path => WindowsRecycleBin.RecycleAsync(path));
         monitor = new(Repository.Root); monitor.Changed += (_, _) => Schedule(refreshTimer);
         watchMonitor.Changed += (_, _) => Schedule(watchTimer);
         refreshTimer.Tick += async (_, _) => { refreshTimer.Stop(); await RefreshAllAsync(); };
@@ -163,6 +168,7 @@ internal sealed class ArchiveSession : IDisposable
     {
         if (IsDisposed) return;
         IsDisposed = true;
+        credentialSession.Dispose();
         lifetime.Cancel(); refreshTimer.Stop(); watchTimer.Stop(); monitor.Dispose(); watchMonitor.Dispose();
     }
 }

@@ -29,6 +29,20 @@
       ]
     },
     {
+      "name": "release-abgleich",
+      "leading": "Apps-Normal",
+      "files": [
+        {
+          "path": "project/tools/release_assets.py",
+          "sha256": "fceda60c829b48f39e28443957a75154081fe5f97df392dfb718defa39dea0f9"
+        },
+        {
+          "path": "project/tools/test_release_assets.py",
+          "sha256": "5004e2f98b5d285cc7f433f0efd3ac58716ee18e873764e7920c60f27b89ce21"
+        }
+      ]
+    },
+    {
       "name": "release-stand",
       "leading": "Apps-Normal",
       "files": [

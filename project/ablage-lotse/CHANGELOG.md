@@ -2,6 +2,7 @@
 
 ## Version 1.2 – 4. Dezember 2026
 
+- Zugänge als geschützter Bereich: Beim Abgleichen werden geänderte Zugänge mit GnuPG neu zu `Zugänge/Zugangsdaten.tar.gpg` verschlüsselt, neuere Archive von GitHub automatisch entpackt und Kollisionen mit einem anderen Gerät zur Entscheidung vorgelegt. Das Passwort wird einmal je Sitzung abgefragt und nur im Speicher gehalten; Klartext wird nie mitgesichert.
 - Solvex-Identität: Hersteller Solvex, technische Kennung `de.solvex.ablagelotse`, Installation unter `Programme\Solvex\AblageLotse`.
 - Das Profil unter `%LOCALAPPDATA%\AblageLotse` wird beim ersten Start nach `%LOCALAPPDATA%\de.solvex.ablagelotse` übernommen; eine bisherige Installation im alten Programmordner entfernt das Setup selbst.
 - Bereichsdokumentation und Prüfabläufe an den gemeinsamen Repository-Standard angepasst.

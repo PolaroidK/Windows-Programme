@@ -5,8 +5,9 @@ public sealed partial class GitService
 {
     /// <param name="keepBoth">Wird nur bei echten Konflikten gefragt. Bei Ablehnung bleibt die lokale Sicherung ohne Upload erhalten.</param>
     /// <param name="includeAdministrative">Fragt, ob vorgemerkte Verwaltungsänderungen im Archivstamm mitgesichert werden. Ohne Rückfrage oder bei Ablehnung bleibt alles unverändert.</param>
+    /// <param name="credentials">Geschützter Bereich Zugänge/: vor dem Laden auf Kollisionen prüfen, danach verschlüsseln beziehungsweise entpacken.</param>
     public async Task<string> SyncAsync(Func<IReadOnlyList<string>, Task<bool>> keepBoth, Action<string>? progress = null, CancellationToken cancellation = default,
-        Func<IReadOnlyList<string>, Task<bool>>? includeAdministrative = null)
+        Func<IReadOnlyList<string>, Task<bool>>? includeAdministrative = null, CredentialVault? credentials = null)
     {
         await sync.WaitAsync(cancellation);
         try
@@ -16,6 +17,13 @@ public sealed partial class GitService
             var (remote, remoteBranch) = await UpstreamAsync(cancellation);
             progress?.Invoke("GitHub wird geprüft …");
             await FetchOrSignInAsync(remote, progress, cancellation);
+
+            CredentialPlan? plan = null;
+            if (credentials != null)
+            {
+                progress?.Invoke("Zugänge werden geprüft …");
+                plan = await credentials.PrepareAsync(this, cancellation);
+            }
 
             progress?.Invoke("Änderungen werden lokal gesichert …");
             var (saved, administrative) = await CommitArchiveAsync(includeAdministrative, cancellation);
@@ -31,19 +39,28 @@ public sealed partial class GitService
                 else if (!await MergeAsync(keepBoth)) return "Nicht abgeglichen: Deine Änderungen sind lokal gesichert, aber noch nicht hochgeladen.";
                 (ahead, _) = await DivergenceAsync(CancellationToken.None);
             }
+            string? note = null;
+            if (credentials != null && plan != null)
+            {
+                progress?.Invoke("Zugänge werden abgeglichen …");
+                // Nach dem Laden nicht mehr mitten im Verschlüsseln oder Entpacken abbrechen.
+                note = await credentials.FinishAsync(this, plan, CancellationToken.None);
+                (ahead, _) = await DivergenceAsync(CancellationToken.None);
+            }
             if (ahead > 0)
             {
                 progress?.Invoke("Änderungen werden hochgeladen …");
                 await AssertPublishableHistory(cancellation, administrative);
                 await PushAsync(remote, remoteBranch, cancellation);
             }
-            return (ahead > 0, loaded) switch
+            var result = (ahead > 0, loaded) switch
             {
                 (true, true) => "Abgeglichen: Änderungen gesichert und von GitHub geladen.",
                 (true, false) => "Abgeglichen: Änderungen auf GitHub gesichert.",
                 (false, true) => "Abgeglichen: Änderungen von GitHub geladen.",
                 _ => saved ? "Abgeglichen." : "Alles ist auf dem gleichen Stand."
             };
+            return note == null ? result : result + " " + note;
         }
         finally { sync.Release(); }
     }
@@ -83,6 +100,9 @@ public sealed partial class GitService
         var conflicts = await ConflictsAsync();
         if (conflicts.Count > 0)
         {
+            // Zwei verschlüsselte Archive lassen sich nicht als Kopien nebeneinander zusammenführen.
+            if (conflicts.Any(path => path.Replace('\\', '/').StartsWith(CredentialArchive.Folder + "/", StringComparison.OrdinalIgnoreCase)))
+                throw new InvalidOperationException("Die Zugänge wurden hier und auf GitHub verschieden gesichert. Bitte die lokale Sicherung in deinem Git-Programm zusammenführen. Deine Zugänge bleiben unverändert.");
             if (conflicts.Any(path => !ArchiveAreas.IsArchivePath(path)))
                 throw new InvalidOperationException("Die Startseite oder Programmdateien wurden auf beiden Seiten verschieden geändert. Bitte diese in deinem Git-Programm zusammenführen. Deine Änderungen sind lokal gesichert.");
             if (!await keepBoth(conflicts)) return false;
