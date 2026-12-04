@@ -12,6 +12,7 @@ public sealed class PapierkorbTests
     public async Task AblageLoeschenSchuetztFesteBereicheProgrammUndFremdePfade()
     {
         var archive = NewArchive("delete-protection");
+        Directory.CreateDirectory(archive.Resolve("Archiv")); // Ein vorhandener Sonderordner bleibt geschützt.
         foreach (var area in new[] { "", "Eingang", "eingang", "Archiv", "ARCHIV", "AblageLotse", ".git", "Knuddels/Unterordner", "../Fremd", archive.Root })
             await Abgelehnt<InvalidDataException>(() => { archive.InspectAreaDeletion(area); return Done(); });
         Pruefe(Directory.Exists(archive.Resolve("Knuddels")) && Directory.Exists(archive.Resolve("Archiv")));

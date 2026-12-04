@@ -101,7 +101,7 @@ public sealed class VerschiebenTests
     [Fact(DisplayName = "Verschieben und Markdown-Verweise nachführen")]
     public async Task VerschiebenUndMarkdownVerweiseNachfuehren()
     {
-        var archive = NewArchive("move");
+        var archive = NewArchive("move"); Directory.CreateDirectory(archive.Resolve("Eingang"));
         File.WriteAllText(archive.Resolve("Eingang/Hilfe.md"), "Handbuch");
         File.WriteAllText(Path.Combine(archive.Root, "README.md"), "[Hilfe](Eingang/Hilfe.md)");
         File.WriteAllText(archive.Resolve("Eingang/README.md"), "[Hilfe](Hilfe.md)");
@@ -116,7 +116,7 @@ public sealed class VerschiebenTests
     [Fact(DisplayName = "Verschiebekonflikt erhält beide Dateien")]
     public async Task VerschiebekonfliktErhaeltBeideDateien()
     {
-        var archive = NewArchive("move-conflict"); File.WriteAllText(archive.Resolve("Eingang/Datei.txt"), "eins"); File.WriteAllText(archive.Resolve("Radio/Datei.txt"), "zwei");
+        var archive = NewArchive("move-conflict"); Directory.CreateDirectory(archive.Resolve("Eingang")); File.WriteAllText(archive.Resolve("Eingang/Datei.txt"), "eins"); File.WriteAllText(archive.Resolve("Radio/Datei.txt"), "zwei");
         await Abgelehnt<IOException>(() => archive.MoveAsync(archive.Scan().First(f => f.Area == "Eingang"), "Radio", ""));
         Pruefe(archive.Scan().Count == 2);
     }
@@ -124,7 +124,7 @@ public sealed class VerschiebenTests
     [Fact(DisplayName = "Verschieben legt fehlende Ziele nur ausdrücklich an")]
     public async Task VerschiebenLegtFehlendeZieleNurAusdruecklichAn()
     {
-        var archive = NewArchive("move-create"); File.WriteAllText(archive.Resolve("Eingang/A.md"), "a");
+        var archive = NewArchive("move-create"); Directory.CreateDirectory(archive.Resolve("Eingang")); File.WriteAllText(archive.Resolve("Eingang/A.md"), "a");
         await Abgelehnt<DirectoryNotFoundException>(() => archive.MoveEntriesAsync(["Eingang/A.md"], "Radio/Neu/Tief"));
         await archive.MoveEntriesAsync(["Eingang/A.md"], "Radio/Neu/Tief", createTarget: true); Pruefe(File.Exists(archive.Resolve("Radio/Neu/Tief/A.md")));
     }

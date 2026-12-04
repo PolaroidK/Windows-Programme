@@ -49,7 +49,7 @@ Textdateien öffnen per Doppelklick in einem eigenen Bearbeitungsfenster; **Strg
 
 ### Eingang einsortieren und Ordner überwachen
 
-Im Eingang öffnet **Alles einsortieren …** eine Liste aller Einträge. Vorschläge stammen ausschließlich aus gemerkten Zuordnungen. Mehrere Einträge lassen sich gemeinsam zuweisen; ein optionaler Begriff merkt das Ziel für künftige Dateien. Ein Klick sortiert alles ein, Strg+Z nimmt es zurück. Einträge mit Namenskonflikt bleiben im Eingang.
+Im Eingang öffnet **Alles einsortieren …** eine Liste aller Einträge. Vorschläge stammen ausschließlich aus gemerkten Zuordnungen. Mehrere Einträge lassen sich gemeinsam zuweisen; ein optionaler Begriff merkt das Ziel für künftige Dateien. Ein Klick sortiert alles ein, Strg+Z nimmt es zurück. Einträge mit Namenskonflikt bleiben im Eingang. Eingang und Archiv stehen immer bereit; ihre Ordner entstehen erst, wenn dort etwas abgelegt wird.
 
 Unter **Überwachte Ordner** lassen sich bis zu zehn Ordner wie Downloads hinzufügen. AblageLotse meldet neue, fertig geschriebene Dateien direkt darin, ohne Unterordner, über **… neue Dateien**. **Kopiert wird erst auf Klick**; Originale bleiben am Ort. Übernommene Dateien folgen den gemerkten Zuordnungen oder landen im Eingang. Beim Hinzufügen vorhandene Dateien werden nicht angeboten. Die Überwachung läuft, solange AblageLotse geöffnet ist.
 

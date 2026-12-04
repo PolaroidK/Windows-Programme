@@ -73,7 +73,8 @@ internal static class Testhilfen
     public static ArchiveRepository NewArchive(string name)
     {
         var root = NewDirectory(name); Directory.CreateDirectory(Path.Combine(root, ".git"));
-        foreach (var area in ArchiveAreas.All) Directory.CreateDirectory(Path.Combine(root, area));
+        // Eingang und Archiv sind feste, bei Bedarf angelegte Sonderordner; ein frischer Klon enthält sie leer nicht.
+        foreach (var area in ArchiveAreas.All.Except(["Eingang", "Archiv"])) Directory.CreateDirectory(Path.Combine(root, area));
         return new(root);
     }
 

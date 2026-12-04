@@ -20,9 +20,21 @@ public sealed class OrdnerTests
         Pruefe(ArchiveBrowser.List(archive.Scan(), nested, directories: dirs).Count == 0);
         Pruefe(File.Exists(archive.Resolve(nested + "/.ablagelotse-folder")));
         Pruefe((File.GetAttributes(archive.Resolve(nested + "/.ablagelotse-folder")) & FileAttributes.Hidden) != 0);
-        Directory.Delete(Path.Combine(archive.Root, "Archiv"));
-        await archive.CreateFolderAsync("Archiv", "Nach dem Klonen");
-        Pruefe(archive.ScanDirectories().Contains("Archiv/Nach dem Klonen"));
+    }
+
+    [Fact(DisplayName = "Eingang und Archiv funktionieren ohne vorhandene Ordner")]
+    public async Task EingangUndArchivOhneVorhandeneOrdner()
+    {
+        var archive = NewArchive("sonderordner");
+        Pruefe(!Directory.Exists(archive.Resolve("Eingang")) && !Directory.Exists(archive.Resolve("Archiv")), "Testarchiv muss ohne Sonderordner beginnen");
+        Assert.Equal("Archiv", ArchiveAreas.SidebarOrder(archive.Areas).Last());
+        var top = ArchiveBrowser.List(archive.Scan(), directories: archive.ScanDirectories()).Select(e => e.RelativePath).ToArray();
+        Pruefe(top.First() == "Eingang" && top.Last() == "Archiv", "Übersicht zeigt Eingang zuerst und Archiv zuletzt");
+        await archive.CreateFolderAsync("Archiv", "Erledigt");
+        Pruefe(archive.ScanDirectories().Contains("Archiv/Erledigt"));
+        Pruefe((await archive.ImportAsync(Source("Neu.txt", [1]), new("Eingang", "", "Test"))).Success && File.Exists(archive.Resolve("Eingang/Neu.txt")));
+        Pruefe(!File.Exists(archive.Resolve("Eingang/.ablagelotse-folder")), "Befüllte Sonderordner erhalten keine Markierung");
+        Assert.Empty(await WindowsRecycleBin.ListAreasAsync(archive.Root));
     }
 
     [Fact(DisplayName = "Neue Ordner weisen ungültige Namen und fremde Ziele ab")]
