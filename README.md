@@ -1,4 +1,4 @@
-<p align="center"><img src="project/docs/header.png" alt="Windows-Programme: AblageLotse, MD ReadEdit, SprecherAI und UpdateChecker" width="100%"></p>
+<p align="center"><img src="project/docs/header.png" alt="Windows-Programme: AblageLotse, MD ReadEdit, SprecherAI, UpdateChecker und Brieftaube" width="100%"></p>
 
 # Windows-Programme
 
@@ -29,11 +29,12 @@ Die Programme werden unabhängig gebaut und versioniert. UpdateChecker greift zu
 Die gemeinsame Stammprüfung läuft mit `python -B project/tools/check_repository.py`; die Tests der gemeinsamen Werkzeuge mit `python -B -m unittest discover -s project/tools -p "test_*.py"`. Alle Befehle laufen unter Windows im Repository-Stamm. Die genauen SDK-Versionen und zusätzlichen Voraussetzungen stehen in den jeweiligen Übersichten und Fachanleitungen. Alle Programme liefern eine unsignierte MSI aus dem WiX-NuGet-Paket `WixToolset.Sdk`; eine lokale WiX-Installation ist nicht nötig. MD ReadEdit verwendet für seine Prüfungen zusätzlich Python.
 
 ```powershell
-dotnet build project/ablage-lotse/installer/AblageLotse.Installer.wixproj -c Release -o build/ablage-lotse/delivery
-dotnet build project/md-readedit/installer/MDReadEdit.Installer.wixproj -c Release -o build/md-readedit/delivery
-dotnet build project/sprecherai/installer/SprecherAI.Installer.wixproj -c Release -o build/sprecherai/delivery
-dotnet build project/update-checker/installer/UpdateChecker.Installer.wixproj -c Release -o build/update-checker/delivery
-dotnet build project/brieftaube/installer/Brieftaube.Installer.wixproj -c Release -o build/brieftaube/delivery
+# Jeweils im Bereichsordner bauen, damit dessen global.json das SDK festlegt.
+Push-Location project/ablage-lotse; dotnet build installer/AblageLotse.Installer.wixproj -c Release -o ../../build/ablage-lotse/delivery; Pop-Location
+Push-Location project/md-readedit; dotnet build installer/MDReadEdit.Installer.wixproj -c Release -o ../../build/md-readedit/delivery; Pop-Location
+Push-Location project/sprecherai; dotnet build installer/SprecherAI.Installer.wixproj -c Release -o ../../build/sprecherai/delivery; Pop-Location
+Push-Location project/update-checker; dotnet build installer/UpdateChecker.Installer.wixproj -c Release -o ../../build/update-checker/delivery; Pop-Location
+Push-Location project/brieftaube; dotnet build installer/Brieftaube.Installer.wixproj -c Release -o ../../build/brieftaube/delivery; Pop-Location
 ```
 
 Die Ausgaben liegen unter `build/<bereich>/`. Die veröffentlichten Versionen wurden auf GitHub gebaut und geprüft; lokale Änderungen nach einem Versions-Tag sind davon getrennt zu beurteilen. Weiterführend: [AblageLotse](project/ablage-lotse/docs/ENTWICKLUNG.md), [SprecherAI](project/sprecherai/docs/ENTWICKLUNG.md), [UpdateChecker](project/update-checker/docs/ENTWICKLUNG.md), [Brieftaube](project/brieftaube/docs/ENTWICKLUNG.md) und [MD ReadEdit](project/md-readedit/docs/ENTWICKLUNG.md).
@@ -44,4 +45,4 @@ Releases werden nur auf GitHub gebaut und veröffentlicht. Releases-Ablage: Brie
 
 Die jeweiligen Bereichsübersichten verlinken Bedienung und Fehlerhilfe. Fehler mit Bereich, Version und nachvollziehbaren Schritten melden; keine Zugangsdaten oder persönlichen Dokumente beilegen. Änderungen mit dem Maintainer abstimmen und die relevanten lokalen Prüfungen ausführen. Der Agenteneinstieg und die Regeln stehen in [AGENTS.md](AGENTS.md) und [agent-rules.json](agent-rules.json).
 
-Für den eigenen Quellcode der fünf Programme ist derzeit keine allgemeine Lizenzfreigabe festgelegt. Enthaltene Drittanbieter behalten ihre jeweiligen Lizenzen; die Hinweise stehen in den Produktbereichen. Als Verantwortlicher ist in den bestehenden Produktangaben Alex beziehungsweise [PolaroidK](https://github.com/PolaroidK) genannt.
+Für den eigenen Quellcode der fünf Programme ist derzeit keine allgemeine Lizenzfreigabe festgelegt. Enthaltene Drittanbieter behalten ihre jeweiligen Lizenzen; die Hinweise stehen in den Produktbereichen. Verantwortlich ist Solvex ([PolaroidK](https://github.com/PolaroidK)).
