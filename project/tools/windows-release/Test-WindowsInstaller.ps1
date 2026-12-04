@@ -34,7 +34,10 @@ $work = Join-Path $repository "build/$Bereich/installer-abnahme"
 function New-Msi([string]$Version) {
     $output = Join-Path $work $Version
     # Out-Host: Die Build-Ausgabe gehört in die Konsole, nicht in den Rückgabewert der Funktion.
-    & dotnet build $installers[0].FullName -c Release --no-incremental "-p:Version=$Version" -o $output | Out-Host
+    # Im Produktordner bauen, damit dessen global.json das SDK festlegt (der Runner bringt neuere SDKs mit).
+    Push-Location $product
+    try { & dotnet build $installers[0].FullName -c Release --no-incremental "-p:Version=$Version" -o $output | Out-Host }
+    finally { Pop-Location }
     if ($LASTEXITCODE -ne 0) { throw "Der Installer $Version ließ sich nicht bauen." }
     $msi = @(Get-ChildItem -Path (Join-Path $output '*.msi') -File)
     if ($msi.Count -ne 1) { throw "Der Build $Version liefert nicht genau eine MSI." }

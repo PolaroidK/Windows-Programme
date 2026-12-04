@@ -90,7 +90,7 @@
       "files": [
         {
           "path": "project/tools/windows-release/Test-WindowsInstaller.ps1",
-          "sha256": "b8045baaea4f795858b5232172d7ba794393f73bd872c7d3ad0dba526759df16"
+          "sha256": "209fc7f62daccaff0344064ce43f338a4d00b5b3727cdfce51668ee0f2d515bd"
         },
         {
           "path": "project/tools/windows-release/Test-WindowsInstallerProbe.ps1",

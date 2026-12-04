@@ -67,8 +67,12 @@ jobs:
         run: |
           $version = $env:RELEASE_TAG -replace '^update-checker/v', ''
           $delivery = 'build/update-checker/delivery'
-          dotnet build project/update-checker/installer/UpdateChecker.Installer.wixproj -c Release --no-incremental "-p:Version=$version" -o $delivery
-          if ($LASTEXITCODE -ne 0) { throw 'Die MSI ließ sich nicht bauen.' }
+          # Im Bereichsordner bauen, damit dessen global.json das SDK festlegt.
+          Push-Location project/update-checker
+          dotnet build installer/UpdateChecker.Installer.wixproj -c Release --no-incremental "-p:Version=$version" -o (Join-Path ../.. $delivery)
+          $code = $LASTEXITCODE
+          Pop-Location
+          if ($code -ne 0) { throw 'Die MSI ließ sich nicht bauen.' }
           Get-ChildItem $delivery -File | Where-Object Extension -ne '.msi' | Remove-Item
           if (-not (Test-Path -LiteralPath "$delivery/UpdateChecker-$version.msi" -PathType Leaf)) { throw "UpdateChecker-$version.msi fehlt." }
       - name: Geprüfte Auslieferung kurzzeitig bereitstellen

@@ -70,8 +70,12 @@ jobs:
         run: |
           $version = $env:RELEASE_TAG -replace '^brieftaube/v', ''
           $delivery = 'build/brieftaube/delivery'
-          dotnet build project/brieftaube/installer/Brieftaube.Installer.wixproj -c Release --no-incremental "-p:Version=$version" "-p:GitHubClientId=$env:GITHUB_CLIENT_ID" -o $delivery
-          if ($LASTEXITCODE -ne 0) { throw 'Die MSI ließ sich nicht bauen.' }
+          # Im Bereichsordner bauen, damit dessen global.json das SDK festlegt.
+          Push-Location project/brieftaube
+          dotnet build installer/Brieftaube.Installer.wixproj -c Release --no-incremental "-p:Version=$version" "-p:GitHubClientId=$env:GITHUB_CLIENT_ID" -o (Join-Path ../.. $delivery)
+          $code = $LASTEXITCODE
+          Pop-Location
+          if ($code -ne 0) { throw 'Die MSI ließ sich nicht bauen.' }
           Get-ChildItem $delivery -File | Where-Object Extension -ne '.msi' | Remove-Item
           if (-not (Test-Path -LiteralPath "$delivery/Brieftaube-$version.msi" -PathType Leaf)) { throw "Brieftaube-$version.msi fehlt." }
       - name: Geprüfte Auslieferung kurzzeitig bereitstellen
