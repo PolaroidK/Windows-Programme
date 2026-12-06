@@ -56,7 +56,9 @@ PROJECT_DIRS = {'tools', 'docs', 'assets', 'contracts', 'gradle', 'extern'}
 SCRIPT = re.compile(r'\.(?:ps1|py|mjs|cjs|js|sh|cmd|bat)$', re.I)
 # Sammelordner für Abgelegtes; Quellbäume (src/) mit gleichnamigen Code-Paketen sind fachlicher Code.
 FORBIDDEN_DIRS = {'archive', 'old', 'backup', 'decisions', 'adr'}
-FORBIDDEN_FILE = re.compile(r'^(?:TODO|ROADMAP)(?:\.[A-Za-z]+)?$|\.zip$', re.I)
+FORBIDDEN_FILE = re.compile(r'^(?:TODO|ROADMAP)(?:\.[A-Za-z]+)?$', re.I)
+# Nur erkennbar benannte Sicherungskopien: Ein ZIP kann auch benötigter Quellcode sein.
+BACKUP_ZIP = re.compile(r'(?:^|[-_. ])(?:backup|sicherung|datensicherung|sicherheitskopie)(?:[-_. ][0-9][0-9._ -]*)?\.zip$', re.I)
 SHA_PIN = re.compile(r'@[0-9a-f]{40}(?:\s|$)')
 
 
@@ -286,8 +288,8 @@ def catalog_findings(repo):
         name = parts[-1]
         if name in ('README.md', 'AGENTS.md', 'AGENTS.override.md', RULES_FILE, '.editorconfig', 'SECURITY.md', '.gitattributes') and len(parts) > 1:
             add('not_allowed', path, f'{path}: nur im Repository-Stamm zulässig')
-        if '.github' in parts[1:-1] or (FORBIDDEN_DIRS & set(parts[:-1]) and 'src' not in parts) or FORBIDDEN_FILE.search(name):
-            add('not_allowed', path, f'{path}: nicht zulässig (zweites .github, Archiv-, Sicherungs- oder Entscheidungsordner, TODO, Roadmap oder ZIP)')
+        if '.github' in parts[1:-1] or (FORBIDDEN_DIRS & set(parts[:-1]) and 'src' not in parts) or FORBIDDEN_FILE.search(name) or BACKUP_ZIP.search(name):
+            add('not_allowed', path, f'{path}: nicht zulässig (zweites .github, Archiv-, Sicherungs- oder Entscheidungsordner, TODO, Roadmap oder ZIP-Sicherung)')
         if len(parts) == 1:
             if name not in ROOT_FILES and not (repo.profile == 'einzelrepo' and name in PRODUCT_DOCS):
                 add('repository_root', path, f'{path}: im Repository-Stamm nicht vorgesehen')

@@ -30,6 +30,8 @@ try {
     Write-File 'project/probe/testplan.json' '{"version": 1, "einheiten": {"rechnen": ["src/**"], "leer": ["leer/**"]}, "ignoriert": ["docs/**"]}'
     Write-File 'project/probe/src/Rechner.txt' 'eins'
     Write-File 'project/probe/leer/Notiz.txt' 'eins'
+    # Eine Funktion kann gleichzeitig npm- und .NET-Tests haben.
+    Write-File 'project/probe/tests/funktionen/rechnen/rechnen.test.js' '/* npm-Funktionstest */'
     Write-File 'project/probe/tests/Probe.Tests/Probe.Tests.csproj' @'
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><TargetFramework>net10.0</TargetFramework><IsPackable>false</IsPackable></PropertyGroup>
@@ -61,9 +63,11 @@ public class ProbeTests
     Assert-Stage 2 '' $true 'Kategorie Grundtest: 1 Test'
     Assert-Stage 3 'HEAD' $true 'Keine Funktionstests'
     Assert-Stage 3 $rechnen $false 'Keine Tests der Kategorie Funktion:leer'
+    Write-File 'project/probe/tests/funktionen/leer/leer.test.js' '/* nur npm-Funktionstest */'
+    Assert-Stage 3 $rechnen $true 'Kategorie Funktion:leer: 0 Test'
     Invoke-Git @('reset', '-q', '--hard', $rechnen) | Out-Null
     Assert-Stage 3 $basis $true 'Kategorie Funktion:rechnen: 1 Test'
-    Write-Host 'BESTANDEN: Grundtest, Auswahl nach Änderung, ausgewählte Einheit ohne Tests, keine Änderung.'
+    Write-Host 'BESTANDEN: Grundtest, Auswahl nach Änderung, gemischte npm- und .NET-Funktion, ausgewählte Einheit ohne Tests, keine Änderung.'
     # Negativfälle hinterlassen einen Exit-Code ungleich 0; GitHub beendet pwsh-Schritte mit $LASTEXITCODE.
     $global:LASTEXITCODE = 0
 } finally {

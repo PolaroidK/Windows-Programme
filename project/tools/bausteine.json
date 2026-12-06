@@ -24,7 +24,7 @@
         },
         {
           "path": "project/tools/dotnet-tests/Test-DotnetStufen.ps1",
-          "sha256": "1e14a287e7584af65a831a610eb7360c1bde8ffdcae0e6e8e9c792168acfb44e"
+          "sha256": "a853c113d5b9fcbdaa9c9970ce782139a62562b850fce825cc8564e9a50a80a6"
         }
       ]
     },
@@ -43,6 +43,16 @@
         {
           "path": "project/tools/kopfbild/render-header.mjs",
           "sha256": "e2ea90a56b31f908ef60e293e773771293a57d2ee463816935b978e56881103e"
+        }
+      ]
+    },
+    {
+      "name": "pruef-workflows",
+      "leading": "Apps-Normal",
+      "files": [
+        {
+          "path": ".github/workflows/repository-dotnet-check.yml",
+          "sha256": "1a5b02e063f42ab3c3b0ed6d19d94eae02885cb2606a278d15236c012cb01357"
         }
       ]
     },
@@ -80,11 +90,11 @@
       "files": [
         {
           "path": "project/tools/check_repository.py",
-          "sha256": "6634dade62bed6a2832086d864ab5ede335278cbc38a203c95013a816112ff60"
+          "sha256": "4c493e5535306dcd9121de645ffc1ca3977a7ed62ce7dedf3487b63aaf34ee30"
         },
         {
           "path": "project/tools/test_check_repository.py",
-          "sha256": "2f98f82986c7215ad7a5a48b8d6dafe31b0c373522b6542765cfab3719ffa977"
+          "sha256": "651ba828c7b224253e4cccd33002055cfd444f64a918ab07804f17ad1b5cd2ec"
         }
       ]
     },

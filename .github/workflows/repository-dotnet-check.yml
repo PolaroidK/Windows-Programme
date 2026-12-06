@@ -1,0 +1,46 @@
+name: Gemeinsame .NET-Prüfung
+# Wiederverwendbarer Prüfablauf: Stufen 1 bis 3 einer .NET-Produkteinheit über den Baustein dotnet-tests.
+# area ist der Bereich unter project/; dessen global.json legt das SDK fest. Stufe 3 wählt die
+# Funktionseinheiten aus testplan.json gegen den vorherigen Stand; ohne Vergleichsstand laufen alle.
+on:
+  workflow_call:
+    inputs:
+      area: {type: string, required: true}
+permissions:
+  contents: read
+jobs:
+  checks:
+    name: Stufen 1 bis 3
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      AREA: ${{ inputs.area }}
+      # Vergleichsstand der Testauswahl; lauter Nullen wählen alle Einheiten (neuer Branch, Release, manueller Lauf).
+      TEST_BASIS: ${{ github.event_name == 'push' && github.event.before || github.event_name == 'pull_request' && github.event.pull_request.base.sha || '0' }}
+    steps:
+      # Die Testauswahl braucht die Historie bis zum Vergleichsstand.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
+        with:
+          global-json-file: project/${{ inputs.area }}/global.json
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.14'
+      - name: Stufe 1 – Grundlagen
+        shell: pwsh
+        run: ./project/tools/dotnet-tests/Test-Stufen.ps1 -Bereich $env:AREA -Stufe 1
+      - name: Stufe 2 – Grundtest
+        shell: pwsh
+        run: ./project/tools/dotnet-tests/Test-Stufen.ps1 -Bereich $env:AREA -Stufe 2
+      - name: Stufe 3 – geänderte Funktionen
+        shell: pwsh
+        run: ./project/tools/dotnet-tests/Test-Stufen.ps1 -Bereich $env:AREA -Stufe 3
+      - name: Unveränderten Quellstand des Bereichs bestätigen
+        shell: pwsh
+        run: |
+          $changes = git status --porcelain --untracked-files=all -- "project/$env:AREA"
+          if ($LASTEXITCODE -ne 0) { throw 'Git-Status konnte nicht gelesen werden.' }
+          if ($changes) { throw "Die Prüfung hat Dateien im Bereich erzeugt oder verändert: $changes" }

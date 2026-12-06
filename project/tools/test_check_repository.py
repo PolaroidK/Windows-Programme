@@ -196,6 +196,19 @@ class StammpruefungTest(unittest.TestCase):
                                       'project/probe/src/ui/archive/Woche.kt': 'package ui.archive\n'})
         self.assertEqual(self.messages(root), [])
 
+    def test_quellarchive_sind_erlaubt_aber_benannte_zip_sicherungen_nicht(self):
+        root = self.repository(files={
+            'project/probe/licenses/sources/Audio-Quellcode.zip': 'Quellbeigabe',
+            'project/probe/licenses/sources/backup-client-source.zip': 'Quellbeigabe',
+            'project/probe/assets/Projekt-backup.zip': 'Sicherung',
+            'project/probe/assets/Datensicherung_2026.zip': 'Sicherung',
+        })
+        found = '\n'.join(self.messages(root))
+        self.assertNotIn('Audio-Quellcode.zip', found)
+        self.assertNotIn('backup-client-source.zip', found)
+        self.assertIn('Projekt-backup.zip: nicht zulässig', found)
+        self.assertIn('Datensicherung_2026.zip: nicht zulässig', found)
+
     def test_einzelrepo_nutzt_v_tags_und_die_readme_als_einstieg(self):
         self.assertEqual(self.messages(self.repository(profile='einzelrepo', tag='v1.0')), [])
 
