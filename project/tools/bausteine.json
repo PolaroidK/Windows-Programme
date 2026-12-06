@@ -20,11 +20,11 @@
       "files": [
         {
           "path": "project/tools/dotnet-tests/Test-Stufen.ps1",
-          "sha256": "1e3ba7e8e859e129eb00bcd2f3d78dbfdf5e153c5297e464151442733be708fe"
+          "sha256": "380207fb033199048b89a579e825eae841f7bfe4cb39788957fe207e181d7acf"
         },
         {
           "path": "project/tools/dotnet-tests/Test-DotnetStufen.ps1",
-          "sha256": "a853c113d5b9fcbdaa9c9970ce782139a62562b850fce825cc8564e9a50a80a6"
+          "sha256": "71d627098a0ca0cb997987125750b93a1f06075fc85342b02683eb71052d0d09"
         }
       ]
     },

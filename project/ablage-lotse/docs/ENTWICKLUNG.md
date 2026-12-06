@@ -25,7 +25,7 @@ dotnet build project/ablage-lotse/installer/AblageLotse.Installer.wixproj -c Rel
 
 `build.ps1` stellt die Pakete gesperrt wieder her und baut die Anwendung. Der zweite Befehl veröffentlicht die Anwendung mit Laufzeit und erzeugt die unsignierte MSI `build/ablage-lotse/delivery/AblageLotse-<Version>.msi`. Sie installiert für alle Benutzer nach `C:\Program Files\Solvex\AblageLotse`.
 
-Die Fachtests sind eine ausführbare Konsolenprüfung; `dotnet test` ersetzt sie nicht. Die Oberflächenprüfungen liegen getrennt in `project/ablage-lotse/tests/AblageLotse.UiTests` und werden von `capture.ps1` gestartet. Einzelaufruf der Fachtests:
+Die Fachtests sind eine ausführbare Konsolenprüfung; `dotnet test` ersetzt sie nicht. Das Vorschauwerkzeug liegt in `project/ablage-lotse/tools/AblageLotse.Preview` und wird ausdrücklich über `capture.ps1` gestartet. Einzelaufruf der Fachtests:
 
 ```powershell
 dotnet run --project project/ablage-lotse/tests/AblageLotse.Tests/AblageLotse.Tests.csproj -- build/ablage-lotse/test-data build/ablage-lotse/bin/AblageLotse.Reader/Release/net10.0-windows/win-x64/AblageLotse.Reader.exe

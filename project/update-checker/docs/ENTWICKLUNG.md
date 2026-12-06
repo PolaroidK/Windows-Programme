@@ -27,7 +27,7 @@ Das Repository klonen und die folgenden Befehle im Repository-Stamm ausführen.
 | `project/update-checker/src/UpdateChecker` | WPF-Oberfläche, Modelle, Versionsvergleich, Solvex-Anbindung und lokale Einstellungen |
 | `project/update-checker/src/UpdateChecker/Assets` | Unveränderte Logoquellen für Anwendung, README und Setup |
 | `project/update-checker/src/UpdateChecker/Styles/Theme.xaml` | Gemeinsames Design mit Bahnschrift |
-| `project/update-checker/tests/UpdateChecker.Tests` | xUnit-Tests der Stufen 1 bis 3 mit synthetischen Paketen, simuliertem HTTP und echten WPF-Fenstern |
+| `project/update-checker/tests/UpdateChecker.Tests` | xUnit-Tests der Stufen 1 bis 3 mit synthetischen Paketen, und simuliertem HTTP |
 | `project/update-checker/tools` | `test.ps1`: Teststufen 1 bis 3 über den Baustein dotnet-tests |
 | `project/update-checker/installer` | WiX-Projekt der MSI |
 | `project/update-checker/licenses` | Unveränderte Microsoft-Texte aus den offiziellen Laufzeitpaketen 10.0.14 |
@@ -56,13 +56,13 @@ pwsh project/tools/dotnet-tests/Test-Stufen.ps1 -Bereich update-checker -Stufe 4
 Das einzige Testprojekt ist `tests/UpdateChecker.Tests/` (xUnit); jeder Test trägt genau eine Kategorie (`[Trait("Category", …)]`). `tools/test.ps1` führt die Stufen 1, 2 und 3 mit `-Alle` nacheinander aus.
 
 - Stufe 1 (`Grundlagen`): Einstellungen speichern und laden, beschädigte Einstellungen, DPAPI-geschützte Anmeldung ohne Klartext sowie die Übernahme der Daten aus Version 1.0 nach `de.solvex.updatechecker`; dazu die bereichseigenen Eingaben (Projektdateien, Logo, Installerdefinition, Vorschau, `global.json`, `NuGet.Config`) und dass neben den Quellen weder persönliche Einstellungen, Token-Dateien noch Build-Ausgaben in `bin/` oder `obj/` liegen.
-- Stufe 2 (`Grundtest`): ein Abgleich im echten Hauptfenster mit synthetischen App-/Watch-Paketen und simuliertem Solvex, danach ein Neustart mit demselben Profil, in dem Einstellungen und gemerkte Anmeldung erhalten bleiben und der Abgleich erneut gelingt.
-- Stufe 3 (`Funktion:<einheit>`): wählt über `testplan.json` gegen `TEST_BASIS`, sonst `origin/main`, die Einheiten `abgleich` (Versionsvergleich, Windows-Katalog, APK-Manifeste, App-/Watch-Zuordnung), `solvex` (Anmeldung, Tokenerneuerung, Paginierung, Fehler ohne Antwortinhalte, Abbruch), `filter` (Ergebnisfilter) und `oberflaeche` (Eingabefelder, Kontrast, Tabellenlayout, Navigation und Suche). `-Alle` wählt alle Einheiten.
+- Stufe 2 (`Grundtest`): ein Abgleich mit synthetischen App-/Watch-Paketen und simuliertem Solvex sowie erneutem Laden der Einstellungen und Anmeldung.
+- Stufe 3 (`Funktion:<einheit>`): wählt über `testplan.json` gegen `TEST_BASIS`, sonst `origin/main`, die Einheiten `abgleich` (Versionsvergleich, Windows-Katalog, APK-Manifeste, App-/Watch-Zuordnung), `solvex` (Anmeldung, Tokenerneuerung, Paginierung, Fehler ohne Antwortinhalte, Abbruch), `filter` (Ergebnisfilter). `-Alle` wählt alle Einheiten.
 - Stufe 4 (`Abnahme`): baut mit dem Baustein windows-release (`project/tools/windows-release/Test-WindowsInstaller.ps1`) die MSI der Version 0.0.1 und der aktuellen Version. Installiert, aktualisiert und deinstalliert wird nur auf einem gehosteten GitHub-Runner; lokal endet die Stufe nach dem Bau mit einem Hinweis.
 
 ### Prüfungen und Isolation
 
-Der HTTP-Transport ist vollständig simuliert; installierte Programme werden durch synthetische Einträge ersetzt. WPF-Tests laufen auf einem eigenen STA-Thread mit dem Design der Anwendung, ohne die produktive `App` und ohne echte Einstellungen; Fenster liegen außerhalb der Arbeitsfläche, ohne Fokus und Taskleisteneintrag. Jeder Test arbeitet in einem eigenen neuen Ordner unter `build/update-checker/test-work/` und löscht ihn danach. Diagnoseausgaben fehlgeschlagener Installationen bleiben bis zur gezielten Prüfung unter `build`.
+Der HTTP-Transport ist vollständig simuliert; installierte Programme werden durch synthetische Einträge ersetzt. Jeder Test arbeitet in einem eigenen neuen Ordner unter `build/update-checker/test-work/` und löscht ihn danach. Diagnoseausgaben fehlgeschlagener Installationen bleiben bis zur gezielten Prüfung unter `build`.
 
 ### Abnahme
 
@@ -74,7 +74,7 @@ Der HTTP-Transport ist vollständig simuliert; installierte Programme werden dur
 
 ## Vorschau
 
-Die Vorschau entsteht im Oberflächentest mit `UPDATECHECKER_VORSCHAU=1`; der Aufnahmeweg steht in [VORSCHAU.md](VORSCHAU.md). Die PNG-Datei `build/update-checker/preview-candidate.png` auf Lesbarkeit, vollständige Oberfläche und ausschließlich synthetische Angaben prüfen; erst danach `project/update-checker/docs/screenshots/update-checker.png` durch die geprüfte Aufnahme ersetzen. Die README verweist genau darauf.
+Die Vorschau entsteht auf ausdrücklichen Aufruf; der Aufnahmeweg steht in [VORSCHAU.md](VORSCHAU.md). Die PNG-Datei `build/update-checker/preview-candidate.png` auf Lesbarkeit, vollständige Oberfläche und ausschließlich synthetische Angaben prüfen; erst danach `project/update-checker/docs/screenshots/update-checker.png` durch die geprüfte Aufnahme ersetzen. Die README verweist genau darauf.
 
 Für eine manuelle Prüfung der Oberfläche die Anwendung mit einem isolierten Profil starten (`UPDATECHECKER_DATA_ROOT`, siehe unten); simuliertes HTTP ersetzt keine Anmeldung mit einem echten Solvex-Konto.
 

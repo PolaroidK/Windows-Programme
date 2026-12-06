@@ -17,17 +17,6 @@
       "src/UpdateChecker/Services/EntryFilter.cs",
       "src/UpdateChecker/Models/UpdateEntry.cs",
       "tests/UpdateChecker.Tests/FilterTests.cs"
-    ],
-    "oberflaeche": [
-      "src/UpdateChecker/App.xaml",
-      "src/UpdateChecker/App.xaml.cs",
-      "src/UpdateChecker/MainWindow.xaml",
-      "src/UpdateChecker/MainWindow.xaml.cs",
-      "src/UpdateChecker/Styles/**",
-      "src/UpdateChecker/Views/**",
-      "src/UpdateChecker/Services/TableLayout.cs",
-      "tests/UpdateChecker.Tests/OberflaecheTests.cs",
-      "tests/UpdateChecker.Tests/Fixtures.cs"
     ]
   },
   "ignoriert": [

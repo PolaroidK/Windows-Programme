@@ -1,5 +1,4 @@
 using System.Runtime.ExceptionServices;
-using System.Windows;
 using ICSharpCode.AvalonEdit;
 using Xunit;
 
@@ -26,7 +25,7 @@ public sealed class MarkdownEditorTests
         {
             var editor = new TextEditor { Text = zeile };
             editor.CaretOffset = zeile.Length;
-            Assert.True(new MarkdownEditorCommands(editor, new Window(), () => false).ContinueBlock());
+            Assert.True(new MarkdownEditorCommands(editor, null!, () => false).ContinueBlock());
             return editor.Text;
         });
         Assert.Equal(erwartet, ergebnis);

@@ -70,7 +70,7 @@ foreach ($project in $projects) {
     & dotnet build $project.FullName -c Release
     if ($LASTEXITCODE -ne 0) { throw "Build von $($project.Name) ist fehlgeschlagen." }
 }
-foreach ($category in $categories) { Invoke-Category $category.Name $category.Required }
 if ($Stufe -eq 4 -and (Test-Path -Path (Join-Path $product 'installer/*.wixproj'))) {
     & (Join-Path $PSScriptRoot '../windows-release/Test-WindowsInstaller.ps1') -Bereich $Bereich
 }
+foreach ($category in $categories) { Invoke-Category $category.Name $category.Required }

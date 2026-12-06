@@ -1,11 +1,11 @@
-# Erzeugt die Vorschaubilder unter build/ablage-lotse/screenshots/ aus den Ansichtsprüfungen der Oberflächentests.
+# Erzeugt die Vorschaubilder unter build/ablage-lotse/screenshots/ aus dem Vorschauwerkzeug.
 $ErrorActionPreference = 'Stop'
 $appRoot = (Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
 $target = Join-Path $appRoot 'build/ablage-lotse/screenshots'
 $env:ABLAGELOTSE_VORSCHAU = $target
 try {
-    & dotnet test (Join-Path $PSScriptRoot '../tests/AblageLotse.UiTests/AblageLotse.UiTests.csproj') -c Release --filter 'FullyQualifiedName~AblageLotse.UiTests.OberflaechenTests.Ansicht'
-    if ($LASTEXITCODE -ne 0) { throw 'Ansichtsprüfung fehlgeschlagen.' }
+    & dotnet run --project (Join-Path $PSScriptRoot 'AblageLotse.Preview/AblageLotse.Preview.csproj') -c Release -- --vorschau
+    if ($LASTEXITCODE -ne 0) { throw 'Vorschau fehlgeschlagen.' }
 }
 finally { Remove-Item Env:ABLAGELOTSE_VORSCHAU -ErrorAction SilentlyContinue }
 Write-Host "Vorschaubilder erstellt: $target"

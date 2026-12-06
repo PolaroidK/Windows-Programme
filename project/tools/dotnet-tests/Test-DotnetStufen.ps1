@@ -48,6 +48,7 @@ public class ProbeTests
 {
     [Fact, Trait("Category", "Grundtest")] public void Startet() => Assert.Equal(2, 1 + 1);
     [Fact, Trait("Category", "Funktion:rechnen")] public void Rechnet() => Assert.Equal(6, 2 * 3);
+    [Fact, Trait("Category", "Abnahme")] public void VerwendetGebautenInstaller() => Assert.True(System.IO.File.Exists(System.Environment.GetEnvironmentVariable("INSTALLER_MARKER")));
 }
 '@
     & git init -q $repo
@@ -67,10 +68,15 @@ public class ProbeTests
     Assert-Stage 3 $rechnen $true 'Kategorie Funktion:leer: 0 Test'
     Invoke-Git @('reset', '-q', '--hard', $rechnen) | Out-Null
     Assert-Stage 3 $basis $true 'Kategorie Funktion:rechnen: 1 Test'
-    Write-Host 'BESTANDEN: Grundtest, Auswahl nach Änderung, gemischte npm- und .NET-Funktion, ausgewählte Einheit ohne Tests, keine Änderung.'
+    Write-File 'project/probe/installer/probe.wixproj' '<Project />'
+    Write-File 'project/tools/windows-release/Test-WindowsInstaller.ps1' 'param([string]$Bereich) Set-Content -LiteralPath $env:INSTALLER_MARKER -Value $Bereich'
+    $env:INSTALLER_MARKER = Join-Path $run 'installer-marker.txt'
+    Assert-Stage 4 '' $true 'Kategorie Abnahme: 1 Test'
+    Write-Host 'BESTANDEN: Grundtest, Funktionsauswahl und Installer vor der Abnahme.'
     # Negativfälle hinterlassen einen Exit-Code ungleich 0; GitHub beendet pwsh-Schritte mit $LASTEXITCODE.
     $global:LASTEXITCODE = 0
 } finally {
     Remove-Item Env:\TEST_BASIS -ErrorAction SilentlyContinue
+    Remove-Item Env:\INSTALLER_MARKER -ErrorAction SilentlyContinue
     if (Test-Path -LiteralPath $run) { Remove-Item -LiteralPath $run -Recurse -Force }
 }

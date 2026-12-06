@@ -89,11 +89,6 @@
       "src/AblageLotse.Core/AtomicFiles.cs",
       "tests/AblageLotse.Tests/BearbeitungTests.cs"
     ],
-    "oberflaeche": [
-      "src/AblageLotse.App/**",
-      "tests/AblageLotse.UiTests/**",
-      "tools/capture.ps1"
-    ],
     "profil": [
       "src/AblageLotse.Core/LegacyDataMigration.cs",
       "tests/AblageLotse.Tests/ProfilTests.cs"

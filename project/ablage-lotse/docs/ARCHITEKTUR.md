@@ -6,7 +6,7 @@ Der Bereich AblageLotse enthält ausschließlich Programmquellen unter `project/
 
 Der gewählte Archivpfad bleibt in den vorhandenen AppData-Einstellungen erhalten. `ArchiveRepository` und `GitService` verwenden den separat verbundenen Datenklon; dessen GitHub-Anmeldung, Remote und Archivdateien werden nicht in das Programm-Repository übertragen. Die Erkennung eines Programm-Repositorys anhand der beiden eigenen Projektdateien verhindert, dass der Softwareklon bei der automatischen Suche oder über „Ordner verbinden“ versehentlich zur Datenquelle wird. Einstellungen, Regelkennungen und der vom Archivpfad abgeleitete Profilschlüssel bleiben unverändert.
 
-`src/AblageLotse.Core` enthält Dateimodell, Formatkennung, begrenzte Dokumentleser, fachliche Sortierregeln, Dateivorgänge, Ordnerüberwachung und Git-Aufrufe. `src/AblageLotse.App` enthält die native WPF-Oberfläche, die persönlichen Einstellungen . `src/AblageLotse.Reader` ist der fensterlose Dokumentleser. `tests/AblageLotse.UiTests` prüft die echte Oberfläche unsichtbar; Prüfcode ist kein Bestandteil der Anwendung. `tests/AblageLotse.Tests` ist ein selbstständiger ausführbarer Fachtest; `dotnet test` ersetzt seinen Aufruf nicht.
+`src/AblageLotse.Core` enthält Dateimodell, Formatkennung, begrenzte Dokumentleser, fachliche Sortierregeln, Dateivorgänge, Ordnerüberwachung und Git-Aufrufe. `src/AblageLotse.App` enthält die native WPF-Oberfläche, die persönlichen Einstellungen . `src/AblageLotse.Reader` ist der fensterlose Dokumentleser. `tools/AblageLotse.Preview` erstellt bei ausdrücklichem Aufruf isolierte Vorschauen der Oberfläche. `tests/AblageLotse.Tests` ist ein selbstständiger ausführbarer Fachtest; `dotnet test` ersetzt seinen Aufruf nicht.
 
 ## Verantwortlichkeiten der Oberfläche
 
