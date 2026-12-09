@@ -82,6 +82,10 @@ Alle Tests laufen gegen die simulierte API; sie verwenden kein echtes Token und 
 - [ ] Nach einer Windows-Anmeldung startet Brieftaube unsichtbar im Infobereich; Benachrichtigungen erscheinen unter „Brieftaube“.
 - [ ] Deinstallation entfernt Programm, Startmenüeintrag und Autostart; Ablage und Einstellungen bleiben erhalten.
 
+## Vorschau
+
+Die Vorschau entsteht auf ausdrücklichen Aufruf; der Aufnahmeweg steht in [VORSCHAU.md](VORSCHAU.md). Die PNG-Datei `build/brieftaube/preview-candidate.png` auf Lesbarkeit, vollständige Oberfläche und ausschließlich synthetische Angaben prüfen; erst danach `project/brieftaube/docs/screenshots/brieftaube-hauptfenster.png` durch die geprüfte Aufnahme ersetzen. README und Überblick verweisen genau darauf.
+
 ## Version und Release
 
 1. `<Version>` in `Directory.Build.props` erhöhen, `CHANGELOG.md` ergänzen und die erste Zeile von `docs/RELEASE_NOTES.md` auf „Brieftaube <Version>“ setzen.

@@ -16,7 +16,7 @@ SprecherAI ist ein Windows-Sprachstudio für die ElevenLabs-API. Stimmen werden 
 
 [Aufnahmeweg](docs/VORSCHAU.md)
 
-![SprecherAI mit Stimmenfilter, Namenssuche, synthetischer Aufnahme und Audiodauer](docs/screenshots/sprecherai-beispielprofil.png)
+<p align="center"><img src="docs/screenshots/sprecherai-beispielprofil.png" alt="SprecherAI mit Stimmenfilter, Namenssuche, synthetischer Aufnahme und Audiodauer" width="640"></p>
 
 *Die Ansicht nutzt ausschließlich synthetische Beispieldaten. Es wird keine echte ElevenLabs-Anfrage gesendet.*
 
@@ -42,7 +42,7 @@ SprecherAI ist ein Windows-Sprachstudio für die ElevenLabs-API. Stimmen werden 
 
 *Das Starter-Release 1.0 enthält auch das Beitragsfenster, die Jingle-Bibliothek und die erweiterten Textgrenzen.*
 
-![Separates Beitragsfenster mit Intro, Nachrichten und Outro](docs/screenshots/sprecherai-beitrag.png)
+<p align="center"><img src="docs/screenshots/sprecherai-beitrag.png" alt="Separates Beitragsfenster mit Intro, Nachrichten und Outro" width="640"></p>
 
 ## Voraussetzungen und Installation
 

@@ -2,13 +2,13 @@
   "schema_version": 1,
   "standard_source": {
     "file_name": "Standards für Github.json",
-    "version": 17,
-    "sha256": "c70eca9484cbee39fcd8e19fb0036e36a92545d96e7a4dd8d9e6ce352df0f3e9",
-    "common_standard_sha256": "948a460d2062d2472ed30e8fb10f99aebbc89f4c614a06ce5996ff843842e0ab"
+    "version": 18,
+    "sha256": "cd448971056c195852d6a588f6ac124258264a7cbbb06d8904074066adc4b748",
+    "common_standard_sha256": "fbad476871165aae0e61a40083103b0443e412e8ddd4a81e2fecee899c69b311"
   },
   "common_standard": {
     "name": "Verbindlicher vollständiger Repository-, Projekt-, Qualitäts-, Pflege- und Auslieferungsstandard",
-    "version": 17,
+    "version": 18,
     "binding_framework": "Dieser Standard definiert den verbindlichen vollständigen Grundaufbau und die Arbeitsweise für alle beauftragten Repository-Arten, bestehende wie künftige Technologien und deren Kombinationen. Bei jeder Repository-Neuerstellung wird er einmalig vollständig in die lokale agent-rules.json übernommen; die einzige AGENTS.md im Stamm weist ausdrücklich deren Lesen im festgelegten Umfang und Befolgen an. Danach sind alle Regeln lokal verfügbar und werden bei jeder Planung, Prüfung, Änderung und jedem Abschluss angewandt. Die zentrale Quelldatei wird nicht bei jeder Arbeit erneut benötigt oder automatisch synchronisiert. Spätere Standardübernahmen in bestehende Repositories erfolgen auf entsprechenden Auftrag. Ausdrückliche Nutzerentscheidungen, Auftragsgrenzen, bestätigte Projekt-, Sicherheits-, Versions- und Auslieferungsverträge sowie begründete Abweichungen bleiben maßgeblich. Vereinbare projektspezifische Regeln werden in der lokalen JSON erhalten. Bei einem reinen Prüfauftrag wird die Einhaltung geprüft, ohne Dateien zu ändern. Der Standard allein beauftragt keine Commits, Pushes, Veröffentlichungen oder produktiven Bereitstellungen.",
     "prompt": {
       "task": "Erstelle, prüfe oder pflege das Repository im beauftragten Umfang nach diesem vollständigen Standard. Er dient nicht nur einer README-Überarbeitung, sondern bestimmt Repository-Aufbau, Agentenanweisungen, Dokumentation, Ressourcen, Codequalität, Konfiguration, Abhängigkeiten, Sicherheit, Daten, CI, Auslieferung und lokale sowie versionierte Ordnung. Wende die gemeinsamen Pflichten immer und die Technologie- und Fähigkeitsprofile nach tatsächlicher Relevanz an. Stimme alle Dateien, Verweise, Build-, Start-, Prüf- und Auslieferungswege aufeinander und auf den tatsächlichen Code ab. Bei einem reinen Prüfauftrag liefere Befunde und passende Korrekturen, ohne Dateien zu ändern. Neue Produktfunktionen oder Veröffentlichungen benötigen einen entsprechenden Auftrag.",
@@ -169,7 +169,20 @@
               "Jeder Bereich besitzt genau einen Bereichsüberblick mit einheitlicher Leserführung. Logo, Produktname als einzige Hauptüberschrift, passende Badges einschließlich des CI-Statusbadges eines Workflows des Bereichs und ein bis drei Sätze mit Rückverweis auf die README im Stamm stehen am Anfang.",
               "Danach folgen, soweit zutreffend, in dieser Reihenfolge und mit diesen Überschriften: Vorschau; Funktionen; Voraussetzungen und Installation; Erste Schritte; Konfiguration und Daten; Entwicklung; Hilfe und Mitwirken; Lizenz und Verantwortliche. Nicht zutreffende Abschnitte entfallen; besondere Inhalte stehen als Unterabschnitt im passenden Abschnitt.",
               "Bestehende Überblicke werden auf Auftrag oder bei einer ohnehin beauftragten inhaltlichen Überarbeitung angeglichen; dabei werden Inhalte nur umgeordnet, nicht erfunden. Bis dahin ist die abweichende Gliederung eine benannte Abweichung.",
-              "Eine Produkteinheit mit Store-Auslieferung führt anstelle von „Funktionen“ den Abschnitt „Beschreibung“. Er ist die einzige Quelle der Store-Beschreibung, die der Baustein android-store-inhalte beim Build in das Paket übernimmt; er steht deshalb nicht als Abweichung in den Regeln."
+              "Eine Produkteinheit mit Store-Auslieferung führt anstelle von „Funktionen“ den Abschnitt „Beschreibung“. Er ist die einzige Quelle der Store-Beschreibung, die der Baustein android-store-inhalte beim Build in das Paket übernimmt; er steht deshalb nicht als Abweichung in den Regeln.",
+              "Vorschaubilder und Logo folgen readme.preview_images."
+            ]
+          },
+          "root_readme": {
+            "path": "README.md",
+            "rules": [
+              "Die README im Stamm hat in allen Monorepos denselben Aufbau, damit die Repositories auf GitHub gleich aussehen. Sie beginnt in dieser Reihenfolge mit: dem Kopfbild als erstem Element genau in der Form <p align=\"center\"><img src=\"project/assets/header.png\" alt=\"…\" width=\"100%\"></p>; dem Repository-Namen als einziger Hauptüberschrift in Markdown (# Name); ein bis drei Sätzen zu Zweck und Zielgruppe; einer Zeile Badges.",
+              "Die Badges im Stamm nennen nur Plattformen und Techniken der Bereiche als shields.io-Badges. Produktversionen stehen in der Produkttabelle, CI-Statusbadges im Bereichsüberblick; Anzahlen, Sichtbarkeit und dekorative Angaben entfallen.",
+              "Danach folgen genau diese Hauptabschnitte in dieser Reihenfolge: Produkte; Zusammenspiel (nur bei Kopplungen zwischen Bereichen oder gemeinsamen Daten); Entwickeln und prüfen; Hilfe, Mitwirken und Lizenz. Weitere Hauptabschnitte gibt es nicht; besondere Inhalte stehen als Absatz im passenden Abschnitt.",
+              "„Produkte“ beginnt mit einer Tabelle mit genau den Spalten „Produkt | Zweck | Version und Download“ und einer Zeile je Bereich: Produktname als Verweis auf den Bereichsüberblick, Zweck und Zielgruppe in einem Satz, aktuelle Version als Verweis auf ihren Release beziehungsweise der Zugang oder „noch nicht veröffentlicht“. Gemeinsame Hinweise zu Zugang, Signatur oder Installation stehen in höchstens einem Absatz unter der Tabelle.",
+              "Danach folgt je Bereich in der Reihenfolge der Tabelle ein Unterabschnitt ### <Produktname> mit genau einem aktuellen Vorschaubild aus project/<bereich>/docs/screenshots/ nach readme.preview_images in einem zentrierten Absatz; ein Logo ersetzt die Vorschau nicht, darunter ein bis drei Sätze zu Nutzen und Bedienung und ein Verweis auf den Bereichsüberblick. Installation, Funktionslisten und Entwicklerbefehle einzelner Bereiche stehen im Bereichsüberblick, nicht in der README.",
+              "„Entwickeln und prüfen“ nennt die gemeinsamen Voraussetzungen und den Aufruf der Stammprüfung und verweist auf die Entwicklungsanleitungen. „Hilfe, Mitwirken und Lizenz“ nennt den Meldeweg für Fehler, SECURITY.md, sofern vorhanden, die Regel für Beiträge sowie Lizenz und Verantwortliche.",
+              "Die Stammprüfung prüft Kopf, Hauptabschnitte, Produkttabelle, Unterabschnitte und Bildgrößen; Codeblöcke zählen dabei nicht als Überschriften."
             ]
           },
           "outputs": [
@@ -218,7 +231,7 @@
             "Die Regeldatei enthält aktuelle Projektverträge und bestätigte Entscheidungen. Erledigte datierte Einzelaufträge, Starter- und Veröffentlichungsabläufe sowie überholte Versions-, Pfad- und Tagangaben werden bei einer beauftragten Regelpflege entfernt oder auf den weiterhin gültigen Vertrag verdichtet; ihre Nachvollziehbarkeit bleibt über Git-Historie, Changelog oder Release-Notizen erhalten.",
             "Die einzige README im Stamm zeigt je Bereich knapp Zweck, Einstiegsdokument, aktuelle Version mit Download beziehungsweise Zugang sowie notwendige Kopplungen an andere Bereiche. Download-Links zeigen auf den Release der aktuellen Version.",
             "Agentenregeln stehen ausschließlich in der Regeldatei. Die README und Fachdokumente beschreiben Nutzung und Technik, legen aber keine verbindlichen Agentenregeln fest, auf die die Regeldatei nur verweist.",
-            "Die README bleibt ein knapper gemeinsamer Einstieg: Kopfbild oder Logo, Zweck, Bereichstabelle mit aktueller Version, Zugang und Verweis auf jeden Bereichsüberblick, gemeinsame Voraussetzungen, Prüfwege und Hilfe. Ausführliche Vorschau, Funktionen, Installation und Bedienung stehen im Bereichsüberblick nach area_overview; jeder nutzungs- oder veröffentlichungsbereite Bereich zeigt dort seine eigene aktuelle Vorschau. required_order gilt sinngemäß je Bereich."
+            "Die README bleibt ein knapper gemeinsamer Einstieg mit dem festen Aufbau nach root_readme. Ausführliche Vorschau, Funktionen, Installation und Bedienung stehen im Bereichsüberblick nach area_overview; jeder nutzungs- oder veröffentlichungsbereite Bereich zeigt dort seine eigene aktuelle Vorschau. required_order gilt sinngemäß je Bereich."
           ],
           "verification": [
             "Prüfe bei Neuerstellung, Regelpflege und strukturellen Änderungen: eindeutige Bereichsnamen und -wurzeln, Übereinstimmung von Tagpräfix, build/<bereich>/, Workflow-Zuordnung und area_rules-scope, aktuelle Versionsangaben je Bereich gegenüber Code, Tags und README sowie das Fehlen von Backend-Kopien außerhalb der führenden Quelle.",
@@ -339,6 +352,11 @@
           "Bei mehreren Komponenten: knappe Einstiege und notwendige Kopplungen je tatsächlicher Komponente.",
           "Entwickler-Setup und tatsächlich vorhandene Build-, Start- und Prüfwege, soweit für die Zielgruppe sinnvoll; umfangreiche Details verlinken.",
           "Hilfe und weiterführende Dokumentation, Mitwirken sowie geklärte Lizenz und Verantwortliche, soweit vorhanden und relevant. Keine leeren Pflichtüberschriften oder erfundenen Supportwege."
+        ],
+        "preview_images": [
+          "Bilder im Text von README und Bereichsüberblick werden als HTML-Element <img src=\"…\" alt=\"…\" width=\"…\"> mit fester Breite in Pixeln eingebunden, nie als Markdown-Bild, damit GitHub sie nicht auf die volle Seitenbreite vergrößert. Ausnahme ist nur das Kopfbild der README mit width=\"100%\".",
+          "Hochformatige und quadratische Bilder wie Handy- und Uhransichten oder Logos erhalten höchstens 260 Pixel, Vorschaubilder in der Regel 240. Querformatige Bilder wie Desktop- und Webansichten erhalten höchstens 640 Pixel, in der Regel 640. Mehrere Hochformatbilder stehen nebeneinander in einem zentrierten Absatz.",
+          "Die Stammprüfung liest die Maße der Bilddatei und meldet fehlende oder zu große Breiten sowie lokale Markdown-Bilder."
         ]
       },
       "project_directory_standard": {
@@ -1399,6 +1417,14 @@
           "Baustein android-store-inhalte: der Abschnitt „Noch nicht veröffentlicht“ im CHANGELOG wird übersprungen, Store-Bilder liegen fest unter docs/screenshots/store/ (Uhr: store/wear/).",
           "Baustein pruef-workflows enthält .github/workflows/repository-dotnet-check.yml (Teststufen 1 bis 3 für .NET-Bereiche über workflow_call).",
           "Baustein android-release sucht die Signiersicherung standardmäßig unter .local/signing/; funktionstests.gradle verträgt Module mit nur Funktionstests unter Gradle 9."
+        ]
+      },
+      {
+        "version": 18,
+        "date": "2026-12-09",
+        "changes": [
+          "Profil monorepo: fester Aufbau der Stamm-README (root_readme) mit Kopfbild, Badges nur für Plattformen und Techniken, Produkttabelle „Produkt | Zweck | Version und Download“, einem Unterabschnitt mit Vorschaubild je Bereich und festen Hauptabschnitten.",
+          "readme.preview_images: Bilder in README und Bereichsüberblick als <img> mit fester Breite, Hochformat höchstens 260, Querformat höchstens 640 Pixel; die Stammprüfung prüft das."
         ]
       }
     ],

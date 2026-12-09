@@ -2,11 +2,25 @@
   <PropertyGroup>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
+    <!-- Ausführbar wie bei UpdateChecker: der Schalter vorschau rendert das echte Hauptfenster mit synthetischen Daten. -->
+    <OutputType>Exe</OutputType>
+    <GenerateProgramFile>false</GenerateProgramFile>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- Die App ist eigenständig für win-x64 gebaut; die Tests laufen framework-abhängig gegen ihre Assembly. -->
+    <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
   </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Using Include="System.IO" />
+    <Using Include="System.Net.Http" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
     <ProjectReference Include="..\..\src\Brieftaube.Core\Brieftaube.Core.csproj" />
+    <ProjectReference Include="..\..\src\Brieftaube.App\Brieftaube.App.csproj" />
   </ItemGroup>
 </Project>

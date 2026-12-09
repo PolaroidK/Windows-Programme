@@ -22,7 +22,7 @@ public partial class App : System.Windows.Application
     private readonly CancellationTokenSource _stopping = new();
     private bool _syncing;
 
-    public AppServices Services { get; private set; } = null!;
+    public AppServices Services { get; internal set; } = null!;
     public SyncReport? LastReport { get; private set; }
     public event EventHandler? StateChanged;
 

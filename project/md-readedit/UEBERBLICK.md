@@ -17,9 +17,9 @@ Die folgenden JSON-Verbesserungen und die JSON-Vorschau zeigen den noch nicht ve
 
 [Aufnahmeweg](docs/VORSCHAU.md)
 
-![Die MD-ReadEdit-Leseansicht zeigt eine synthetische Markdown-Beispielnotiz mit Aufgabenliste und Tabelle.](docs/screenshots/md-readedit-leseansicht.png)
+<p align="center"><img src="docs/screenshots/md-readedit-leseansicht.png" alt="Die MD-ReadEdit-Leseansicht zeigt eine synthetische Markdown-Beispielnotiz mit Aufgabenliste und Tabelle." width="640"></p>
 
-![JSON-Leseansicht mit synthetischem Titel, Feldern und einer geöffneten Liste](docs/screenshots/md-readedit-json.png)
+<p align="center"><img src="docs/screenshots/md-readedit-json.png" alt="JSON-Leseansicht mit synthetischem Titel, Feldern und einer geöffneten Liste" width="640"></p>
 
 **Version 1.1**
 

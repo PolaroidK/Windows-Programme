@@ -18,7 +18,7 @@ Das Programm-Repository liegt lokal und privat auf GitHub vor. Es übernimmt kei
 
 [Aufnahmeweg](docs/VORSCHAU.md)
 
-![Themenübersicht mit synthetischen Beispieldaten](docs/screenshots/ablagelotse-overview.png)
+<p align="center"><img src="docs/screenshots/ablagelotse-overview.png" alt="Themenübersicht mit synthetischen Beispieldaten" width="640"></p>
 
 ## Funktionen
 
@@ -71,7 +71,7 @@ Originale werden bytegleich kopiert und bleiben am Quellort. Identische Inhalte 
 
 Im Rechtsklickmenü bleiben **Neuer Ordner …**, **Umbenennen …**, Öffnen, Zuordnen, Vorschau, Kopieren und Explorer erreichbar. Nicht passende Aktionen sind deaktiviert. Bei einem Ordner heißt die Anlage **Neuer Unterordner …** und schlägt diesen als Ziel vor. In der Übersicht heißt die direkte Rechtsklickaktion **Neue Ablage erstellen**. Sie fragt nur nach dem Namen und legt die Ablage unmittelbar neben den vorhandenen Themen an. Auch beim Rechtsklick auf ein vorhandenes Thema bleibt diese Aktion verfügbar; **Neuer Unterordner …** legt weiterhin darin einen Unterordner an. Der Button in der Übersicht heißt entsprechend **Neue Ablage …**. Eingang und Archiv behalten ihre Namen.
 
-![Neue Ablage mit einem einzigen Namensfeld, ohne Zielauswahl](docs/screenshots/ablagelotse-new-collection.png)
+<p align="center"><img src="docs/screenshots/ablagelotse-new-collection.png" alt="Neue Ablage mit einem einzigen Namensfeld, ohne Zielauswahl" width="640"></p>
 
 Umbenennen erhält Inhalte und führt README-Verweise, gemerkte Zielordner und Verlaufspfade mit. Vorhandene Ziele werden nicht überschrieben. Reine Änderungen der Großschreibung werden mit einem Hinweis abgewiesen. Internes Drag-and-drop verschiebt Dateien und Unterordner einschließlich Unterbaum; Ziele werden kupferfarben hervorgehoben. Mehrfachauswahl mit Strg oder Umschalt ist möglich. Ordner werden nicht zusammengeführt und Hauptthemen nicht ineinander verschoben.
 
@@ -83,7 +83,7 @@ Die wiederhergestellte Ablage wird unmittelbar in der Übersicht ausgewählt; ih
 
 Für ältere Löschungen fehlen diese Angaben zum früheren Aktivzustand. Falls passende ausgeschaltete Zuordnungen vorhanden sind, bietet der Dialog deshalb **Zusätzlich … zuvor deaktivierte oder ältere Zuordnungen aktivieren** an. Diese Zusatzoption ist zunächst ausgeschaltet. Sie erlaubt auch die ausdrückliche Reaktivierung einer bereits zuvor ausgeschalteten Zuordnung. Die automatische Reaktivierung benötigt die Wiederherstellung in der App; bei Wiederherstellung über den Windows-Papierkorb lassen sich die Zuordnungen unter **Gemerkte Zuordnungen** aktivieren. Löschen und Wiederherstellen bleiben zunächst lokal; **Abgleichen** überträgt den gewählten Stand.
 
-![Gelöschte Ablagen direkt auswählen und unter dem bisherigen oder einem anderen Namen wiederherstellen](docs/screenshots/ablagelotse-restore-collection.png)
+<p align="center"><img src="docs/screenshots/ablagelotse-restore-collection.png" alt="Gelöschte Ablagen direkt auswählen und unter dem bisherigen oder einem anderen Namen wiederherstellen" width="640"></p>
 
 **Als Kopie verwenden …** funktioniert für jede einzelne Datei. Der Speicherdialog wählt Namen und Ziel, ohne vorhandene Dateien zu überschreiben. **Kopie öffnen** öffnet erst auf bewussten Klick. Leere selbst angelegte Ordner erhalten die interne, in der App unsichtbare Datei `.ablagelotse-folder`, die unter Windows ausgeblendet wird. Die globale Explorer-Einstellung bleibt unverändert.
 

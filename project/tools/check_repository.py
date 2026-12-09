@@ -2,7 +2,7 @@
 
 Prüft nach common_standard: Einstieg und Regeldatei samt Gliederung und benannten
 Abweichungen, Bereiche, Dateikatalog, Dokumentnamen, Bereichsüberblicke, Versionen und
-Tags, README- und Markdown-Verweise, Workflow-Katalog und Bausteingleichheit. Alle
+Tags, Aufbau und Bilder der README, Markdown-Verweise, Workflow-Katalog und Bausteingleichheit. Alle
 Projektangaben stammen aus agent-rules.json und dem versionierten Bestand.
 
 Ein Befund entfällt, wenn eine benannte Abweichung (repositoryweit oder im area_rules-
@@ -20,6 +20,7 @@ import hashlib
 import importlib.util
 import json
 import re
+import struct
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -40,6 +41,10 @@ SYNONYM_DOCS = {'BUILD.md', 'DEVELOPMENT.md', 'USAGE.md', 'VERWENDUNG.md', 'PREV
 DEVELOPMENT_ORDER = ['Voraussetzungen', 'Einrichtung', 'Aufbau', 'Bauen', 'Prüfen', 'Vorschau', 'Version und Release', 'CI']
 OVERVIEW_ORDER = ['Vorschau', 'Funktionen', 'Voraussetzungen und Installation', 'Erste Schritte',
                   'Konfiguration und Daten', 'Entwicklung', 'Hilfe und Mitwirken', 'Lizenz und Verantwortliche']
+README_SECTIONS = ['Produkte', 'Zusammenspiel', 'Entwickeln und prüfen', 'Hilfe, Mitwirken und Lizenz']
+README_HEADER = re.compile(r'^<p align="center"><img src="project/assets/header\.png" alt="[^"]+" width="100%"></p>$')
+README_TABLE = ['Produkt', 'Zweck', 'Version und Download']
+PORTRAIT_MAX, LANDSCAPE_MAX = 260, 640
 MONTHS = 'Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember'
 CHANGELOG_HEADING = re.compile(
     r'^## (?:Noch nicht veröffentlicht|Version [0-9][0-9A-Za-z.\-+]* – [1-9][0-9]?\. (?:' + MONTHS + r') [0-9]{4})(?: – .+)?$')
@@ -465,6 +470,7 @@ def overview_findings(repo, unit, path):
         out.append(Finding(('workflow_catalog', 'names'), path, f'{path}: CI-Statusbadge von {unit}-check.yml fehlt'))
     if '../../README.md' not in text:
         out.append(Finding(('area_overview',), path, f'{path}: Rückverweis auf die README fehlt'))
+    out.extend(image_findings(repo, path))
     headings = [h for h in re.findall(r'^## (.+)$', text, re.M)]
     order = [OVERVIEW_ORDER.index('Funktionen' if h == 'Beschreibung' else h) for h in headings if h in OVERVIEW_ORDER or h == 'Beschreibung']
     unknown = [h for h in headings if h not in OVERVIEW_ORDER and h != 'Beschreibung']
@@ -514,6 +520,125 @@ def readme_findings(repo, tags):
         tag = (f'{unit}/v{version}' if repo.profile == 'monorepo' else f'v{version}') if version else None
         if tag in tags and f'releases/tag/{tag}' not in text:
             out.append(Finding(('rules_and_documentation',), 'README.md', f'README.md: Download der aktuellen Version {tag} fehlt'))
+    if repo.profile == 'monorepo':
+        out.extend(root_readme_findings(repo))
+    out.extend(image_findings(repo, 'README.md', header_allowed=True))
+    return out
+
+
+def without_code(text):
+    """Text ohne Inhalt eingezäunter Codeblöcke; die Zeilenzahl bleibt erhalten."""
+    return re.sub(r'^(```|~~~).*?^\1[^\n]*$', lambda m: '\n' * m.group(0).count('\n'), text, flags=re.M | re.S)
+
+
+def image_size(path):
+    """Breite und Höhe einer PNG-, GIF-, WebP- oder JPEG-Datei, sonst None."""
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return None
+    if data[:8] == b'\x89PNG\r\n\x1a\n':
+        return struct.unpack('>II', data[16:24])
+    if data[:6] in (b'GIF87a', b'GIF89a'):
+        return struct.unpack('<HH', data[6:10])
+    if data[:4] == b'RIFF' and data[8:12] == b'WEBP':
+        chunk = data[12:16]
+        if chunk == b'VP8 ':
+            width, height = struct.unpack('<HH', data[26:30])
+            return width & 0x3fff, height & 0x3fff
+        if chunk == b'VP8L':
+            bits = int.from_bytes(data[21:25], 'little')
+            return (bits & 0x3fff) + 1, ((bits >> 14) & 0x3fff) + 1
+        if chunk == b'VP8X':
+            return int.from_bytes(data[24:27], 'little') + 1, int.from_bytes(data[27:30], 'little') + 1
+    if data[:2] == b'\xff\xd8':
+        i = 2
+        while i + 9 < len(data) and data[i] == 0xff:
+            marker, length = data[i + 1], struct.unpack('>H', data[i + 2:i + 4])[0]
+            if 0xc0 <= marker <= 0xcf and marker not in (0xc4, 0xc8, 0xcc):
+                height, width = struct.unpack('>HH', data[i + 5:i + 9])
+                return width, height
+            i += 2 + length
+    return None
+
+
+def local_target(path, target):
+    return not re.match(r'^[A-Za-z][A-Za-z0-9+.-]*:', target)
+
+
+def image_findings(repo, path, header_allowed=False):
+    """Bilder in README und Bereichsüberblick nach readme.preview_images."""
+    out, text = [], without_code(repo.text(path))
+    rule = ('readme', 'preview_images')
+    for match in re.finditer(r'!\[[^\]]*\]\(<?([^)\s>]+)', text):
+        if local_target(path, match.group(1)):
+            line = text.count('\n', 0, match.start()) + 1
+            out.append(Finding(rule, path, f'{path}:{line}: Bild {match.group(1)} als <img> mit width einbinden, nicht als Markdown-Bild'))
+    for match in re.finditer(r'<img\b[^>]*>', text):
+        tag, line = match.group(0), text.count('\n', 0, match.start()) + 1
+        source = re.search(r'\bsrc="([^"]+)"', tag)
+        if not source or not local_target(path, source.group(1)):
+            continue
+        width = re.search(r'\bwidth="([^"]*)"', tag)
+        if header_allowed and source.group(1) == 'project/assets/header.png' and width and width.group(1) == '100%':
+            continue
+        if not width or not width.group(1).isdigit():
+            out.append(Finding(rule, path, f'{path}:{line}: Bild {source.group(1)} ohne feste Breite in Pixeln'))
+            continue
+        size = image_size(repo.root / PurePosixPath(path).parent / unquote(source.group(1)))
+        if size:
+            limit = PORTRAIT_MAX if size[1] >= size[0] else LANDSCAPE_MAX
+            if int(width.group(1)) > limit:
+                out.append(Finding(rule, path, f'{path}:{line}: Bild {source.group(1)} mit Breite {width.group(1)}, höchstens {limit}'))
+    return out
+
+
+def root_readme_findings(repo):
+    """Fester Aufbau der Stamm-README im Profil monorepo (root_readme)."""
+    out, text = [], without_code(repo.text('README.md'))
+    rule = ('root_readme',)
+
+    def add(message):
+        out.append(Finding(rule, 'README.md', f'README.md: {message}'))
+
+    lines = text.split('\n')
+    first = next((line for line in lines if line.strip()), '')
+    if not README_HEADER.match(first):
+        add('erste Zeile muss das Kopfbild <p align="center"><img src="project/assets/header.png" alt="…" width="100%"></p> sein')
+    if len(re.findall(r'^# .+$', text, re.M)) != 1:
+        add('genau eine Hauptüberschrift „# <Repository-Name>“ erwartet')
+    sections = re.findall(r'^## (.+)$', text, re.M)
+    if (any(h not in README_SECTIONS for h in sections) or len(sections) != len(set(sections))
+            or sections != [h for h in README_SECTIONS if h in sections]
+            or any(h not in sections for h in README_SECTIONS if h != 'Zusammenspiel')):
+        add(f'Hauptabschnitte und Reihenfolge weichen von {README_SECTIONS} ab (Zusammenspiel optional)')
+    products = re.search(r'^## Produkte\n(.*?)(?=^## |\Z)', text, re.M | re.S)
+    if not products:
+        return out
+    body = products.group(1)
+    rows = [[cell.strip() for cell in line.strip().strip('|').split('|')] for line in body.split('\n') if line.startswith('|')]
+    if not rows or rows[0] != README_TABLE:
+        add(f'„Produkte“ muss mit der Tabelle {" | ".join(README_TABLE)} beginnen')
+        return out
+    names, units = [], []
+    for row in rows[2:]:
+        link = re.fullmatch(r'\[([^\]]+)\]\((project/[^/)]+)/UEBERBLICK\.md\)', row[0])
+        if not link:
+            add(f'Tabellenzeile {row[0]!r}: Produktname muss auf den Bereichsüberblick verweisen')
+            continue
+        names.append(link.group(1))
+        units.append(link.group(2))
+    for unit_root in repo.units.values():
+        if units.count(unit_root) != 1:
+            add(f'Produkttabelle muss genau eine Zeile für {unit_root} enthalten')
+    parts = re.split(r'^### (.+)$', body, flags=re.M)
+    headings = parts[1::2]
+    if headings != names:
+        add(f'Unterabschnitte {headings} müssen der Produkttabelle {names} entsprechen')
+    for heading, section, unit_root in zip(headings, parts[2::2], units):
+        images = [s for s in re.findall(r'<img\b[^>]*\bsrc="([^"]+)"', section) if local_target('README.md', s)]
+        if len(images) != 1 or not images[0].startswith(unit_root + '/docs/screenshots/'):
+            add(f'Unterabschnitt „{heading}“ braucht genau ein Vorschaubild aus {unit_root}/docs/screenshots/')
     return out
 
 

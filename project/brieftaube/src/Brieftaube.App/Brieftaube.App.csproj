@@ -23,6 +23,8 @@
     <Using Include="System.Net.Http" />
     <Resource Include="Assets\Brieftaube.ico" />
     <AssemblyMetadata Include="GitHubClientId" Value="$(GitHubClientId)" />
+    <!-- Die Vorschau in Brieftaube.Tests rendert das Hauptfenster mit injizierten Diensten. -->
+    <InternalsVisibleTo Include="Brieftaube.Tests" />
     <ProjectReference Include="..\Brieftaube.Core\Brieftaube.Core.csproj" />
   </ItemGroup>
 </Project>

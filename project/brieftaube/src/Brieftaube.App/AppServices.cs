@@ -14,9 +14,14 @@ public sealed class AppServices : IDisposable
     public const string ProductName = AppIdentity.DisplayName;
     private readonly HttpClient _http;
 
-    public AppServices()
+    public AppServices() : this(AppPaths.ForCurrentUser(), new CredentialManagerTokenStore())
     {
-        Paths = AppPaths.ForCurrentUser();
+    }
+
+    /// <summary>Verdrahtung mit eigenen Orten und Anmeldespeicher; die Vorschau nutzt das für isolierte synthetische Daten.</summary>
+    internal AppServices(AppPaths paths, ITokenStore tokens)
+    {
+        Paths = paths;
         Directory.CreateDirectory(Paths.DataDirectory);
         Log = new FileLog(Paths.LogFile);
         SettingsStore = new SettingsStore(Paths.SettingsFile);
@@ -28,7 +33,7 @@ public sealed class AppServices : IDisposable
         var clientId = Assembly.GetExecutingAssembly().GetCustomAttributes<AssemblyMetadataAttribute>()
             .FirstOrDefault(attribute => attribute.Key == "GitHubClientId")?.Value;
         var deviceFlow = string.IsNullOrWhiteSpace(clientId) ? null : new DeviceFlowClient(_http, clientId.Trim(), UserAgent);
-        Auth = new AuthService(new CredentialManagerTokenStore(), Log, deviceFlow);
+        Auth = new AuthService(tokens, Log, deviceFlow);
         Cache = new FileResponseCache(Paths.CacheFile, Log);
         StateStore = new StateStore(Paths.StateFile, Log);
         Api = new GitHubApi(_http, Auth, Cache, Log, UserAgent);

@@ -2,12 +2,16 @@
 
 # Brieftaube
 
-![Version 1.0](https://img.shields.io/badge/Version-1.0-2F6F9F) ![Windows](https://img.shields.io/badge/Plattform-Windows%20x64-0078D6) ![C# / .NET 10](https://img.shields.io/badge/C%23%20%2F%20.NET%2010-512BD4)
+![Version 1.1](https://img.shields.io/badge/Version-1.1-2F6F9F) ![Windows](https://img.shields.io/badge/Plattform-Windows%20x64-0078D6) ![C# / .NET 10](https://img.shields.io/badge/C%23%20%2F%20.NET%2010-512BD4)
 [![CI](https://github.com/PolaroidK/Windows-Programme/actions/workflows/brieftaube-check.yml/badge.svg)](https://github.com/PolaroidK/Windows-Programme/actions/workflows/brieftaube-check.yml)
 
 [Zurück zur Übersicht aller Windows-Programme](../../README.md)
 
 Brieftaube läuft im Infobereich und legt die veröffentlichten Releases aller Repositories deines GitHub-Kontos geprüft in deiner Releases-Ablage ab. Neue Repositories und Bereiche werden ohne Änderung am Programm erkannt; Knuddels-UserApps stellt Brieftaube zur Freigabe bereit.
+
+## Vorschau
+
+<p align="center"><img src="docs/screenshots/brieftaube-hauptfenster.png" alt="Brieftaube-Hauptfenster mit erfundenen Produkten: aktuell, neu abgelegt, Release ohne Dateien und eine wartende UserApp-Freigabe" width="640"></p>
 
 ## Funktionen
 
@@ -23,11 +27,9 @@ Brieftaube läuft im Infobereich und legt die veröffentlichten Releases aller R
 
 Voraussetzung ist **Windows 10 oder 11, jeweils x64**. Die .NET-Laufzeit ist enthalten. Für den Abgleich brauchst du Internet und ein GitHub-Konto mit Lesezugriff auf die gewünschten Repositories.
 
-1. `Brieftaube-1.0.msi` starten und die Administratorabfrage bestätigen. Die MSI installiert nach `C:\Program Files\Solvex\Brieftaube` und legt einen Startmenüeintrag an.
+1. `Brieftaube-1.1.msi` aus dem [Release 1.1](https://github.com/PolaroidK/Windows-Programme/releases/tag/brieftaube/v1.1) starten und die Administratorabfrage bestätigen. Die MSI installiert nach `C:\Program Files\Solvex\Brieftaube` und legt einen Startmenüeintrag an.
 2. Spätere Versionen werden über die neue MSI installiert; sie ersetzen die vorhandene Version, Einstellungen und Ablage bleiben erhalten.
 3. Die Deinstallation erfolgt über **Windows-Einstellungen → Apps → Installierte Apps → Brieftaube**. Sie entfernt auch den Autostart; Ablage und Einstellungen bleiben erhalten.
-
-Ein veröffentlichtes Release gibt es noch nicht; der Installer lässt sich nach der [Entwicklungsanleitung](docs/ENTWICKLUNG.md) bauen.
 
 ## Erste Schritte
 

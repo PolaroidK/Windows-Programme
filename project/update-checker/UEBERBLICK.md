@@ -17,7 +17,7 @@ UpdateChecker vergleicht installierte Windows-Programme mit dem Windows-Katalog 
 
 [Aufnahmeweg](docs/VORSCHAU.md)
 
-![UpdateChecker mit synthetischen Windows- und Android-Beispieldaten](docs/screenshots/update-checker.png)
+<p align="center"><img src="docs/screenshots/update-checker.png" alt="UpdateChecker mit synthetischen Windows- und Android-Beispieldaten" width="640"></p>
 
 ## Funktionen
 

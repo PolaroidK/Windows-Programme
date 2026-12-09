@@ -2,14 +2,33 @@
 import hashlib
 import json
 import shutil
+import struct
 import subprocess
 import tempfile
 import unittest
+import zlib
 from pathlib import Path
 
 import check_repository as check
 
 REPOSITORY = Path(__file__).resolve().parents[2]
+
+
+def png(width, height):
+    """Kleinste gültige PNG-Datei mit den angegebenen Maßen."""
+    def chunk(kind, data):
+        return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
+    raw = b''.join(b'\0' + b'\0' * width for _ in range(height))
+    return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 0, 0, 0, 0))
+            + chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b''))
+
+
+def root_readme(release_link, image='<img src="project/probe/docs/screenshots/start.png" alt="Start" width="240">'):
+    return ('<p align="center"><img src="project/assets/header.png" alt="Probe" width="100%"></p>\n\n# Probe\n\nProbe für Tests.\n\n'
+            '## Produkte\n\n| Produkt | Zweck | Version und Download |\n| --- | --- | --- |\n'
+            f'| [Probe](project/probe/UEBERBLICK.md) | Prüfen | [1.0]({release_link}) |\n\n'
+            f'### Probe\n\n<p align="center">{image}</p>\n\nProbe prüft.\n\n'
+            '## Entwickeln und prüfen\n\n```\n# kein Titel\n```\n\n## Hilfe, Mitwirken und Lizenz\n\nIssues.\n')
 PIN = 'actions/checkout@' + 'a' * 40 + ' # v1'
 ENTRY = 'Lies vor jeder Änderung [agent-rules.json](agent-rules.json) und befolge den Standard.'
 BASE = {
@@ -117,7 +136,7 @@ class StammpruefungTest(unittest.TestCase):
         }
         if profile == 'monorepo':
             content |= {
-                'README.md': f'# Probe\n\n[Überblick](project/probe/UEBERBLICK.md), [Release 1.0]({release_link})\n',
+                'README.md': root_readme(release_link),
                 'project/probe/UEBERBLICK.md': '# Probe\n\n![CI](https://github.com/x/y/actions/workflows/probe-check.yml/badge.svg)\n\n'
                                                'Siehe [README](../../README.md).\n\n## Funktionen\n',
                 '.github/workflows/probe-check.yml': CHECK,
@@ -135,6 +154,11 @@ class StammpruefungTest(unittest.TestCase):
                 continue
             (root / name).parent.mkdir(parents=True, exist_ok=True)
             (root / name).write_text(text, encoding='utf-8', newline='\n')
+        if profile == 'monorepo':
+            for name, size in {'project/assets/header.png': (8, 2), 'project/probe/docs/screenshots/start.png': (4, 8),
+                               'project/probe/docs/screenshots/web.png': (8, 4)}.items():
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_bytes(png(*size))
         blocks = {'building_blocks': [{'name': 'werkzeug', 'leading': 'Apps-Normal', 'files': [
             {'path': 'project/tools/werkzeug.py', 'sha256': check.file_digest(root / 'project/tools/werkzeug.py')}]}]}
         (root / check.BUILDING_BLOCKS).write_text(json.dumps(blocks), encoding='utf-8', newline='\n')
@@ -208,6 +232,17 @@ class StammpruefungTest(unittest.TestCase):
         self.assertNotIn('backup-client-source.zip', found)
         self.assertIn('Projekt-backup.zip: nicht zulässig', found)
         self.assertIn('Datensicherung_2026.zip: nicht zulässig', found)
+
+    def test_stamm_readme_braucht_festen_aufbau_und_kleine_bilder(self):
+        link = 'https://github.com/x/y/releases/tag/probe/v1.0'
+        text = root_readme(link, image='![Start](project/probe/docs/screenshots/start.png)').replace('## Hilfe, Mitwirken und Lizenz', '## Lizenz')
+        overview = ('# Probe\n\n![CI](https://github.com/x/y/actions/workflows/probe-check.yml/badge.svg)\n\nSiehe [README](../../README.md).\n\n'
+                    '## Vorschau\n\n<img src="docs/screenshots/start.png" alt="Start" width="300">\n'
+                    '<img src="docs/screenshots/web.png" alt="Web" width="900">\n')
+        found = '\n'.join(self.messages(self.repository(files={'README.md': text, 'project/probe/UEBERBLICK.md': overview})))
+        for expected in ['Hauptabschnitte und Reihenfolge weichen', 'Unterabschnitt „Probe“ braucht genau ein Vorschaubild',
+                         'start.png als <img> mit width einbinden', 'start.png mit Breite 300, höchstens 260', 'web.png mit Breite 900, höchstens 640']:
+            self.assertIn(expected, found)
 
     def test_einzelrepo_nutzt_v_tags_und_die_readme_als_einstieg(self):
         self.assertEqual(self.messages(self.repository(profile='einzelrepo', tag='v1.0')), [])
