@@ -1,5 +1,9 @@
 # Änderungen
 
+## Version 1.3 – 9. Dezember 2026
+
+- Neue Auslieferungsart „Browser“ für Userscripts (`*.js`): Ablage unter `<Ablage>\Browser\<Produkt>` statt unter „Sonstige“ mit Hinweis.
+
 ## Version 1.2 – 9. Dezember 2026
 
 - Gleichnamige Dateien eines älteren Releases desselben Produkts werden in der Ablage durch die neue Version ersetzt (geprüft über die SHA-256-Prüfsummen der älteren Releases). Abweichende Dateien, die keinem Release entsprechen, bleiben unverändert.

@@ -96,7 +96,7 @@
       "Brieftaube": {
         "type": "Project",
         "dependencies": {
-          "Brieftaube.Core": "[1.2.0, )"
+          "Brieftaube.Core": "[1.3.0, )"
         }
       },
       "brieftaube.core": {

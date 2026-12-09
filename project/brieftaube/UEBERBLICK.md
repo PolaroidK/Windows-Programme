@@ -2,7 +2,7 @@
 
 # Brieftaube
 
-![Version 1.2](https://img.shields.io/badge/Version-1.2-2F6F9F) ![Windows](https://img.shields.io/badge/Plattform-Windows%20x64-0078D6) ![C# / .NET 10](https://img.shields.io/badge/C%23%20%2F%20.NET%2010-512BD4)
+![Version 1.3](https://img.shields.io/badge/Version-1.3-2F6F9F) ![Windows](https://img.shields.io/badge/Plattform-Windows%20x64-0078D6) ![C# / .NET 10](https://img.shields.io/badge/C%23%20%2F%20.NET%2010-512BD4)
 [![CI](https://github.com/PolaroidK/Windows-Programme/actions/workflows/brieftaube-check.yml/badge.svg)](https://github.com/PolaroidK/Windows-Programme/actions/workflows/brieftaube-check.yml)
 
 [Zurück zur Übersicht aller Windows-Programme](../../README.md)
@@ -27,7 +27,7 @@ Brieftaube läuft im Infobereich und legt die veröffentlichten Releases aller R
 
 Voraussetzung ist **Windows 10 oder 11, jeweils x64**. Die .NET-Laufzeit ist enthalten. Für den Abgleich brauchst du Internet und ein GitHub-Konto mit Lesezugriff auf die gewünschten Repositories.
 
-1. `Brieftaube-1.2.msi` aus dem [Release 1.2](https://github.com/PolaroidK/Windows-Programme/releases/tag/brieftaube/v1.2) starten und die Administratorabfrage bestätigen. Die MSI installiert nach `C:\Program Files\Solvex\Brieftaube` und legt einen Startmenüeintrag an.
+1. `Brieftaube-1.3.msi` aus dem [Release 1.3](https://github.com/PolaroidK/Windows-Programme/releases/tag/brieftaube/v1.3) starten und die Administratorabfrage bestätigen. Die MSI installiert nach `C:\Program Files\Solvex\Brieftaube` und legt einen Startmenüeintrag an.
 2. Spätere Versionen werden über die neue MSI installiert; sie ersetzen die vorhandene Version, Einstellungen und Ablage bleiben erhalten.
 3. Die Deinstallation erfolgt über **Windows-Einstellungen → Apps → Installierte Apps → Brieftaube**. Sie entfernt auch den Autostart; Ablage und Einstellungen bleiben erhalten.
 

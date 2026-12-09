@@ -27,6 +27,7 @@ public static class DeliveryKinds
 {
     public const string Android = "Android";
     public const string Windows = "Windows";
+    public const string Browser = "Browser";
     public const string KnuddelsUserApps = "Knuddels User Apps";
     public const string Other = "Sonstige";
 
@@ -36,6 +37,7 @@ public static class DeliveryKinds
         new(Other, FileRole.Ignored, "Prüfsummen- oder Signaturbeilage", "SHA256SUMS*", "*.sha256", "*.sha512", "*.asc", "*.sig"),
         new(Android, FileRole.Deliverable, "Android-Paket", "*.apk"),
         new(Windows, FileRole.Deliverable, "Windows-Auslieferung", "*.msi", "*.exe", "*.msix", "*.msixbundle", "*.zip"),
+        new(Browser, FileRole.Deliverable, "Browser-Userscript", "*.user.js", "*.js"),
     ];
 
     /// <summary>Ablageverfahren in Vorrangfolge; das erste passende übernimmt das Release.</summary>

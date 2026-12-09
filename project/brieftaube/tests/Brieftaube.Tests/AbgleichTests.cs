@@ -83,7 +83,9 @@ public sealed class AbgleichTests
     [InlineData("Setup-1.0.EXE", DeliveryKinds.Windows, true)]
     [InlineData("Paket-1.0.msi", DeliveryKinds.Windows, true)]
     [InlineData("portable.zip", DeliveryKinds.Windows, true)]
-    [InlineData("helfer.user.js", DeliveryKinds.Other, false)]
+    [InlineData("Extended_Forum.js", DeliveryKinds.Browser, true)]
+    [InlineData("helfer.user.js", DeliveryKinds.Browser, true)]
+    [InlineData("handbuch.pdf", DeliveryKinds.Other, false)]
     public void DateiartNachEndung(string name, string kind, bool known)
     {
         var result = DeliveryKinds.Classify(name);
