@@ -80,12 +80,12 @@ public sealed class FileDeliveryStrategy : IDeliveryStrategy
             }
             var destination = Path.Combine(folder, asset.Name);
             if (!SafePaths.IsInside(context.ReleaseRoot, destination)) throw new IOException("Ablageziel außerhalb des Ablageorts.");
-            results.Add((destination, await context.Placer.PlaceAsync(asset, destination, cancellationToken).ConfigureAwait(false)));
+            results.Add((destination, await context.Placer.PlaceAsync(asset, destination, cancellationToken, candidate.OlderDigests).ConfigureAwait(false)));
         }
 
         var display = string.Join(", ", kinds);
         var root = Path.Combine(context.ReleaseRoot, kinds[0], product);
-        var placed = results.Where(item => item.Result == PlaceResult.Placed).Select(item => item.Path).ToList();
+        var placed = results.Where(item => item.Result is PlaceResult.Placed or PlaceResult.Replaced).Select(item => item.Path).ToList();
         var conflicts = results.Where(item => item.Result == PlaceResult.Conflict).Select(item => Path.GetFileName(item.Path)).ToList();
         var missing = results.Where(item => item.Result == PlaceResult.DigestMissing).Select(item => Path.GetFileName(item.Path)).ToList();
         var complete = conflicts.Count == 0 && missing.Count == 0;

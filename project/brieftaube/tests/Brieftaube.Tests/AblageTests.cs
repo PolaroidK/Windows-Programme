@@ -57,6 +57,29 @@ public sealed class AblageTests
 
     [Fact]
     [Trait("Category", "Funktion:ablage")]
+    public async Task VeralteteReleaseDateiWirdErsetzt()
+    {
+        var harness = new Harness();
+        using (harness)
+        {
+            var repository = harness.Server.AddRepository("Werkzeug");
+            harness.Server.AddRelease(repository, "v1.0", "Werkzeug 1.0", ("Werkzeug.msi", Harness.Bytes("alt")));
+            harness.Server.AddRelease(repository, "v1.1", "Werkzeug 1.1", ("Werkzeug.msi", Harness.Bytes("neu")));
+            var target = harness.InRoot("Windows", "Werkzeug", "Werkzeug.msi");
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            File.WriteAllText(target, "alt");
+
+            var report = await harness.RunAsync();
+
+            Assert.Equal("neu", File.ReadAllText(target));
+            var product = Assert.Single(report.Products);
+            Assert.Equal(StatusLevel.New, product.Level);
+            Assert.Equal("1.1", product.StoredVersion);
+        }
+    }
+
+    [Fact]
+    [Trait("Category", "Funktion:ablage")]
     public async Task ManipulierterDownloadWirdVerworfen()
     {
         var (harness, release) = Single();

@@ -47,8 +47,13 @@ public static partial class TagScheme
     private static partial Regex LooseVersion();
 }
 
-/// <summary>Neuestes veröffentlichtes Release eines Produkts (Repository und Bereich).</summary>
-public sealed record ReleaseCandidate(string Repository, string RepositoryName, TagInfo Tag, GitHubRelease Release, IReadOnlyList<string> Hints)
+/// <summary>
+/// Neuestes veröffentlichtes Release eines Produkts (Repository und Bereich). <paramref name="OlderDigests"/> enthält die
+/// SHA-256-Prüfsummen aller Dateien älterer veröffentlichter Releases desselben Bereichs: Nur eine Datei mit einer dieser
+/// Prüfsummen gilt als veraltet und darf ersetzt werden.
+/// </summary>
+public sealed record ReleaseCandidate(string Repository, string RepositoryName, TagInfo Tag, GitHubRelease Release, IReadOnlyList<string> Hints,
+    IReadOnlySet<string>? OlderDigests = null)
 {
     /// <summary>Stabiler Schlüssel des Produkts: owner/repo#bereich.</summary>
     public string Key => $"{Repository}#{Tag.Area}";
@@ -80,7 +85,12 @@ public static class ReleaseCatalog
                 {
                     $"Tag „{newest.Release.TagName}“ folgt nicht dem Schema <bereich>/vX.Y beziehungsweise vX.Y; das neueste Release wurde nach dem Veröffentlichungsdatum gewählt.",
                 };
-                return new ReleaseCandidate(repository, name, newest.Tag, newest.Release, hints);
+                var older = group.Where(item => item.Release.Id != newest.Release.Id)
+                    .SelectMany(item => item.Release.Assets)
+                    .Select(asset => asset.Sha256)
+                    .OfType<string>()
+                    .ToHashSet(StringComparer.Ordinal);
+                return new ReleaseCandidate(repository, name, newest.Tag, newest.Release, hints, older);
             })
             .OrderBy(candidate => candidate.Tag.Area, StringComparer.Ordinal)
             .ToList();

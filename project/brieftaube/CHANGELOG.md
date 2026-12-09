@@ -1,5 +1,9 @@
 # Änderungen
 
+## Version 1.2 – 9. Dezember 2026
+
+- Gleichnamige Dateien eines älteren Releases desselben Produkts werden in der Ablage durch die neue Version ersetzt (geprüft über die SHA-256-Prüfsummen der älteren Releases). Abweichende Dateien, die keinem Release entsprechen, bleiben unverändert.
+
 ## Version 1.1 – 4. Dezember 2026
 
 - Anmeldung mit „Mit GitHub anmelden“ per Gerätecode freigeschaltet (GitHub-App „Brieftaube (Solvex)“); der Fine-grained Token bleibt als Alternative.

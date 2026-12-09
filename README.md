@@ -14,7 +14,7 @@ Fünf unabhängig versionierte Windows-Werkzeuge für Menschen, die Dateien orga
 | [MD ReadEdit](project/md-readedit/UEBERBLICK.md) | Markdown und JSON lesen und bearbeiten; JSON-Funktionen noch nicht vollständig ausgereift | [1.1](https://github.com/PolaroidK/Windows-Programme/releases/tag/md-readedit/v1.1) |
 | [SprecherAI](project/sprecherai/UEBERBLICK.md) | Sprache mit ElevenLabs erzeugen und Beiträge zusammenstellen | [1.1](https://github.com/PolaroidK/Windows-Programme/releases/tag/sprecherai/v1.1) |
 | [UpdateChecker](project/update-checker/UEBERBLICK.md) | Installierte Windows-Programme und lokale Android-Pakete mit Solvex vergleichen | [1.1](https://github.com/PolaroidK/Windows-Programme/releases/tag/update-checker/v1.1) |
-| [Brieftaube](project/brieftaube/UEBERBLICK.md) | Veröffentlichte Releases aller eigenen GitHub-Repositories geprüft in der Releases-Ablage sammeln und Knuddels-UserApps freigeben | [1.1](https://github.com/PolaroidK/Windows-Programme/releases/tag/brieftaube/v1.1) |
+| [Brieftaube](project/brieftaube/UEBERBLICK.md) | Veröffentlichte Releases aller eigenen GitHub-Repositories geprüft in der Releases-Ablage sammeln und Knuddels-UserApps freigeben | [1.2](https://github.com/PolaroidK/Windows-Programme/releases/tag/brieftaube/v1.2) |
 
 Alle Programme werden als unsignierte MSI installiert; Windows kann deshalb vor dem Start warnen. Die Releases liegen im privaten Repository und sind nur mit berechtigter GitHub-Anmeldung erreichbar; Brieftaube holt sie automatisch in die persönliche Releases-Ablage. Die Bilder zeigen echte Oberflächen mit synthetischen Beispieldaten.
 

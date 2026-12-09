@@ -9,6 +9,8 @@ public enum PlaceResult
     /// <summary>Gleiche Datei lag bereits vor; nichts geladen.</summary>
     AlreadyPresent,
     Placed,
+    /// <summary>Eine Datei eines älteren Releases desselben Produkts wurde durch die neue ersetzt.</summary>
+    Replaced,
     /// <summary>Am Ziel liegt eine abweichende Datei; sie bleibt unverändert.</summary>
     Conflict,
     /// <summary>GitHub nennt keine SHA-256-Prüfsumme; ohne sie wird nichts abgelegt.</summary>
@@ -19,21 +21,30 @@ public sealed class DigestMismatchException(string fileName)
     : Exception($"Die geladene Datei {fileName} stimmt nicht mit der GitHub-Prüfsumme überein und wurde verworfen.");
 
 /// <summary>
-/// Bytegleiche, atomare Ablage einer Release-Datei: Prüfung gegen den GitHub-Digest vor dem Ablegen, nie
-/// Überschreiben einer abweichenden Datei, vorhandene gleiche Dateien ohne erneuten Download.
+/// Bytegleiche, atomare Ablage einer Release-Datei: Prüfung gegen den GitHub-Digest vor dem Ablegen, vorhandene gleiche
+/// Dateien ohne erneuten Download. Eine abweichende Datei wird nur ersetzt, wenn sie bytegleich zu einer Datei eines
+/// älteren Releases desselben Produkts ist (<c>replaceable</c>); jede andere abweichende Datei bleibt unverändert.
 /// </summary>
 public sealed class AssetPlacer(GitHubApi api, ILog log)
 {
     /// <summary>Endung der versteckten Teildateien während eines Downloads.</summary>
     public const string PartialSuffix = ".rs-teil";
 
-    public async Task<PlaceResult> PlaceAsync(GitHubAsset asset, string destination, CancellationToken cancellationToken)
+    public async Task<PlaceResult> PlaceAsync(GitHubAsset asset, string destination, CancellationToken cancellationToken,
+        IReadOnlySet<string>? replaceable = null)
     {
         var expected = asset.Sha256;
         if (expected is null) return PlaceResult.DigestMissing;
         var directory = Path.GetDirectoryName(destination) ?? throw new ArgumentException("Ungültiges Ziel.", nameof(destination));
         SafePaths.EnsureNoLinks(directory);
-        if (File.Exists(destination)) return await Sha256Async(destination, cancellationToken).ConfigureAwait(false) == expected ? PlaceResult.AlreadyPresent : PlaceResult.Conflict;
+        var outdated = false;
+        if (File.Exists(destination))
+        {
+            var present = await Sha256Async(destination, cancellationToken).ConfigureAwait(false);
+            if (present == expected) return PlaceResult.AlreadyPresent;
+            if (replaceable is null || !replaceable.Contains(present)) return PlaceResult.Conflict;
+            outdated = true;
+        }
 
         Directory.CreateDirectory(directory);
         RemoveStalePartials(directory);
@@ -54,6 +65,16 @@ public sealed class AssetPlacer(GitHubApi api, ILog log)
                 if (Convert.ToHexStringLower(hash.GetHashAndReset()) != expected) throw new DigestMismatchException(asset.Name);
             }
             File.SetAttributes(partial, FileAttributes.Normal);
+            // Ersetzt wird nur, wenn am Ziel noch immer die veraltete Release-Datei liegt.
+            var current = outdated && File.Exists(destination) ? await Sha256Async(destination, cancellationToken).ConfigureAwait(false) : null;
+            if (current is not null)
+            {
+                if (current == expected) return PlaceResult.AlreadyPresent;
+                if (!replaceable!.Contains(current)) return PlaceResult.Conflict;
+                File.Move(partial, destination, overwrite: true);
+                log.Info($"Veraltete Datei ersetzt: {destination}");
+                return PlaceResult.Replaced;
+            }
             try
             {
                 File.Move(partial, destination, overwrite: false);
