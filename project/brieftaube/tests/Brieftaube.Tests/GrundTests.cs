@@ -46,13 +46,13 @@ public sealed class GrundTests
         Assert.False(File.Exists(harness.InRoot("Windows", "MD ReadEdit", "SHA256SUMS-1.2.txt")));
         Assert.Equal("apk app", File.ReadAllText(harness.InRoot("Android", "Bella Cucina", "App", "Bella.Cucina_2.0_APP.apk")));
         Assert.Equal("apk watch", File.ReadAllText(harness.InRoot("Android", "Bella Cucina", "Watch", "Bella.Cucina_2.0_WATCH.apk")));
-        Assert.Equal("// skript", File.ReadAllText(harness.InRoot(DeliveryKinds.Other, "Browser Scripts", "helfer.user.js")));
+        Assert.Equal("// skript", File.ReadAllText(harness.InRoot(DeliveryKinds.Browser, "Browser Scripts", "helfer.user.js")));
 
         var bella = report.Products.Single(product => product.Key == "testkonto/Apps-Normal#bella-cucina");
         Assert.Equal("2.0", bella.LatestVersion);
         Assert.Equal(StatusLevel.New, bella.Level);
         var scripts = report.Products.Single(product => product.Area == "browser-scripts");
-        Assert.Contains(scripts.Hints, hint => hint.Contains(DeliveryKinds.Other, StringComparison.Ordinal));
+        Assert.DoesNotContain(scripts.Hints, hint => hint.Contains(DeliveryKinds.Other, StringComparison.Ordinal));
         var quiz = report.Products.Single(product => product.Area == "quiz");
         Assert.Equal(StatusLevel.Info, quiz.Level);
         Assert.Equal("Release ohne Dateien – lokal bereitstellen", quiz.Status);
