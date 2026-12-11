@@ -42,7 +42,8 @@ public interface IDeliveryStrategy
 }
 
 /// <summary>Alles, was ein Ablageverfahren für ein Release braucht.</summary>
-public sealed class DeliveryContext(GitHubApi api, string releaseRoot, string stagingRoot, Settings settings, ILog log, string? previousStoredVersion)
+public sealed class DeliveryContext(GitHubApi api, string releaseRoot, string stagingRoot, Settings settings, ILog log, string? previousStoredVersion,
+    PlacementLedger? ledger = null)
 {
     private readonly Dictionary<string, string?> _files = new(StringComparer.Ordinal);
 
@@ -52,6 +53,8 @@ public sealed class DeliveryContext(GitHubApi api, string releaseRoot, string st
     public Settings Settings { get; } = settings;
     public ILog Log { get; } = log;
     public string? PreviousStoredVersion { get; } = previousStoredVersion;
+    /// <summary>Von Brieftaube selbst abgelegte Dateien je Produkt.</summary>
+    public PlacementLedger Ledger { get; } = ledger ?? new PlacementLedger();
     public AssetPlacer Placer => new(Api, Log);
 
     /// <summary>

@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Xml.Linq;
 using Brieftaube.Core.Catalog;
 using Brieftaube.Core.GitHub;
+using Brieftaube.Core.Storage;
 
 namespace Brieftaube.Core.Delivery;
 
@@ -22,7 +23,8 @@ public sealed class NoAssetsStrategy : IDeliveryStrategy
 
 /// <summary>
 /// Einzelne Release-Dateien: Art nach <see cref="DeliveryKinds.FileRules"/>, Ablage unter &lt;Art&gt;/&lt;Produkt&gt;;
-/// Android-Pakete im Unterordner aus signing/release.json des getaggten Stands (apks[].art).
+/// Android-Pakete im Unterordner aus signing/release.json des getaggten Stands (apks[].art). Eigene, seit dem Ablegen
+/// unveränderte Dateien älterer Versionen (Ablagebuch) werden ersetzt beziehungsweise nach vollständiger Ablage entfernt.
 /// </summary>
 public sealed class FileDeliveryStrategy : IDeliveryStrategy
 {
@@ -68,7 +70,12 @@ public sealed class FileDeliveryStrategy : IDeliveryStrategy
             hints.Add("signing/release.json fehlt am Tag; Android-Pakete liegen ohne Zuordnung im Unterordner „App“.");
         }
 
+        // Ersetzbar sind Dateien älterer Releases auf GitHub und eigene, im Ablagebuch verzeichnete Dateien dieses Produkts.
+        var own = context.Ledger.FilesOf(candidate.Key);
+        var replaceable = new HashSet<string>(candidate.OlderDigests ?? new HashSet<string>(), StringComparer.Ordinal);
+        replaceable.UnionWith(own.Select(file => file.Sha256));
         var results = new List<(string Path, PlaceResult Result)>();
+        var current = new List<PlacedFile>();
         foreach (var (asset, kind) in deliverables)
         {
             var folder = Path.Combine(context.ReleaseRoot, kind.Kind, product);
@@ -80,7 +87,10 @@ public sealed class FileDeliveryStrategy : IDeliveryStrategy
             }
             var destination = Path.Combine(folder, asset.Name);
             if (!SafePaths.IsInside(context.ReleaseRoot, destination)) throw new IOException("Ablageziel außerhalb des Ablageorts.");
-            results.Add((destination, await context.Placer.PlaceAsync(asset, destination, cancellationToken, candidate.OlderDigests).ConfigureAwait(false)));
+            var result = await context.Placer.PlaceAsync(asset, destination, cancellationToken, replaceable).ConfigureAwait(false);
+            results.Add((destination, result));
+            if (result is PlaceResult.Placed or PlaceResult.Replaced or PlaceResult.AlreadyPresent)
+                current.Add(new PlacedFile(Path.GetFullPath(destination), asset.Sha256!, candidate.DisplayVersion));
         }
 
         var display = string.Join(", ", kinds);
@@ -90,6 +100,23 @@ public sealed class FileDeliveryStrategy : IDeliveryStrategy
         var missing = results.Where(item => item.Result == PlaceResult.DigestMissing).Select(item => Path.GetFileName(item.Path)).ToList();
         var complete = conflicts.Count == 0 && missing.Count == 0;
         var stored = complete ? candidate.DisplayVersion : context.PreviousStoredVersion;
+        var removed = new List<string>();
+        if (complete)
+        {
+            // Erst nach vollständiger Ablage: eigene Dateien älterer Versionen entfernen, die nicht mehr zum Release gehören.
+            var kept = current.Select(file => file.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            foreach (var old in own.Where(file => !kept.Contains(file.Path)))
+            {
+                if (await RemoveIfUnchangedAsync(context, old, hints, cancellationToken).ConfigureAwait(false)) removed.Add(Path.GetFileName(old.Path));
+            }
+            context.Ledger.Set(candidate.Key, current);
+        }
+        else
+        {
+            // Unvollständig: ältere Einträge bleiben verzeichnet, damit ein späterer Lauf sie noch aufräumen kann.
+            context.Ledger.Set(candidate.Key, [.. own, .. current]);
+        }
+        var removedText = removed.Count > 0 ? $"; ältere Fassung entfernt: {string.Join(", ", removed)}" : string.Empty;
         if (conflicts.Count > 0)
         {
             return new DeliveryOutcome(product, display, root, OutcomeState.Conflict,
@@ -101,8 +128,30 @@ public sealed class FileDeliveryStrategy : IDeliveryStrategy
                 $"GitHub nennt keine Prüfsumme, nicht abgelegt: {string.Join(", ", missing)}", hints, placed, stored);
         }
         return placed.Count > 0
-            ? new DeliveryOutcome(product, display, root, OutcomeState.Placed, $"Neu abgelegt: {string.Join(", ", placed.Select(Path.GetFileName))}", hints, placed, stored)
-            : new DeliveryOutcome(product, display, root, OutcomeState.Current, "Aktuell", hints, [], stored);
+            ? new DeliveryOutcome(product, display, root, OutcomeState.Placed, $"Neu abgelegt: {string.Join(", ", placed.Select(Path.GetFileName))}{removedText}", hints, placed, stored)
+            : new DeliveryOutcome(product, display, root, OutcomeState.Current, "Aktuell" + removedText, hints, [], stored);
+    }
+
+    /// <summary>Entfernt eine eigene ältere Datei nur, wenn sie in der Ablage liegt und seit dem Ablegen bytegleich ist.</summary>
+    private static async Task<bool> RemoveIfUnchangedAsync(DeliveryContext context, PlacedFile old, List<string> hints, CancellationToken cancellationToken)
+    {
+        if (!File.Exists(old.Path) || !SafePaths.IsInside(context.ReleaseRoot, old.Path)) return false;
+        if (await AssetPlacer.Sha256Async(old.Path, cancellationToken).ConfigureAwait(false) != old.Sha256)
+        {
+            hints.Add($"{Path.GetFileName(old.Path)} (Version {old.Version}) wurde seit dem Ablegen verändert und bleibt liegen.");
+            return false;
+        }
+        try
+        {
+            File.Delete(old.Path);
+            context.Log.Info($"Ältere Fassung entfernt: {old.Path}");
+            return true;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            hints.Add($"{Path.GetFileName(old.Path)} (Version {old.Version}) ließ sich nicht entfernen: {exception.Message}");
+            return false;
+        }
     }
 
     private static string? WindowsProduct(string? props)

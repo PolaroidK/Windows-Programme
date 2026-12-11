@@ -163,4 +163,95 @@ public sealed class AblageTests
         Assert.True(File.Exists(harness.InRoot("Android", "Radio", "App", "Radio_1.0_TV.apk")));
         Assert.Contains(Assert.Single(report.Products).Hints, hint => hint.Contains("signing/release.json fehlt", StringComparison.Ordinal));
     }
+
+    /// <summary>Erster Lauf legt 1.0 ab; danach wird 1.0 auf GitHub gelöscht (wie nach jedem Release) und 1.1 veröffentlicht.</summary>
+    private static async Task<(Harness Harness, FakeRepository Repository)> NachVorgaengerLoeschung(string alt, string neu, string altInhalt = "alt", string neuInhalt = "neu")
+    {
+        var harness = new Harness();
+        var repository = harness.Server.AddRepository("Werkzeug");
+        var first = harness.Server.AddRelease(repository, "v1.0", "Werkzeug 1.0", (alt, Harness.Bytes(altInhalt)));
+        await harness.RunAsync();
+        // Neustart: das Ablagebuch muss aus der Datei kommen, nicht aus dem Speicher.
+        harness.Restart();
+        repository.Releases.Remove(first);
+        harness.Server.AddRelease(repository, "v1.1", "Werkzeug 1.1", (neu, Harness.Bytes(neuInhalt)));
+        return (harness, repository);
+    }
+
+    [Fact]
+    [Trait("Category", "Funktion:ablage")]
+    public async Task EigeneAeltereFassungMitVersionImNamenWirdEntfernt()
+    {
+        var (harness, _) = await NachVorgaengerLoeschung("Werkzeug-1.0.msi", "Werkzeug-1.1.msi");
+        using (harness)
+        {
+            var fremd = harness.InRoot("Windows", "Werkzeug", "Notiz.txt");
+            File.WriteAllText(fremd, "eigene Notiz");
+
+            var report = await harness.RunAsync();
+
+            Assert.False(File.Exists(harness.InRoot("Windows", "Werkzeug", "Werkzeug-1.0.msi")));
+            Assert.Equal("neu", File.ReadAllText(harness.InRoot("Windows", "Werkzeug", "Werkzeug-1.1.msi")));
+            Assert.Equal("eigene Notiz", File.ReadAllText(fremd));
+            var product = Assert.Single(report.Products);
+            Assert.Equal(StatusLevel.New, product.Level);
+            Assert.Contains("ältere Fassung entfernt: Werkzeug-1.0.msi", product.Status, StringComparison.Ordinal);
+            Assert.Equal("1.1", product.StoredVersion);
+        }
+    }
+
+    [Fact]
+    [Trait("Category", "Funktion:ablage")]
+    public async Task EigeneDateiGleichenNamensWirdOhneVorgaengerReleaseErsetzt()
+    {
+        var (harness, _) = await NachVorgaengerLoeschung("Werkzeug.js", "Werkzeug.js");
+        using (harness)
+        {
+            var report = await harness.RunAsync();
+
+            Assert.Equal("neu", File.ReadAllText(harness.InRoot("Browser", "Werkzeug", "Werkzeug.js")));
+            var product = Assert.Single(report.Products);
+            Assert.Equal(StatusLevel.New, product.Level);
+            Assert.Equal("1.1", product.StoredVersion);
+        }
+    }
+
+    [Fact]
+    [Trait("Category", "Funktion:ablage")]
+    public async Task VeraenderteEigeneAeltereFassungBleibtMitHinweis()
+    {
+        var (harness, _) = await NachVorgaengerLoeschung("Werkzeug-1.0.msi", "Werkzeug-1.1.msi");
+        using (harness)
+        {
+            var alt = harness.InRoot("Windows", "Werkzeug", "Werkzeug-1.0.msi");
+            File.WriteAllText(alt, "von Hand geändert");
+
+            var report = await harness.RunAsync();
+
+            Assert.Equal("von Hand geändert", File.ReadAllText(alt));
+            var product = Assert.Single(report.Products);
+            Assert.Contains(product.Hints, hint => hint.Contains("verändert und bleibt liegen", StringComparison.Ordinal));
+            Assert.Equal("1.1", product.StoredVersion);
+        }
+    }
+
+    [Fact]
+    [Trait("Category", "Funktion:ablage")]
+    public async Task FremdeDateiOhneBuchBleibtKonflikt()
+    {
+        var harness = new Harness();
+        using (harness)
+        {
+            var repository = harness.Server.AddRepository("Werkzeug");
+            harness.Server.AddRelease(repository, "v1.1", "Werkzeug 1.1", ("Werkzeug.msi", Harness.Bytes("neu")));
+            var target = harness.InRoot("Windows", "Werkzeug", "Werkzeug.msi");
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            File.WriteAllText(target, "nicht von Brieftaube");
+
+            var report = await harness.RunAsync();
+
+            Assert.Equal("nicht von Brieftaube", File.ReadAllText(target));
+            Assert.Equal(StatusLevel.Attention, Assert.Single(report.Products).Level);
+        }
+    }
 }

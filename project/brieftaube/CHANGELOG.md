@@ -1,5 +1,9 @@
 # Änderungen
 
+## Version 1.4 – 11. Dezember 2026
+
+- Ablagebuch: Brieftaube verzeichnet jede selbst abgelegte Datei mit SHA-256-Prüfsumme. Erscheint eine neue Version, werden diese eigenen älteren Dateien ersetzt (gleicher Name) beziehungsweise nach vollständiger Ablage entfernt (Version im Dateinamen) – auch wenn das ältere Release auf GitHub nicht mehr existiert. Seit dem Ablegen veränderte Dateien und fremde Dateien bleiben unverändert; eine veränderte ältere Datei wird als Hinweis gemeldet.
+
 ## Version 1.3 – 9. Dezember 2026
 
 - Neue Auslieferungsart „Browser“ für Userscripts (`*.js`): Ablage unter `<Ablage>\Browser\<Produkt>` statt unter „Sonstige“ mit Hinweis.

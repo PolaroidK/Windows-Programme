@@ -37,6 +37,7 @@ public enum SyncAbort
 public sealed class SyncEngine(GitHubApi api, AppPaths paths, StateStore stateStore, IResponseCache cache, ILog log, string? ownProductName = null, Func<DateTimeOffset>? clock = null)
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
+    private PlacementLedger _ledger = new();
     private readonly Func<DateTimeOffset> _clock = clock ?? (() => DateTimeOffset.Now);
 
     public async Task<SyncReport> RunAsync(Settings settings, CancellationToken cancellationToken)
@@ -57,6 +58,7 @@ public sealed class SyncEngine(GitHubApi api, AppPaths paths, StateStore stateSt
         _newFiles.Clear();
         var started = _clock();
         var state = stateStore.Load();
+        _ledger = PlacementLedger.Load(paths.LedgerFile, log);
         var previous = state.Products.ToDictionary(product => product.Key, StringComparer.Ordinal);
         var products = new Dictionary<string, ProductStatus>(StringComparer.Ordinal);
         var releaseRoot = paths.ResolveReleaseRoot(settings);
@@ -119,6 +121,8 @@ public sealed class SyncEngine(GitHubApi api, AppPaths paths, StateStore stateSt
         state.LastRun = started;
         state.LastRunMessage = message;
         Persist(state);
+        // Das Ablagebuch nur nach einem Abgleich schreiben, in dem es geladen wurde.
+        _ledger.Save(paths.LedgerFile);
         log.Info($"Abgleich beendet: {message}");
         var self = ownProductName is null ? null : list.FirstOrDefault(product =>
             product.Level == StatusLevel.New && string.Equals(product.ProductName, ProductNaming.ToFolderName(ownProductName), StringComparison.OrdinalIgnoreCase));
@@ -133,7 +137,7 @@ public sealed class SyncEngine(GitHubApi api, AppPaths paths, StateStore stateSt
     private async Task<ProductStatus> DeliverAsync(Settings settings, string releaseRoot, ReleaseCandidate candidate, ProductStatus? previous, CancellationToken cancellationToken)
     {
         var strategy = DeliveryKinds.Strategies.First(item => item.Matches(candidate));
-        var context = new DeliveryContext(api, releaseRoot, paths.StagingDirectory, settings, log, previous?.StoredVersion);
+        var context = new DeliveryContext(api, releaseRoot, paths.StagingDirectory, settings, log, previous?.StoredVersion, _ledger);
         DeliveryOutcome outcome;
         try
         {
@@ -241,6 +245,8 @@ public sealed class SyncEngine(GitHubApi api, AppPaths paths, StateStore stateSt
         state.LastRun = _clock();
         state.LastRunMessage = message;
         Persist(state);
+        // Das Ablagebuch nur nach einem Abgleich schreiben, in dem es geladen wurde.
+        _ledger.Save(paths.LedgerFile);
         return new SyncReport(_clock(), list, [.. list.SelectMany(NewFilesOf)], [], message, reason, retryAt);
     }
 

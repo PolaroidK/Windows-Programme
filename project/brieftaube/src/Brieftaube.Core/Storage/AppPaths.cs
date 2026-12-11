@@ -9,6 +9,7 @@ public sealed record AppPaths(string DataDirectory, string DefaultReleaseRoot)
     public string SettingsFile => Path.Combine(DataDirectory, "einstellungen.json");
     public string StateFile => Path.Combine(DataDirectory, "zustand.json");
     public string CacheFile => Path.Combine(DataDirectory, "abfragen.json");
+    public string LedgerFile => Path.Combine(DataDirectory, "abgelegt.json");
     public string LogFile => Path.Combine(DataDirectory, "protokoll.log");
     public string StagingDirectory => Path.Combine(DataDirectory, "vorbereitet");
 
