@@ -272,7 +272,7 @@ def base_contents_findings(repo):
         lines = repo.text(name).rstrip('\n').split('\n')
         expected = base[name]
         extra = lines[len(expected):]
-        allowed = all(re.fullmatch(r'\S+ (?:binary|-whitespace)', line) for line in extra if line.strip() and not line.startswith('#'))
+        allowed = all(re.fullmatch(r'(?:"[^"]+"|\S+) (?:binary|-whitespace|-text)', line) for line in extra if line.strip() and not line.startswith('#'))
         if lines[:len(expected)] != expected or not allowed:
             out.append(Finding(('file_catalog', 'base_contents'), name, f'{name}: Grundinhalt aus base_contents weicht ab'))
     return out

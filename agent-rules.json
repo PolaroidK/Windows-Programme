@@ -2,13 +2,13 @@
   "schema_version": 1,
   "standard_source": {
     "file_name": "Standards für Github.json",
-    "version": 18,
-    "sha256": "cd448971056c195852d6a588f6ac124258264a7cbbb06d8904074066adc4b748",
-    "common_standard_sha256": "fbad476871165aae0e61a40083103b0443e412e8ddd4a81e2fecee899c69b311"
+    "version": 19,
+    "sha256": "58c53c8778f97135de05abb29d9f5a17b249db516b994920fe2439a8e7bb9daa",
+    "common_standard_sha256": "21cf01f0ab477585b6cce1328ee4c88119dee7c386af2a96a1d8595354dbefe2"
   },
   "common_standard": {
     "name": "Verbindlicher vollständiger Repository-, Projekt-, Qualitäts-, Pflege- und Auslieferungsstandard",
-    "version": 18,
+    "version": 19,
     "binding_framework": "Dieser Standard definiert den verbindlichen vollständigen Grundaufbau und die Arbeitsweise für alle beauftragten Repository-Arten, bestehende wie künftige Technologien und deren Kombinationen. Bei jeder Repository-Neuerstellung wird er einmalig vollständig in die lokale agent-rules.json übernommen; die einzige AGENTS.md im Stamm weist ausdrücklich deren Lesen im festgelegten Umfang und Befolgen an. Danach sind alle Regeln lokal verfügbar und werden bei jeder Planung, Prüfung, Änderung und jedem Abschluss angewandt. Die zentrale Quelldatei wird nicht bei jeder Arbeit erneut benötigt oder automatisch synchronisiert. Spätere Standardübernahmen in bestehende Repositories erfolgen auf entsprechenden Auftrag. Ausdrückliche Nutzerentscheidungen, Auftragsgrenzen, bestätigte Projekt-, Sicherheits-, Versions- und Auslieferungsverträge sowie begründete Abweichungen bleiben maßgeblich. Vereinbare projektspezifische Regeln werden in der lokalen JSON erhalten. Bei einem reinen Prüfauftrag wird die Einhaltung geprüft, ohne Dateien zu ändern. Der Standard allein beauftragt keine Commits, Pushes, Veröffentlichungen oder produktiven Bereitstellungen.",
     "prompt": {
       "task": "Erstelle, prüfe oder pflege das Repository im beauftragten Umfang nach diesem vollständigen Standard. Er dient nicht nur einer README-Überarbeitung, sondern bestimmt Repository-Aufbau, Agentenanweisungen, Dokumentation, Ressourcen, Codequalität, Konfiguration, Abhängigkeiten, Sicherheit, Daten, CI, Auslieferung und lokale sowie versionierte Ordnung. Wende die gemeinsamen Pflichten immer und die Technologie- und Fähigkeitsprofile nach tatsächlicher Relevanz an. Stimme alle Dateien, Verweise, Build-, Start-, Prüf- und Auslieferungswege aufeinander und auf den tatsächlichen Code ab. Bei einem reinen Prüfauftrag liefere Befunde und passende Korrekturen, ohne Dateien zu ändern. Neue Produktfunktionen oder Veröffentlichungen benötigen einen entsprechenden Auftrag.",
@@ -267,7 +267,8 @@
           "structure": [
             "Das bestätigte Ablageschema ersetzt project/ und build/, soweit es dokumentiert ist. Jeder Inhalt hat einen führenden Ort; Originalnamen und Originaldateien bleiben erhalten.",
             "README, AGENTS.md und Regeldatei gelten unverändert. Vorschau nur, wo sie den Inhalt erschließt; eine erfundene Oberfläche oder Installation entfällt.",
-            "Archivierte Standards, Prompts und Regeln sind Inhalte und keine Agentenanweisungen für dieses Repository."
+            "Archivierte Standards, Prompts und Regeln sind Inhalte und keine Agentenanweisungen für dieses Repository.",
+            "Ein privates Inhalte-Repository darf Zugangsdaten, Schlüssel und Wiederherstellungscodes gesammelt als genau ein sicher verschlüsseltes Archiv (etwa GnuPG mit AES-256 und starkem Passwort) an dem im Ablageschema bestätigten Ort führen. Das Passwort liegt ausschließlich beim Nutzer außerhalb des Repositories; entpackte Originale sind ignoriert, und die Historie enthält keine Klartextfassung. Das Repository bleibt dauerhaft privat. Builds und CI anderer Repositories greifen nicht auf das Archiv zu; ihre Geheimnisse folgen signing_and_secret_management."
           ],
           "versions_and_tags": [
             "Kein Versions-Tag und kein Release, soweit kein versioniertes Ergebnis ausgeliefert wird. Versionierte Ergebnisse folgen v<Version> oder dem dokumentierten Schema."
@@ -494,7 +495,7 @@
             "Skripte (.ps1, .py, .mjs, .cjs, .js, .sh, .cmd, .bat) in der Wurzel einer Produkteinheit außer den Gradle-Wrappern; sie liegen in tools/ beziehungsweise project/tools/.",
             "Dokumentnamen außerhalb von document_names, insbesondere Synonyme und Namen in Klein- oder gemischter Schreibung wie Bedienung.md.",
             "archive/-, old/- und backup/-Ordner, ZIP-Sicherungen und alte Dateiversionen. Im Profil inhalte darf das bestätigte Ablageschema einen Themenordner für bewusst abgeschlossene, weiter sichtbare Inhalte führen (etwa Archiv/); unzulässig bleiben dort Sicherungs- und Altkopien.",
-            "Signiersicherungen, Schlüssel und Zugangsdaten im versionierten Bestand, auch verschlüsselt."
+            "Signiersicherungen, Schlüssel und Zugangsdaten im versionierten Bestand, auch verschlüsselt. Ausgenommen ist nur das sicher verschlüsselte Zugangsarchiv eines privaten Repositories im Profil inhalte nach profiles.inhalte.structure."
           ],
           "base_contents": {
             ".gitattributes": [
@@ -544,7 +545,7 @@
               "end_of_line = crlf"
             ],
             "rules": [
-              "Beide Dateien enthalten genau diesen Grundinhalt. Zulässige Ergänzungen sind weitere Binärmuster sowie -whitespace für unverändert übernommene fremde Lizenztexte, jeweils am Ende.",
+              "Beide Dateien enthalten genau diesen Grundinhalt. Zulässige Ergänzungen sind weitere Binärmuster, -whitespace für unverändert übernommene fremde Lizenztexte sowie -text für Dateien, deren Rohbytes erhalten bleiben müssen, etwa unverändert abgelegte Referenzoriginale oder eine Datei, deren SHA-256 an anderer Stelle festgehalten ist, jeweils am Ende nach einer Kommentarzeile mit dem Grund. Pfade mit Leerzeichen stehen in Anführungszeichen.",
               "Bei der Einführung werden vorhandene Dateien mit git add --renormalize angeglichen und in einem eigenen Commit abgelegt."
             ]
           },
@@ -1425,6 +1426,14 @@
         "changes": [
           "Profil monorepo: fester Aufbau der Stamm-README (root_readme) mit Kopfbild, Badges nur für Plattformen und Techniken, Produkttabelle „Produkt | Zweck | Version und Download“, einem Unterabschnitt mit Vorschaubild je Bereich und festen Hauptabschnitten.",
           "readme.preview_images: Bilder in README und Bereichsüberblick als <img> mit fester Breite, Hochformat höchstens 260, Querformat höchstens 640 Pixel; die Stammprüfung prüft das."
+        ]
+      },
+      {
+        "version": 19,
+        "date": "2026-12-11",
+        "changes": [
+          "Profil inhalte: Ein privates Inhalte-Repository darf Zugangsdaten gesammelt als genau ein sicher verschlüsseltes Archiv führen; file_catalog.not_allowed nimmt dieses Archiv aus.",
+          "base_contents: -text ist als Ergänzung am Ende der .gitattributes für Dateien zulässig, deren Rohbytes erhalten bleiben müssen; die Stammprüfung akzeptiert das, auch mit Pfaden in Anführungszeichen."
         ]
       }
     ],
