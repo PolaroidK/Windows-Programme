@@ -26,7 +26,7 @@ UNPACKAGED = ('docs/*',)
 PACKAGED_DOCS = ('docs/screenshots/*',)
 # Versionsstellen je Technik in Vorrangfolge: Eine Vorgabe der Zielplattform geht vor.
 VERSION_SOURCES = (
-    ('config/app.config', r'^appVersion=(.*)$'),
+    ('config/app.config', r'^appVersion[ \t]*=[ \t]*(.*)$'),
     ('gradle.properties', r'^release\.versionName=(.*)$'),
     ('Directory.Build.props', r'<Version>([^<]*)</Version>'),
     ('package.json', r'^  "version": "([^"]*)"'),

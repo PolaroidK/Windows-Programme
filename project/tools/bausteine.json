@@ -76,11 +76,11 @@
       "files": [
         {
           "path": "project/tools/release_state.py",
-          "sha256": "217c4a01fb7398f18cad52e9d000952bd039350b04278ef31922123f6d4ea1d6"
+          "sha256": "b1972f901d30cc3eedbd56617d97f7f3c84d55a299844a29f4bfad4516dafd2d"
         },
         {
           "path": "project/tools/test_release_state.py",
-          "sha256": "f82f28ae73f3c0eadd6990694e0b8d76b2a8516a3796e6dae3872eaa68682618"
+          "sha256": "f070fe6dae5f608f449394246f52df18447c4d6c5732eee62ee982b9e09ec972"
         }
       ]
     },
@@ -90,7 +90,7 @@
       "files": [
         {
           "path": "project/tools/check_repository.py",
-          "sha256": "ea017b299aa526237b865efa7d06bc880d2ce9d125c54663d96b483d34503163"
+          "sha256": "fe46b7003f8f751ac546004f5885a0ea1c6283eb0e607577dbcbafabff1b1a30"
         },
         {
           "path": "project/tools/test_check_repository.py",

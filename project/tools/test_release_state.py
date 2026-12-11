@@ -30,7 +30,7 @@ SCENARIOS = [
                             'project/winprog/docs/RELEASE_NOTES.md': 'Winprog 2.1\n',
                             'project/userapp/UEBERBLICK.md': '# Userapp\n',
                             'project/userapp/project/package.json': '{\n  "version": "9.9"\n}\n',
-                            'project/userapp/project/config/app.config': 'appName=Userapp\nappVersion=1.3\n',
+                            'project/userapp/project/config/app.config': 'appName = Userapp\nappVersion = 1.3\n',
                             'project/userapp/docs/RELEASE_NOTES.md': 'Userapp 1.3\n'}),
 ]
 
@@ -149,7 +149,7 @@ class AreaStateTest(unittest.TestCase):
             state.release_version(self.root, 'subsumcards', 'subsumcards/v1.2')
 
     def test_release_reads_the_version_source_of_each_technique(self):
-        """.NET liest <Version> aus Directory.Build.props, eine UserApp appVersion aus ihrer app.config."""
+        """.NET liest <Version> aus Directory.Build.props, eine UserApp appVersion aus ihrer app.config (auch mit Leerzeichen um =)."""
         (self.root / '.git' / 'HEAD').write_text('ref: refs/heads/windows\n', encoding='utf-8')
         self.assertEqual(state.release_version(self.root, 'winprog', 'winprog/v2.1'), '2.1')
         self.assertEqual(state.release_version(self.root, 'userapp', 'userapp/v1.3'), '1.3')

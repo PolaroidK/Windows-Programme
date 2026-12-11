@@ -393,7 +393,7 @@ def product_version(repo, unit_root):
     for base in (unit_root, unit_root + '/project'):
         config = f'{base}/config/app.config'
         if config in repo.file_set:
-            match = re.search(r'^appVersion=(.*)$', repo.text(config), re.M)
+            match = re.search(r'^appVersion[ \t]*=[ \t]*(.*)$', repo.text(config), re.M)
             if match:
                 return match.group(1).strip()
         properties = f'{base}/gradle.properties'
