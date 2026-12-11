@@ -2,13 +2,13 @@
   "schema_version": 1,
   "standard_source": {
     "file_name": "Standards für Github.json",
-    "version": 19,
-    "sha256": "58c53c8778f97135de05abb29d9f5a17b249db516b994920fe2439a8e7bb9daa",
-    "common_standard_sha256": "21cf01f0ab477585b6cce1328ee4c88119dee7c386af2a96a1d8595354dbefe2"
+    "version": 20,
+    "sha256": "fef487a6424cf18cdc0395586051994b10958049de4bab813cdd26683b970889",
+    "common_standard_sha256": "9f7b5d346f7f4a8ee81492310649335ae1d6c88d615b50dc404e1688c62ffa68"
   },
   "common_standard": {
     "name": "Verbindlicher vollständiger Repository-, Projekt-, Qualitäts-, Pflege- und Auslieferungsstandard",
-    "version": 19,
+    "version": 20,
     "binding_framework": "Dieser Standard definiert den verbindlichen vollständigen Grundaufbau und die Arbeitsweise für alle beauftragten Repository-Arten, bestehende wie künftige Technologien und deren Kombinationen. Bei jeder Repository-Neuerstellung wird er einmalig vollständig in die lokale agent-rules.json übernommen; die einzige AGENTS.md im Stamm weist ausdrücklich deren Lesen im festgelegten Umfang und Befolgen an. Danach sind alle Regeln lokal verfügbar und werden bei jeder Planung, Prüfung, Änderung und jedem Abschluss angewandt. Die zentrale Quelldatei wird nicht bei jeder Arbeit erneut benötigt oder automatisch synchronisiert. Spätere Standardübernahmen in bestehende Repositories erfolgen auf entsprechenden Auftrag. Ausdrückliche Nutzerentscheidungen, Auftragsgrenzen, bestätigte Projekt-, Sicherheits-, Versions- und Auslieferungsverträge sowie begründete Abweichungen bleiben maßgeblich. Vereinbare projektspezifische Regeln werden in der lokalen JSON erhalten. Bei einem reinen Prüfauftrag wird die Einhaltung geprüft, ohne Dateien zu ändern. Der Standard allein beauftragt keine Commits, Pushes, Veröffentlichungen oder produktiven Bereitstellungen.",
     "prompt": {
       "task": "Erstelle, prüfe oder pflege das Repository im beauftragten Umfang nach diesem vollständigen Standard. Er dient nicht nur einer README-Überarbeitung, sondern bestimmt Repository-Aufbau, Agentenanweisungen, Dokumentation, Ressourcen, Codequalität, Konfiguration, Abhängigkeiten, Sicherheit, Daten, CI, Auslieferung und lokale sowie versionierte Ordnung. Wende die gemeinsamen Pflichten immer und die Technologie- und Fähigkeitsprofile nach tatsächlicher Relevanz an. Stimme alle Dateien, Verweise, Build-, Start-, Prüf- und Auslieferungswege aufeinander und auf den tatsächlichen Code ab. Bei einem reinen Prüfauftrag liefere Befunde und passende Korrekturen, ohne Dateien zu ändern. Neue Produktfunktionen oder Veröffentlichungen benötigen einen entsprechenden Auftrag.",
@@ -863,7 +863,7 @@
           "Gleichartige Prüfwerkzeuge liegen einmal als gemeinsamer Baustein vor, etwa Testrunner und Auswahl nach Änderung, Testhelfer für Plattform, Emulator, Uhr und Nutzer, Installer- und Releaseprüfungen sowie Abhängigkeitsaudit mit einheitlicher Schwelle. Bereiche liefern nur ihre Daten, Kernaktion und eigenen Fälle.",
           "Tests sind unabhängig von der Aufrufreihenfolge: Benötigt ein Test einen Build, erzeugt oder verlangt er ihn selbst erkennbar. Tests schreiben nur in eigene temporäre Ausgaben unter build/ und räumen sie auf.",
           "Testtitel sind deutsch mit echten Umlauten und beschreiben die geprüfte Aussage. Dateien heißen nach Einheit und Art, etwa <einheit>-<art>.test.js; Fixtures einheitlich <einheit>.fixture.js.",
-          "CI: Der Prüfweg auf Standardbranch und Pull Requests führt Stufe 1, Stufe 2 und die durch die Änderung ausgewählten Funktionstests aus. Der Release-Weg ruft den Prüfweg über workflow_call vollständig auf und führt danach Stufe 4 und gegebenenfalls die Veröffentlichung aus; auf frühere Läufe desselben Commits greift er nicht zurück, weil deren Ergebnis nicht verlässlich nachweisbar ist. Build-Caches der Werkzeuge werden genutzt, soweit sie Reproduzierbarkeit nicht gefährden.",
+          "CI: Der Prüfweg auf Standardbranch und Pull Requests führt Stufe 1, Stufe 2 und die durch die Änderung ausgewählten Funktionstests aus. Der Release-Weg ruft den Prüfweg über workflow_call vollständig auf und führt danach Stufe 4 und gegebenenfalls die Veröffentlichung aus; auf frühere Läufe desselben Commits greift er nicht zurück, weil deren Ergebnis nicht verlässlich nachweisbar ist. Kommt die Abnahme eines Bereichs ohne Gerät, Installer und externe Gegenstelle aus, etwa als Browserlauf gegen künstliche Seiten, darf der Prüfweg sie als eigenen Job mit ausführen, damit Fehler schon beim Push auffallen; der Release-Weg erfüllt Stufe 4 dann über den vollständig aufgerufenen Prüfweg und führt sie nicht ein zweites Mal aus. Gerätetests und Installer-Abnahmen bleiben dem Release-Weg vorbehalten. Build-Caches der Werkzeuge werden genutzt, soweit sie Reproduzierbarkeit nicht gefährden.",
           "Eine Umstellung bestehender Tests auf dieses Modell führt Gemeinsames zusammen und streicht Doppelungen, wirkungslose Fälle und einheitsspezifische Sonderprüfungen ersatzlos. Erhalten bleiben die gemeinsamen Bausteine, der Grundtest, die Schutztests nach der vorigen Regel und wenige Regeltests für tatsächlich Eigenes."
         ],
         "technique_contracts": {
@@ -1434,6 +1434,13 @@
         "changes": [
           "Profil inhalte: Ein privates Inhalte-Repository darf Zugangsdaten gesammelt als genau ein sicher verschlüsseltes Archiv führen; file_catalog.not_allowed nimmt dieses Archiv aus.",
           "base_contents: -text ist als Ergänzung am Ende der .gitattributes für Dateien zulässig, deren Rohbytes erhalten bleiben müssen; die Stammprüfung akzeptiert das, auch mit Pfaden in Anführungszeichen."
+        ]
+      },
+      {
+        "version": 20,
+        "date": "2026-12-11",
+        "changes": [
+          "testing_standard CI: Eine Abnahme ohne Gerät, Installer und externe Gegenstelle (etwa Browserläufe gegen künstliche Seiten) darf schon im Prüfweg laufen; der Release-Weg erfüllt Stufe 4 dann über den aufgerufenen Prüfweg. Gerätetests und Installer-Abnahmen bleiben im Release-Weg."
         ]
       }
     ],
