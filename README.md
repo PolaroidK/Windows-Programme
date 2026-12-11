@@ -16,7 +16,7 @@ Fünf unabhängig versionierte Windows-Werkzeuge für Menschen, die Dateien orga
 | [UpdateChecker](project/update-checker/UEBERBLICK.md) | Installierte Windows-Programme und lokale Android-Pakete mit Solvex vergleichen | [1.1](https://github.com/PolaroidK/Windows-Programme/releases/tag/update-checker/v1.1) |
 | [Brieftaube](project/brieftaube/UEBERBLICK.md) | Veröffentlichte Releases aller eigenen GitHub-Repositories geprüft in der Releases-Ablage sammeln und Knuddels-UserApps freigeben | [1.3](https://github.com/PolaroidK/Windows-Programme/releases/tag/brieftaube/v1.3) |
 
-Alle Programme werden als unsignierte MSI installiert; Windows kann deshalb vor dem Start warnen. Die Releases liegen im privaten Repository und sind nur mit berechtigter GitHub-Anmeldung erreichbar; Brieftaube holt sie automatisch in die persönliche Releases-Ablage. Die Bilder zeigen echte Oberflächen mit synthetischen Beispieldaten.
+Alle Programme werden als MSI installiert. Die MSI sind nicht signiert; Windows kann deshalb vor dem Start warnen. Die Releases liegen im privaten Repository und sind nur mit berechtigter GitHub-Anmeldung erreichbar; Brieftaube holt sie automatisch in die Releases-Ablage. Alle Bilder zeigen echte Oberflächen mit synthetischen Beispieldaten.
 
 ### AblageLotse
 
@@ -54,23 +54,17 @@ Die Programme werden unabhängig gebaut und versioniert. UpdateChecker greift zu
 
 ## Entwickeln und prüfen
 
-Die gemeinsame Stammprüfung läuft mit `python -B project/tools/check_repository.py`; die Tests der gemeinsamen Werkzeuge mit `python -B -m unittest discover -s project/tools -p "test_*.py"`. Alle Befehle laufen unter Windows im Repository-Stamm. Die genauen SDK-Versionen und zusätzlichen Voraussetzungen stehen in den jeweiligen Übersichten und Fachanleitungen. Alle Programme liefern eine unsignierte MSI aus dem WiX-NuGet-Paket `WixToolset.Sdk`; eine lokale WiX-Installation ist nicht nötig. MD ReadEdit verwendet für seine Prüfungen zusätzlich Python.
+Jeder Bereich liegt unter `project/<bereich>/` mit eigener Version, eigenem WiX-Projekt für sein MSI und eigenen Prüf- und Release-Wegen. Benötigt werden Windows x64, das .NET-10-SDK des Bereichs (`global.json`) und PowerShell 7; WiX kommt über NuGet. Aus dem Repository-Stamm:
 
 ```powershell
-# Jeweils im Bereichsordner bauen, damit dessen global.json das SDK festlegt.
-Push-Location project/ablage-lotse; dotnet build installer/AblageLotse.Installer.wixproj -c Release -o ../../build/ablage-lotse/delivery; Pop-Location
-Push-Location project/md-readedit; dotnet build installer/MDReadEdit.Installer.wixproj -c Release -o ../../build/md-readedit/delivery; Pop-Location
-Push-Location project/sprecherai; dotnet build installer/SprecherAI.Installer.wixproj -c Release -o ../../build/sprecherai/delivery; Pop-Location
-Push-Location project/update-checker; dotnet build installer/UpdateChecker.Installer.wixproj -c Release -o ../../build/update-checker/delivery; Pop-Location
-Push-Location project/brieftaube; dotnet build installer/Brieftaube.Installer.wixproj -c Release -o ../../build/brieftaube/delivery; Pop-Location
+python -B project/tools/check_repository.py
+pwsh project/tools/dotnet-tests/Test-Stufen.ps1 -Bereich brieftaube -Stufe 3 -Alle
 ```
 
-Die Ausgaben liegen unter `build/<bereich>/`. Die veröffentlichten Versionen wurden auf GitHub gebaut und geprüft; lokale Änderungen nach einem Versions-Tag sind davon getrennt zu beurteilen. Weiterführend: [AblageLotse](project/ablage-lotse/docs/ENTWICKLUNG.md), [SprecherAI](project/sprecherai/docs/ENTWICKLUNG.md), [UpdateChecker](project/update-checker/docs/ENTWICKLUNG.md), [Brieftaube](project/brieftaube/docs/ENTWICKLUNG.md) und [MD ReadEdit](project/md-readedit/docs/ENTWICKLUNG.md).
-
-Releases werden nur auf GitHub gebaut und veröffentlicht. Releases-Ablage: Brieftaube ruft den veröffentlichten GitHub-Release nach `<Dokumente>\Releases\Windows\<Product>\` ab; lokale Builds bleiben unter `build/<bereich>/`. Die [gemeinsame Entwicklungsanleitung](project/docs/ENTWICKLUNG.md) beschreibt Stammprüfung, Teststufen, gemeinsame Bausteine, Workflows und den Release-Ablauf.
+Releases baut und veröffentlicht ausschließlich GitHub: Der Release-Weg `<bereich>-release.yml` wird manuell auf dem Bereichstag `<bereich>/v<Version>` gestartet; ein Tag-Push allein veröffentlicht nichts. Veröffentlichte Releases legt Brieftaube unter `<Dokumente>\Releases` ab, lokale Builds bleiben unter `build/<bereich>/`. Teststufen, gemeinsame Werkzeuge, Workflows und Secrets beschreibt die [gemeinsame Entwicklungsanleitung](project/docs/ENTWICKLUNG.md), Voraussetzungen und Prüfungen je Produkt dessen Entwicklungsanleitung; die Projektregeln stehen in [agent-rules.json](agent-rules.json). Das Kopfbild entsteht mit `npm ci --prefix project/tools/kopfbild` und `node project/tools/kopfbild/render-header.mjs`.
 
 ## Hilfe, Mitwirken und Lizenz
 
-Die jeweiligen Bereichsübersichten verlinken Bedienung und Fehlerhilfe. Fehler mit Bereich, Version und nachvollziehbaren Schritten melden; keine Zugangsdaten oder persönlichen Dokumente beilegen. Änderungen mit dem Maintainer abstimmen und die relevanten lokalen Prüfungen ausführen. Sicherheitslücken bitte nach der [Sicherheitsrichtlinie](SECURITY.md) privat melden. Der Agenteneinstieg und die Regeln stehen in [AGENTS.md](AGENTS.md) und [agent-rules.json](agent-rules.json).
+Bedienung und Fehlerhilfe stehen im Überblick des jeweiligen Produkts. Fehler bitte als [Issue](https://github.com/PolaroidK/Windows-Programme/issues) mit Produkt, Version und nachvollziehbaren Schritten melden, ohne Zugangsdaten oder persönliche Inhalte. Sicherheitslücken nach [SECURITY.md](SECURITY.md) privat melden. Änderungen und Beiträge mit [PolaroidK](https://github.com/PolaroidK) abstimmen.
 
-Für den eigenen Quellcode der fünf Programme ist derzeit keine allgemeine Lizenzfreigabe festgelegt. Enthaltene Drittanbieter behalten ihre jeweiligen Lizenzen; die Hinweise stehen in den Produktbereichen. Verantwortlich ist Solvex ([PolaroidK](https://github.com/PolaroidK)).
+Für den eigenen Code ist keine öffentliche Lizenz festgelegt. Fremdbestandteile behalten ihre Lizenzen; die Bereiche nennen sie in ihrer THIRD_PARTY_NOTICES.md. Verantwortlich ist Solvex ([PolaroidK](https://github.com/PolaroidK)).
