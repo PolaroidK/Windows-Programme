@@ -2,13 +2,13 @@
   "schema_version": 1,
   "standard_source": {
     "file_name": "Standards für Github.json",
-    "version": 20,
-    "sha256": "fef487a6424cf18cdc0395586051994b10958049de4bab813cdd26683b970889",
-    "common_standard_sha256": "9f7b5d346f7f4a8ee81492310649335ae1d6c88d615b50dc404e1688c62ffa68"
+    "version": 21,
+    "sha256": "855ea6d6d58b1e0cbf94eefc5cb931003b0b713f549092cb83b03237b38de8e0",
+    "common_standard_sha256": "c5b456e4f887729a3bf87ae0881594e157fb034ac467fa7aff4fb4e6f485bdeb"
   },
   "common_standard": {
     "name": "Verbindlicher vollständiger Repository-, Projekt-, Qualitäts-, Pflege- und Auslieferungsstandard",
-    "version": 20,
+    "version": 21,
     "binding_framework": "Dieser Standard definiert den verbindlichen vollständigen Grundaufbau und die Arbeitsweise für alle beauftragten Repository-Arten, bestehende wie künftige Technologien und deren Kombinationen. Bei jeder Repository-Neuerstellung wird er einmalig vollständig in die lokale agent-rules.json übernommen; die einzige AGENTS.md im Stamm weist ausdrücklich deren Lesen im festgelegten Umfang und Befolgen an. Danach sind alle Regeln lokal verfügbar und werden bei jeder Planung, Prüfung, Änderung und jedem Abschluss angewandt. Die zentrale Quelldatei wird nicht bei jeder Arbeit erneut benötigt oder automatisch synchronisiert. Spätere Standardübernahmen in bestehende Repositories erfolgen auf entsprechenden Auftrag. Ausdrückliche Nutzerentscheidungen, Auftragsgrenzen, bestätigte Projekt-, Sicherheits-, Versions- und Auslieferungsverträge sowie begründete Abweichungen bleiben maßgeblich. Vereinbare projektspezifische Regeln werden in der lokalen JSON erhalten. Bei einem reinen Prüfauftrag wird die Einhaltung geprüft, ohne Dateien zu ändern. Der Standard allein beauftragt keine Commits, Pushes, Veröffentlichungen oder produktiven Bereitstellungen.",
     "prompt": {
       "task": "Erstelle, prüfe oder pflege das Repository im beauftragten Umfang nach diesem vollständigen Standard. Er dient nicht nur einer README-Überarbeitung, sondern bestimmt Repository-Aufbau, Agentenanweisungen, Dokumentation, Ressourcen, Codequalität, Konfiguration, Abhängigkeiten, Sicherheit, Daten, CI, Auslieferung und lokale sowie versionierte Ordnung. Wende die gemeinsamen Pflichten immer und die Technologie- und Fähigkeitsprofile nach tatsächlicher Relevanz an. Stimme alle Dateien, Verweise, Build-, Start-, Prüf- und Auslieferungswege aufeinander und auf den tatsächlichen Code ab. Bei einem reinen Prüfauftrag liefere Befunde und passende Korrekturen, ohne Dateien zu ändern. Neue Produktfunktionen oder Veröffentlichungen benötigen einen entsprechenden Auftrag.",
@@ -221,7 +221,7 @@
             "Regeldatei, README, AGENTS.md, fremde Workflow-Dateien und andere Bereiche starten keine Bereichsläufe. Sie prüft die gemeinsame Stammprüfung. Ein Bereichstest, der diese Dateien auswertet, gehört in die Stammprüfung.",
             "Die Stammprüfung ist ein gemeinsames Werkzeug, das lokal und in einem eigenen Workflow bei jedem Push und Pull Request läuft, unabhängig davon, welcher Bereich geändert wurde. Sie prüft mindestens Einstiege und Regeldatei einschließlich doppelter Schlüssel, Abschnittsformat und Herkunftshash, Bereichswurzeln und area_rules, erlaubte Stammdateien, README-Verweise, Versionsangaben und Tags je Bereich sowie Workflow-Namen, Pfadfilter, concurrency, Action-Pins, Rechte, Artefaktfristen und Bereinigungsauslöser. Bereiche wiederholen diese Prüfungen nicht. Sie ist der Baustein stammpruefung (project/tools/check_repository.py), läuft in repository-check.yml und prüft zusätzlich file_catalog und shared_building_blocks.",
             "Jeder Workflow begrenzt parallele Läufe: überholte Prüfläufe desselben Branches oder Pull Requests werden abgelöst, Release-Läufe nicht. Wird ein Lauf auf dem Standardbranch als Nachweis oder Artefaktquelle eines Releases benötigt, bleibt er vollständig.",
-            "Ein Release-Lauf prüft und veröffentlicht nur seinen Bereich und führt dessen Prüfweg über workflow_call vollständig erneut aus.",
+            "Ein Release-Lauf prüft und veröffentlicht nur seinen Bereich und führt dessen Prüfweg über workflow_call erneut aus; nur eine nachgewiesene Abnahme aus dem Push-Lauf desselben Commits darf er nach testing_standard übernehmen.",
             "Bereichsübergreifende Werkzeuge wie die Artefaktbereinigung liegen an einem gemeinsamen Ort und ordnen jeden Lauf eindeutig einem Bereich zu, etwa über Workflow-Präfix oder ausdrückliche Gruppenkennzeichnung. Die Bereinigung erfolgt je Bereich nach ci_and_code_review.permissions_and_artifacts.",
             "Externe Actions werden repositoryweit einheitlich und an überprüfte Commit-SHAs gebunden gepflegt; abweichende Versionen in einzelnen Bereichen benötigen einen Grund. In allen eigenen Repositories gilt derselbe Stand; er wird gemeinsam nach shared_building_blocks aktualisiert."
           ],
@@ -824,7 +824,7 @@
           ],
           "release_workflow": [
             "Eingaben: tag (Pflicht, <bereich>/v<Version> beziehungsweise v<Version>) und publish (boolean, Standard false). Ein Lauf mit publish=false ist der Abnahmelauf ohne Veröffentlichung.",
-            "Ablauf: Tag prüfen (Präfix, Übereinstimmung mit der Versionsstelle am Tag-Commit, erste Zeile von docs/RELEASE_NOTES.md), den Prüfweg des Bereichs über workflow_call vollständig ausführen, Stufe 4 ausführen, bauen, signieren und Signatur prüfen. Nur bei publish=true wird der GitHub-Release mit dem Titel „<Produktname> <Version>“, docs/RELEASE_NOTES.md als unverändertem Text und den Dateien nach Produktvertrag angelegt. Danach gleicht der Baustein release-abgleich die veröffentlichten Assets mit den gebauten Dateien ab; Abweichungen, fehlende oder zusätzliche Assets lassen den Lauf fehlschlagen.",
+            "Ablauf: Tag prüfen (Präfix, Übereinstimmung mit der Versionsstelle am Tag-Commit, erste Zeile von docs/RELEASE_NOTES.md), den Prüfweg des Bereichs über workflow_call mit vollständigen Stufen 1 bis 3 ausführen, Stufe 4 ausführen oder nach testing_standard aus dem Push-Lauf desselben Commits übernehmen, bauen, signieren und Signatur prüfen. Nur bei publish=true wird der GitHub-Release mit dem Titel „<Produktname> <Version>“, docs/RELEASE_NOTES.md als unverändertem Text und den Dateien nach Produktvertrag angelegt. Danach gleicht der Baustein release-abgleich die veröffentlichten Assets mit den gebauten Dateien ab; Abweichungen, fehlende oder zusätzliche Assets lassen den Lauf fehlschlagen.",
             "Der Release-Weg baut seine Auslieferung selbst; er übernimmt keine Artefakte aus anderen Läufen. Bestehende Releases werden nicht überschrieben. Hosting- und Backend-Bereitstellungen gehören nicht in den Release-Weg."
           ]
         }
@@ -863,7 +863,7 @@
           "Gleichartige Prüfwerkzeuge liegen einmal als gemeinsamer Baustein vor, etwa Testrunner und Auswahl nach Änderung, Testhelfer für Plattform, Emulator, Uhr und Nutzer, Installer- und Releaseprüfungen sowie Abhängigkeitsaudit mit einheitlicher Schwelle. Bereiche liefern nur ihre Daten, Kernaktion und eigenen Fälle.",
           "Tests sind unabhängig von der Aufrufreihenfolge: Benötigt ein Test einen Build, erzeugt oder verlangt er ihn selbst erkennbar. Tests schreiben nur in eigene temporäre Ausgaben unter build/ und räumen sie auf.",
           "Testtitel sind deutsch mit echten Umlauten und beschreiben die geprüfte Aussage. Dateien heißen nach Einheit und Art, etwa <einheit>-<art>.test.js; Fixtures einheitlich <einheit>.fixture.js.",
-          "CI: Der Prüfweg auf Standardbranch und Pull Requests führt Stufe 1, Stufe 2 und die durch die Änderung ausgewählten Funktionstests aus. Der Release-Weg ruft den Prüfweg über workflow_call vollständig auf und führt danach Stufe 4 und gegebenenfalls die Veröffentlichung aus; auf frühere Läufe desselben Commits greift er nicht zurück, weil deren Ergebnis nicht verlässlich nachweisbar ist. Kommt die Abnahme eines Bereichs ohne Gerät, Installer und externe Gegenstelle aus, etwa als Browserlauf gegen künstliche Seiten, darf der Prüfweg sie als eigenen Job mit ausführen, damit Fehler schon beim Push auffallen; der Release-Weg erfüllt Stufe 4 dann über den vollständig aufgerufenen Prüfweg und führt sie nicht ein zweites Mal aus. Gerätetests und Installer-Abnahmen bleiben dem Release-Weg vorbehalten. Build-Caches der Werkzeuge werden genutzt, soweit sie Reproduzierbarkeit nicht gefährden.",
+          "CI: Der Prüfweg auf Standardbranch und Pull Requests führt Stufe 1, Stufe 2 und die durch die Änderung ausgewählten Funktionstests aus. Der Release-Weg ruft den Prüfweg über workflow_call auf, führt dabei Stufe 1 bis 3 immer vollständig aus und danach Stufe 4 und gegebenenfalls die Veröffentlichung. Kommt die Abnahme eines Bereichs ohne Gerät, Installer und externe Gegenstelle aus, etwa als Browserlauf gegen künstliche Seiten, darf der Prüfweg sie als eigenen Job mit ausführen, damit Fehler schon beim Push auffallen; der Release-Weg erfüllt Stufe 4 dann über den aufgerufenen Prüfweg und führt sie nicht ein zweites Mal aus. Er darf diese Abnahme stattdessen aus einem früheren Lauf übernehmen, wenn er den Lauf selbst über die GitHub-API nachweist: Prüfweg-Datei des Bereichs, Ereignis push, Commit gleich dem Tag-Commit, Lauf und Abnahme-Job erfolgreich; der Nachweis steht in der Zusammenfassung des Release-Laufs. Fehlt ein solcher Lauf, führt der aufgerufene Prüfweg die Abnahme selbst aus. Ergebnisse von Stufe 1 bis 3 und Artefakte übernimmt er nie. Gerätetests und Installer-Abnahmen bleiben dem Release-Weg vorbehalten. Build-Caches der Werkzeuge werden genutzt, soweit sie Reproduzierbarkeit nicht gefährden.",
           "Eine Umstellung bestehender Tests auf dieses Modell führt Gemeinsames zusammen und streicht Doppelungen, wirkungslose Fälle und einheitsspezifische Sonderprüfungen ersatzlos. Erhalten bleiben die gemeinsamen Bausteine, der Grundtest, die Schutztests nach der vorigen Regel und wenige Regeltests für tatsächlich Eigenes."
         ],
         "technique_contracts": {
@@ -1441,6 +1441,13 @@
         "date": "2026-12-11",
         "changes": [
           "testing_standard CI: Eine Abnahme ohne Gerät, Installer und externe Gegenstelle (etwa Browserläufe gegen künstliche Seiten) darf schon im Prüfweg laufen; der Release-Weg erfüllt Stufe 4 dann über den aufgerufenen Prüfweg. Gerätetests und Installer-Abnahmen bleiben im Release-Weg."
+        ]
+      },
+      {
+        "version": 21,
+        "date": "2026-12-14",
+        "changes": [
+          "testing_standard CI, release_workflow und Profil monorepo: Der Release-Weg darf eine im Prüfweg gelaufene Abnahme ohne Gerät aus dem Push-Lauf desselben Commits übernehmen, wenn er den Lauf über die GitHub-API nachweist (Prüfweg-Datei, push, Tag-Commit, Lauf und Abnahme-Job erfolgreich); sonst läuft sie im Release. Stufe 1 bis 3 führt der Release-Weg immer vollständig aus."
         ]
       }
     ],
