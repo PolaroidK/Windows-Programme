@@ -8,7 +8,8 @@ public sealed record Planeintrag(string Person, string Konto, string Beschreibun
 /// <summary>
 /// Vergleicht Ausgangs- und Arbeitsstand und bildet daraus die Änderungen für die App, gebündelt in Pakete mit
 /// höchstens 100 Änderungen. Änderungen einer Person bleiben im selben Paket, damit Anlegen im Zielkonto und Löschen
-/// der Kopien gemeinsam gelingen oder gemeinsam unterbleiben.
+/// der Kopien gemeinsam gelingen oder gemeinsam unterbleiben. Neue und umbenannte Gruppen kommen in die ersten Pakete,
+/// damit Mitgliedschaften danach ihre echte Kennung tragen; gelöschte Gruppen in die letzten.
 /// </summary>
 public sealed class Aenderungsplan
 {
@@ -82,7 +83,35 @@ public sealed class Aenderungsplan
             Hinzu(personId, aenderung, new Planeintrag(Name(personId), KontoText(alt.KontoTyp, alt.KontoName), BeschreibeAenderung(aenderung)));
         }
 
+        var gruppenVorher = stand.Ausgangsstand.Gruppen.ToDictionary(g => g.Id);
+        var gruppenNachher = stand.Gruppen.Where(g => g.Id > 0).ToDictionary(g => g.Id);
+        var gruppenVorab = new List<Aenderung>();
+        var gruppenZuletzt = new List<Aenderung>();
+        string GruppenName(Gruppe g) => $"Gruppe „{Gruppenzuordnung.Anzeigename(g)}“";
+        foreach (var neu in stand.Gruppen.Where(g => g.Id < 0))
+        {
+            Pruefen(stand, neu.KontoTyp, neu.KontoName);
+            gruppenVorab.Add(new GruppeAnlegen(GruppenRef(neu.Id), neu.KontoTyp, neu.KontoName, neu.Titel));
+            eintraege.Add(new Planeintrag(GruppenName(neu), KontoText(neu.KontoTyp, neu.KontoName), "anlegen"));
+        }
+        foreach (var (id, alt) in gruppenVorher)
+        {
+            if (!gruppenNachher.TryGetValue(id, out var jetzt))
+            {
+                Pruefen(stand, alt.KontoTyp, alt.KontoName);
+                gruppenZuletzt.Add(new GruppeLoeschen(id));
+                eintraege.Add(new Planeintrag(GruppenName(alt), KontoText(alt.KontoTyp, alt.KontoName), "löschen; die Kontakte bleiben"));
+            }
+            else if (jetzt.Titel != alt.Titel)
+            {
+                Pruefen(stand, alt.KontoTyp, alt.KontoName);
+                gruppenVorab.Add(new GruppeUmbenennen(id, jetzt.Titel));
+                eintraege.Add(new Planeintrag(GruppenName(alt), KontoText(alt.KontoTyp, alt.KontoName), $"umbenennen in „{jetzt.Titel}“"));
+            }
+        }
+
         var pakete = new List<IReadOnlyList<Aenderung>>();
+        pakete.AddRange(gruppenVorab.Chunk(HoechstePaketgroesse));
         var aktuell = new List<Aenderung>();
         var gewicht = 0;
         foreach (var gruppe in jePerson.Values.Select(Ordnen))
@@ -100,7 +129,33 @@ public sealed class Aenderungsplan
             gewicht += gruppengewicht;
         }
         if (aktuell.Count > 0) pakete.Add(aktuell);
+        pakete.AddRange(gruppenZuletzt.Chunk(HoechstePaketgroesse));
         return new Aenderungsplan(pakete, [.. eintraege.OrderBy(e => e.Person, StringComparer.CurrentCultureIgnoreCase)]);
+    }
+
+    /// <summary>Verweis, unter dem das Ergebnis die Kennung einer neuen Gruppe nennt.</summary>
+    public static string GruppenRef(long vorlaeufigeId) => $"g{-vorlaeufigeId}";
+
+    /// <summary>
+    /// Ersetzt in Mitgliedschaften die vorläufige Kennung neuer Gruppen durch die Kennung, die die App beim Anlegen
+    /// vergeben hat. <paramref name="kennungen"/> ordnet vorläufige (negative) Kennungen den echten zu.
+    /// </summary>
+    public static Aenderung GruppenEinsetzen(Aenderung aenderung, IReadOnlyDictionary<long, long> kennungen)
+    {
+        NeueDatenzeile Einsetzen(NeueDatenzeile zeile)
+        {
+            if (zeile.Mimetyp != Mimetypen.Gruppe || !long.TryParse(zeile.Werte.GetValueOrDefault("data1"), out var id) || id > 0) return zeile;
+            if (!kennungen.TryGetValue(id, out var echt))
+                throw new InvalidOperationException("Eine neue Gruppe wurde nicht angelegt; die Mitgliedschaft kann nicht übertragen werden.");
+            var werte = new Dictionary<string, string?>(zeile.Werte, StringComparer.Ordinal) { ["data1"] = echt.ToString(System.Globalization.CultureInfo.InvariantCulture) };
+            return zeile with { Werte = werte };
+        }
+        return aenderung switch
+        {
+            RohkontaktAnlegen a => a with { Daten = [.. a.Daten.Select(Einsetzen)] },
+            RohkontaktAendern { Hinzufuegen: { } h } a => a with { Hinzufuegen = [.. h.Select(Einsetzen)] },
+            _ => aenderung,
+        };
     }
 
     /// <summary>Anlegen vor Ändern vor Löschen, damit Daten nie nur in einer gelöschten Kopie stehen.</summary>

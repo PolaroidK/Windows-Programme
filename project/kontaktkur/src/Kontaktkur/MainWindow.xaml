@@ -8,29 +8,7 @@
   <Window.Resources>
     <s:Sichtbarkeit x:Key="SichtbarWenn" />
     <s:Sichtbarkeit x:Key="VerborgenWenn" Umkehren="True" />
-
-    <!-- Inhalt der Bereiche: nur die gewählte Seite; die Navigation steht links als eigene Liste. -->
-    <Style x:Key="Seiten" TargetType="TabControl">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="Padding" Value="0" />
-      <Setter Property="Focusable" Value="False" />
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="TabControl">
-            <Grid>
-              <TabPanel IsItemsHost="True" Visibility="Collapsed" />
-              <ContentPresenter ContentSource="SelectedContent" />
-            </Grid>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
-
-    <!-- Eine Seite: ihr Inhalt erbt die Textfarbe vom TabItem, dessen Standardstil sonst Schwarz setzt. -->
-    <Style x:Key="Seite" TargetType="TabItem">
-      <Setter Property="Foreground" Value="{DynamicResource Text}" />
-    </Style>
+    <s:GewaehlterBereich x:Key="BereichSichtbar" />
 
     <!-- Verbindungsanzeige im Kopf: grün, solange ein Handy verbunden ist. -->
     <Style x:Key="Verbindungsanzeige" TargetType="Border" BasedOn="{StaticResource Abzeichen}">
@@ -133,6 +111,7 @@
                    Foreground="{DynamicResource NavigationTextSekundaer}" />
         <ListBox x:Name="Navigation" Style="{StaticResource Navigationsliste}" SelectedIndex="0" AutomationProperties.Name="Bereiche">
           <ListBoxItem Tag="&#xE77B;" Content="Kontakte" AutomationProperties.Name="Kontakte" />
+          <ListBoxItem Tag="&#xE902;" Content="Gruppen" AutomationProperties.Name="Gruppen" />
           <ListBoxItem Tag="&#xE8C8;" Content="{Binding DublettenTitel}" AutomationProperties.Name="Dubletten" />
           <ListBoxItem Tag="&#xE8AB;" Content="Umzug" AutomationProperties.Name="Umzug" />
           <ListBoxItem Tag="&#xE777;" Content="Sicherungen" AutomationProperties.Name="Sicherungen" />
@@ -179,11 +158,12 @@
       <ProgressBar Grid.Row="1" IsIndeterminate="{Binding Beschaeftigt}" Margin="32,0"
                    Visibility="{Binding Beschaeftigt, Converter={StaticResource SichtbarWenn}}" />
 
-      <TabControl x:Name="Bereiche" Grid.Row="2" Margin="32,8,32,0" Style="{StaticResource Seiten}"
-                  SelectedIndex="{Binding SelectedIndex, ElementName=Navigation, Mode=OneWay}">
+      <!-- Inhalt der Bereiche: sichtbar ist nur die in der Navigation gewählte Seite. -->
+      <Grid x:Name="Bereiche" Grid.Row="2" Margin="32,8,32,0">
 
         <!-- Kontakte -->
-        <TabItem Style="{StaticResource Seite}" AutomationProperties.Name="Kontakte">
+        <ContentControl Focusable="False" IsTabStop="False" AutomationProperties.Name="Kontakte"
+                        Visibility="{Binding SelectedIndex, ElementName=Navigation, Converter={StaticResource BereichSichtbar}, ConverterParameter=0}">
           <Grid>
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="5*" MinWidth="320" />
@@ -220,14 +200,15 @@
                           <TextBlock Text="{Binding Untertitel}" Style="{StaticResource Hinweis}" FontSize="12" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                         <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
-                          <TextBlock Text="{Binding Konten}" Style="{StaticResource Hinweis}" FontSize="12" TextWrapping="NoWrap" HorizontalAlignment="Right" />
+                          <TextBlock Text="{Binding Konten}" Style="{StaticResource Hinweis}" FontSize="12" TextWrapping="NoWrap" HorizontalAlignment="Right"
+                                     ToolTip="{Binding KontenAusfuehrlich}" />
                           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,2,0,0">
                             <TextBlock Style="{StaticResource Symbol}" Text="&#xE735;" FontSize="12" Foreground="{DynamicResource PrimaerText}" Margin="0,0,6,0"
                                        Visibility="{Binding Favorit, Converter={StaticResource SichtbarWenn}}" ToolTip="Favorit" />
                             <Border Style="{StaticResource Abzeichen}" Margin="0" Padding="6,0" ToolTip="Einträge dieser Person"
                                     Visibility="{Binding MehrereEintraege, Converter={StaticResource SichtbarWenn}}">
                               <TextBlock FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource PrimaerText}">
-                                <Run Text="{Binding Kopien, Mode=OneWay}" /><Run Text=" Eintr." />
+                                <Run Text="{Binding Kopien, Mode=OneWay}" /><Run Text=" Einträge" />
                               </TextBlock>
                             </Border>
                           </StackPanel>
@@ -396,10 +377,89 @@
               </ScrollViewer>
             </Grid>
           </Grid>
-        </TabItem>
+        </ContentControl>
 
         <!-- Dubletten -->
-        <TabItem Style="{StaticResource Seite}" AutomationProperties.Name="Dubletten">
+        <ContentControl Focusable="False" IsTabStop="False" AutomationProperties.Name="Gruppen"
+                        Visibility="{Binding SelectedIndex, ElementName=Navigation, Converter={StaticResource BereichSichtbar}, ConverterParameter=1}">
+          <DockPanel>
+            <Border DockPanel.Dock="Top" Style="{StaticResource Karte}">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="12" />
+                  <ColumnDefinition Width="260" />
+                  <ColumnDefinition Width="12" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="NeueGruppeFeld" Style="{StaticResource Eingabefeld}" Tag="Name der neuen Gruppe"
+                         Text="{Binding NeueGruppe, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Name der neuen Gruppe">
+                  <TextBox.InputBindings>
+                    <KeyBinding Key="Enter" Command="{Binding GruppeAnlegen}" />
+                  </TextBox.InputBindings>
+                </TextBox>
+                <ComboBox Grid.Column="2" ItemsSource="{Binding Zielkonten}" SelectedItem="{Binding Gruppenkonto}" AutomationProperties.Name="Konto der neuen Gruppe" />
+                <Button Grid.Column="4" Style="{StaticResource Hauptaktion}" Command="{Binding GruppeAnlegen}" AutomationProperties.Name="Gruppe anlegen">
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource Symbol}" Text="&#xE710;" Margin="0,0,8,0" />
+                    <TextBlock Text="Anlegen" />
+                  </StackPanel>
+                </Button>
+              </Grid>
+            </Border>
+            <Border Style="{StaticResource Karte}" Padding="8" Margin="0">
+              <Grid>
+                <ListBox ItemsSource="{Binding Gruppenliste}" AutomationProperties.Name="Gruppenliste" HorizontalContentAlignment="Stretch">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate>
+                      <Grid Margin="4,2">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="*" />
+                          <ColumnDefinition Width="220" />
+                          <ColumnDefinition Width="110" />
+                          <ColumnDefinition Width="120" />
+                          <ColumnDefinition Width="40" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Text="{Binding Name, UpdateSourceTrigger=LostFocus}"
+                                 AutomationProperties.Name="Name der Gruppe" Margin="0,0,16,0" VerticalAlignment="Center">
+                          <TextBox.Style>
+                            <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                              <Style.Triggers>
+                                <DataTrigger Binding="{Binding Veraenderbar}" Value="False">
+                                  <Setter Property="IsReadOnly" Value="True" />
+                                  <Setter Property="BorderThickness" Value="0" />
+                                  <Setter Property="Background" Value="Transparent" />
+                                  <Setter Property="Focusable" Value="False" />
+                                </DataTrigger>
+                              </Style.Triggers>
+                            </Style>
+                          </TextBox.Style>
+                        </TextBox>
+                        <TextBlock Grid.Column="1" Text="{Binding Konto}" Style="{StaticResource Hinweis}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                   ToolTip="{Binding Konto}" />
+                        <TextBlock Grid.Column="2" Text="{Binding MitgliederText}" Style="{StaticResource Hinweis}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="3" Text="{Binding Hinweis}" Style="{StaticResource Hinweis}" VerticalAlignment="Center" />
+                        <Button Grid.Column="4" Style="{StaticResource Textaktion}" Padding="8,4" ToolTip="Gruppe löschen"
+                                AutomationProperties.Name="Gruppe löschen" Command="{Binding Loeschen}" CommandParameter="{Binding}"
+                                Visibility="{Binding Veraenderbar, Converter={StaticResource SichtbarWenn}}">
+                          <TextBlock Style="{StaticResource Symbol}" Text="&#xE74D;" />
+                        </Button>
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,48"
+                            Visibility="{Binding Gruppenliste.Count, Converter={StaticResource VerborgenWenn}}">
+                  <TextBlock Style="{StaticResource LeerSymbol}" Text="&#xE902;" />
+                  <TextBlock Style="{StaticResource LeerTitel}" Text="Keine Gruppen" />
+                </StackPanel>
+              </Grid>
+            </Border>
+          </DockPanel>
+        </ContentControl>
+
+        <ContentControl Focusable="False" IsTabStop="False" AutomationProperties.Name="Dubletten"
+                        Visibility="{Binding SelectedIndex, ElementName=Navigation, Converter={StaticResource BereichSichtbar}, ConverterParameter=2}">
           <Grid>
             <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding Dubletten.Count, Converter={StaticResource SichtbarWenn}}">
               <ItemsControl ItemsSource="{Binding Dubletten}" Focusable="False" MaxWidth="{StaticResource Inhaltsbreite}" HorizontalAlignment="Left">
@@ -459,10 +519,11 @@
               <TextBlock Style="{StaticResource Hinweis}" HorizontalAlignment="Center" Text="{Binding DublettenHinweis}" />
             </StackPanel>
           </Grid>
-        </TabItem>
+        </ContentControl>
 
         <!-- Umzug -->
-        <TabItem Style="{StaticResource Seite}" AutomationProperties.Name="Umzug">
+        <ContentControl Focusable="False" IsTabStop="False" AutomationProperties.Name="Umzug"
+                        Visibility="{Binding SelectedIndex, ElementName=Navigation, Converter={StaticResource BereichSichtbar}, ConverterParameter=3}">
           <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel MaxWidth="{StaticResource Inhaltsbreite}" HorizontalAlignment="Left">
               <Border Style="{StaticResource Karte}">
@@ -519,10 +580,11 @@
               </Border>
             </StackPanel>
           </ScrollViewer>
-        </TabItem>
+        </ContentControl>
 
         <!-- Sicherungen -->
-        <TabItem Style="{StaticResource Seite}" AutomationProperties.Name="Sicherungen">
+        <ContentControl Focusable="False" IsTabStop="False" AutomationProperties.Name="Sicherungen"
+                        Visibility="{Binding SelectedIndex, ElementName=Navigation, Converter={StaticResource BereichSichtbar}, ConverterParameter=4}">
           <DockPanel>
             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
               <Button DockPanel.Dock="Right" Command="{Binding SicherungsordnerOeffnen}" AutomationProperties.Name="Ordner öffnen">
@@ -559,8 +621,8 @@
               </Grid>
             </Border>
           </DockPanel>
-        </TabItem>
-      </TabControl>
+        </ContentControl>
+      </Grid>
 
       <!-- Änderungsleiste: vorgemerkt ist noch nicht auf dem Handy. -->
       <Border Grid.Row="3" Style="{StaticResource Aenderungsleiste}">

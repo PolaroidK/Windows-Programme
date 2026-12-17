@@ -62,12 +62,14 @@ public readonly record struct KontoSchluessel(string Typ, string Name);
 public sealed class Arbeitsstand
 {
     private long _naechsteNeueId = -1;
+    private long _naechsteGruppenId = -1;
+    private readonly List<Gruppe> _gruppen;
 
     public Arbeitsstand(KontakteAntwort ausgangsstand)
     {
         Ausgangsstand = ausgangsstand;
         Konten = ausgangsstand.Konten;
-        Gruppen = ausgangsstand.Gruppen;
+        _gruppen = [.. ausgangsstand.Gruppen];
         foreach (var roh in ausgangsstand.Rohkontakte)
         {
             var arbeit = new ArbeitsRohkontakt
@@ -89,7 +91,8 @@ public sealed class Arbeitsstand
 
     public IReadOnlyList<Konto> Konten { get; }
 
-    public IReadOnlyList<Gruppe> Gruppen { get; }
+    /// <summary>Gruppen im Arbeitsstand; neu angelegte haben eine Kennung kleiner 0.</summary>
+    public IReadOnlyList<Gruppe> Gruppen => _gruppen;
 
     public IEnumerable<Gruppe> GruppenVon(KontoSchluessel konto) =>
         Gruppen.Where(g => g.KontoTyp == konto.Typ && g.KontoName == konto.Name);
@@ -122,6 +125,53 @@ public sealed class Arbeitsstand
             neu.Daten.Add(Gruppenzuordnung.Mitgliedschaft(standard));
         Rohkontakte.Add(neu);
         return neu;
+    }
+
+    public Gruppe GruppeAnlegen(KontoSchluessel konto, string titel)
+    {
+        if (!IstBeschreibbar(konto)) throw new InvalidOperationException("In diesem Konto kann Kontaktkur keine Gruppen anlegen.");
+        var gruppe = new Gruppe(_naechsteGruppenId--, konto.Typ, konto.Name, Gruppentitel(konto, titel, null), null);
+        _gruppen.Add(gruppe);
+        return gruppe;
+    }
+
+    public Gruppe GruppeUmbenennen(Gruppe gruppe, string titel)
+    {
+        var index = Veraenderbar(gruppe);
+        var neu = gruppe with { Titel = Gruppentitel(new KontoSchluessel(gruppe.KontoTyp, gruppe.KontoName), titel, gruppe.Id) };
+        _gruppen[index] = neu;
+        return neu;
+    }
+
+    /// <summary>
+    /// Entfernt eine Gruppe. Mitgliedschaften in einer noch nicht übertragenen Gruppe fallen gleich weg; bei einer
+    /// Gruppe auf dem Gerät entfernt sie die App beim Löschen der Gruppe.
+    /// </summary>
+    public void GruppeLoeschen(Gruppe gruppe)
+    {
+        _gruppen.RemoveAt(Veraenderbar(gruppe));
+        if (gruppe.Id > 0) return;
+        foreach (var roh in Rohkontakte) Gruppenzuordnung.Setzen(roh, gruppe, false);
+    }
+
+    private int Veraenderbar(Gruppe gruppe)
+    {
+        var index = _gruppen.FindIndex(g => g.Id == gruppe.Id);
+        if (index < 0) throw new InvalidOperationException("Diese Gruppe gibt es nicht mehr.");
+        if (Gruppenzuordnung.IstSystemgruppe(_gruppen[index])) throw new InvalidOperationException("Diese Gruppe gibt das Konto vor; sie lässt sich nicht ändern.");
+        if (!IstBeschreibbar(new KontoSchluessel(gruppe.KontoTyp, gruppe.KontoName)))
+            throw new InvalidOperationException("Gruppen dieses Kontos verwaltet eine andere App.");
+        return index;
+    }
+
+    private string Gruppentitel(KontoSchluessel konto, string titel, long? eigeneId)
+    {
+        var sauber = titel.Trim();
+        if (sauber.Length == 0) throw new InvalidOperationException("Bitte einen Namen für die Gruppe eingeben.");
+        if (sauber.Length > Gruppenzuordnung.HoechsteTitellaenge) throw new InvalidOperationException("Der Name der Gruppe ist zu lang.");
+        if (GruppenVon(konto).Any(g => g.Id != eigeneId && string.Equals(Gruppenzuordnung.Anzeigename(g), sauber, StringComparison.CurrentCultureIgnoreCase)))
+            throw new InvalidOperationException($"Eine Gruppe „{sauber}“ gibt es in diesem Konto schon.");
+        return sauber;
     }
 
     public void Loeschen(ArbeitsRohkontakt roh)

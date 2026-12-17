@@ -17,7 +17,7 @@ public sealed class TestApp : IAsyncDisposable
 {
     private readonly List<Rohkontakt> _bestand;
     private readonly IReadOnlyList<Konto> _konten;
-    private readonly IReadOnlyList<Gruppe> _gruppen = Beispielkontakte.Gruppen();
+    private readonly List<Gruppe> _gruppen = [.. Beispielkontakte.Gruppen()];
     private readonly CancellationTokenSource _ende = new();
     private TcpClient? _client;
     private SslStream? _tls;
@@ -37,6 +37,11 @@ public sealed class TestApp : IAsyncDisposable
     public IReadOnlyList<Rohkontakt> Bestand
     {
         get { lock (_bestand) return [.. _bestand]; }
+    }
+
+    public IReadOnlyList<Gruppe> Gruppen
+    {
+        get { lock (_bestand) return [.. _gruppen]; }
     }
 
     /// <summary>Übernimmt die gespeicherte Kopplung einer anderen Instanz, wie die App nach einem Neustart.</summary>
@@ -93,7 +98,7 @@ public sealed class TestApp : IAsyncDisposable
             {
                 Nachricht antwort = anfrage switch
                 {
-                    KontakteLesen lesen => new KontakteAntwort(lesen.Id, _konten, _gruppen, Bestand),
+                    KontakteLesen lesen => new KontakteAntwort(lesen.Id, _konten, Gruppen, Bestand),
                     AenderungenAnwenden anwenden => Anwenden(anwenden),
                     Ping ping => new Pong(ping.Id),
                     _ => new Fehler(FehlerCode.UngueltigeNachricht, "Unerwartet."),
@@ -129,9 +134,22 @@ public sealed class TestApp : IAsyncDisposable
                 else if (!Beschreibbar(roh.KontoTyp, roh.KontoName))
                     return new Fehler(FehlerCode.KontoNichtBeschreibbar, "Konto nicht beschreibbar.", anfrage.Id);
             }
-            if (anfrage.Aenderungen.OfType<RohkontaktAnlegen>().Any(a => !Beschreibbar(a.KontoTyp, a.KontoName)))
+            if (anfrage.Aenderungen.OfType<RohkontaktAnlegen>().Any(a => !Beschreibbar(a.KontoTyp, a.KontoName)) ||
+                anfrage.Aenderungen.OfType<GruppeAnlegen>().Any(a => !Beschreibbar(a.KontoTyp, a.KontoName)))
                 return new Fehler(FehlerCode.KontoNichtBeschreibbar, "Konto nicht beschreibbar.", anfrage.Id);
-            if (konflikte.Count > 0) return new Ergebnis(anfrage.Id, ErgebnisStatus.Konflikt, Konflikte: konflikte);
+            // Gruppen: fehlende sind Konflikte; Systemgruppen und Gruppen fremder Konten lehnt die App ab.
+            var gruppenKonflikte = new List<long>();
+            foreach (var gruppenId in anfrage.Aenderungen.Select(a => a switch { GruppeUmbenennen u => u.GruppeId, GruppeLoeschen l => l.GruppeId, _ => 0L }).Where(id => id > 0))
+            {
+                var gruppe = _gruppen.FirstOrDefault(g => g.Id == gruppenId);
+                if (gruppe is null) gruppenKonflikte.Add(gruppenId);
+                else if (gruppe.SystemId is not null || !Beschreibbar(gruppe.KontoTyp, gruppe.KontoName))
+                    return new Fehler(FehlerCode.UngueltigeNachricht, "Gruppe nicht änderbar.", anfrage.Id);
+            }
+            if (anfrage.Aenderungen.Any(a => a is GruppeAnlegen { Titel: var t } && string.IsNullOrWhiteSpace(t) || a is GruppeUmbenennen { Titel: var u } && string.IsNullOrWhiteSpace(u)))
+                return new Fehler(FehlerCode.UngueltigeNachricht, "Gruppe ohne Namen.", anfrage.Id);
+            if (konflikte.Count > 0 || gruppenKonflikte.Count > 0)
+                return new Ergebnis(anfrage.Id, ErgebnisStatus.Konflikt, Konflikte: konflikte, GruppenKonflikte: gruppenKonflikte.Count > 0 ? gruppenKonflikte : null);
 
             var neueIds = new Dictionary<string, long>();
             foreach (var aenderung in anfrage.Aenderungen)
@@ -161,6 +179,29 @@ public sealed class TestApp : IAsyncDisposable
                         break;
                     case RohkontaktLoeschen l:
                         _bestand.RemoveAll(r => r.Id == l.RohkontaktId);
+                        break;
+                    case GruppeAnlegen g:
+                        var gruppenId = ++_naechsteId;
+                        neueIds[g.Ref] = gruppenId;
+                        _gruppen.Add(new Gruppe(gruppenId, g.KontoTyp, g.KontoName, g.Titel, null));
+                        break;
+                    case GruppeUmbenennen u:
+                        var j = _gruppen.FindIndex(x => x.Id == u.GruppeId);
+                        _gruppen[j] = _gruppen[j] with { Titel = u.Titel };
+                        break;
+                    case GruppeLoeschen gl:
+                        // Wie der Android-Kontaktspeicher: Mitgliedschaften verschwinden mit der Gruppe.
+                        _gruppen.RemoveAll(x => x.Id == gl.GruppeId);
+                        var kennung = gl.GruppeId.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                        for (var k = 0; k < _bestand.Count; k++)
+                        {
+                            if (!_bestand[k].Daten.Any(d => d.Mimetyp == Mimetypen.Gruppe && d.Werte.GetValueOrDefault("data1") == kennung)) continue;
+                            _bestand[k] = _bestand[k] with
+                            {
+                                Version = _bestand[k].Version + 1,
+                                Daten = [.. _bestand[k].Daten.Where(d => !(d.Mimetyp == Mimetypen.Gruppe && d.Werte.GetValueOrDefault("data1") == kennung))],
+                            };
+                        }
                         break;
                 }
             }

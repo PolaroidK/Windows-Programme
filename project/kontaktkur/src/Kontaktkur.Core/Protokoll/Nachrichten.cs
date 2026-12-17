@@ -47,7 +47,8 @@ public sealed record Ergebnis(
     string Id,
     ErgebnisStatus Status,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, long>? NeueIds = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<long>? Konflikte = null) : Nachricht, IMitAnfrageId;
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<long>? Konflikte = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<long>? GruppenKonflikte = null) : Nachricht, IMitAnfrageId;
 
 [JsonConverter(typeof(JsonStringEnumConverter<ErgebnisStatus>))]
 public enum ErgebnisStatus
@@ -110,6 +111,9 @@ public sealed record GesetzteDatenzeile(
 [JsonDerivedType(typeof(RohkontaktAnlegen), "rohkontaktAnlegen")]
 [JsonDerivedType(typeof(RohkontaktAendern), "rohkontaktAendern")]
 [JsonDerivedType(typeof(RohkontaktLoeschen), "rohkontaktLoeschen")]
+[JsonDerivedType(typeof(GruppeAnlegen), "gruppeAnlegen")]
+[JsonDerivedType(typeof(GruppeUmbenennen), "gruppeUmbenennen")]
+[JsonDerivedType(typeof(GruppeLoeschen), "gruppeLoeschen")]
 public abstract record Aenderung;
 
 public sealed record RohkontaktAnlegen(
@@ -130,3 +134,12 @@ public sealed record RohkontaktAendern(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? FotoVon = null) : Aenderung;
 
 public sealed record RohkontaktLoeschen(long RohkontaktId, long ErwarteteVersion) : Aenderung;
+
+/// <summary>Legt eine Gruppe an; das Ergebnis nennt unter <see cref="Ref"/> ihre neue Kennung.</summary>
+public sealed record GruppeAnlegen(string Ref, string KontoTyp, string KontoName, string Titel) : Aenderung;
+
+/// <summary>Benennt eine selbst angelegte Gruppe um.</summary>
+public sealed record GruppeUmbenennen(long GruppeId, string Titel) : Aenderung;
+
+/// <summary>Löscht eine selbst angelegte Gruppe; die Kontakte bleiben, nur ihre Mitgliedschaft entfällt.</summary>
+public sealed record GruppeLoeschen(long GruppeId) : Aenderung;

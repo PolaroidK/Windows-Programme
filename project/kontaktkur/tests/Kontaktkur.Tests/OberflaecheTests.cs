@@ -108,6 +108,73 @@ public sealed class OberflaecheTests : IDisposable
         Assert.Contains(modell.Personen, p => p.Name == "Bernd Muster");
     });
 
+    [Fact(DisplayName = "Gruppen anlegen, umbenennen und löschen landet nach dem Übertragen so auf dem Handy")]
+    [Trait("Category", "Funktion:oberflaeche")]
+    public Task GruppenPflegen() => WpfHost.RunAsync(async () =>
+    {
+        await using var aufbau = await Aufbau.StartenAsync(_ordner, new TestApp(Beispielkontakte.Konten(), Beispielkontakte.Rohkontakte()));
+        var modell = aufbau.Modell;
+        Assert.False(modell.Gruppenliste.Single(g => g.Name == "Meine Kontakte").Veraenderbar);
+        Assert.DoesNotContain(modell.Gruppenliste, g => g.Gruppe.SystemId == "Starred");
+
+        modell.Gruppenkonto = modell.Zielkonten.Single(k => k.Schluessel?.Typ == "com.google");
+        modell.NeueGruppe = "Verein";
+        modell.GruppeAnlegen.Execute(null);
+        Assert.Equal("Neu", modell.Gruppenliste.Single(g => g.Name == "Verein").Hinweis);
+        modell.Gruppenliste.Single(g => g.Name == "Familie" && g.Konto.StartsWith("Google", StringComparison.Ordinal)).Name = "Verwandte";
+        modell.GruppeLoeschen.Execute(modell.Gruppenliste.Single(g => g.Name == "Familie"));
+        Assert.Equal(3, modell.AnzahlAenderungen);
+
+        modell.Uebertragen.Execute(null);
+        await WpfHost.Bis(() => aufbau.Fenster.Meldungen.Any(m => m.StartsWith("Fertig")) && !modell.Beschaeftigt, "Gruppen auf dem Handy");
+
+        Assert.Equal(["Meine Kontakte", "Starred in Android", "Verein", "Verwandte"],
+            aufbau.App.Gruppen.Select(g => g.SystemId == "Contacts" ? "Meine Kontakte" : g.Titel).Order());
+        Assert.Equal(0, modell.AnzahlAenderungen);
+    });
+
+    [Fact(DisplayName = "Der Inhalt der gewählten Seite ist für Bedienungshilfen erreichbar, andere Seiten nicht")]
+    [Trait("Category", "Funktion:oberflaeche")]
+    public Task SeiteFuerBedienungshilfen() => WpfHost.RunAsync(async () =>
+    {
+        await using var aufbau = await Aufbau.StartenAsync(_ordner, new TestApp(Beispielkontakte.Konten(), Beispielkontakte.Rohkontakte()));
+        var fenster = new MainWindow { DataContext = aufbau.Modell, Left = -20000, Top = -20000, ShowActivated = false, ShowInTaskbar = false,
+            WindowStartupLocation = WindowStartupLocation.Manual };
+        try
+        {
+            fenster.Show();
+            fenster.Navigation.SelectedIndex = 1;
+            fenster.UpdateLayout();
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            var namen = new List<string>();
+            void Sammeln(System.Windows.Automation.Peers.AutomationPeer peer)
+            {
+                // Wie UI Automation: ausgeblendete Elemente zählen nicht.
+                if (peer is System.Windows.Automation.Peers.UIElementAutomationPeer { Owner.IsVisible: false }) return;
+                namen.Add(peer.GetName());
+                foreach (var kind in peer.GetChildren() ?? []) Sammeln(kind);
+            }
+            Sammeln(System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(fenster));
+
+            Assert.Contains("Gruppenliste", namen);
+            Assert.Contains("Name der neuen Gruppe", namen);
+            Assert.DoesNotContain("Kontaktliste", namen);
+
+            // Listeneinträge tragen lesbare Namen statt Typnamen.
+            namen.Clear();
+            fenster.Navigation.SelectedIndex = 0;
+            fenster.UpdateLayout();
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            Sammeln(System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(fenster));
+            Assert.Contains("Anna Beispiel", namen);
+            Assert.DoesNotContain(namen, n => n.StartsWith("Kontaktkur.", StringComparison.Ordinal));
+        }
+        finally
+        {
+            fenster.Close();
+        }
+    });
+
     /// <summary>
     /// Nur auf ausdrücklichen Aufruf: rendert das echte Hauptfenster mit synthetischen Kontakten nach
     /// build/kontaktkur/<paramref name="name"/>.png; mit <paramref name="dialoge"/> zusätzlich Koppeln und Prüfen.

@@ -1,6 +1,7 @@
 using Kontaktkur.Core.Kontakte;
 using Kontaktkur.Core.Protokoll;
 using Kontaktkur.Core.Sicherung;
+using Kontaktkur.Core.Verbindung;
 using Kontaktkur.Tests.Hilfen;
 using Xunit;
 
@@ -13,6 +14,104 @@ public sealed class KontakteTests : IDisposable
     private readonly Telefonnummern _nummern = new();
 
     private static Arbeitsstand Stand() => new(Beispielkontakte.Stand());
+
+    [Fact(DisplayName = "Neue Gruppen kommen zuerst, Mitglieder erhalten danach die echte Kennung, gelöschte Gruppen zuletzt")]
+    [Trait("Category", "Funktion:kontakte")]
+    public async Task GruppenAnlegenUmbenennenLoeschen()
+    {
+        var app = new TestApp(Beispielkontakte.Konten(), Beispielkontakte.Rohkontakte());
+        var kopplungen = new Kopplungen(_ordner.Daten);
+        var zertifikat = ServerZertifikat.LadenOderErzeugen(_ordner.Daten);
+        var geoeffnet = new TaskCompletionSource<Sitzung>(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using var server = new KontaktkurServer(zertifikat, kopplungen, "Test-PC", "Kontaktkur Test");
+        server.SitzungGeoeffnet += (s, _) => geoeffnet.TrySetResult(s);
+        server.Starten(System.Net.IPAddress.Loopback, 0);
+        Assert.IsType<Gekoppelt>(await app.VerbindenAsync(server.Port, ServerZertifikat.Fingerabdruck(zertifikat), kopplungen.CodeErzeugen()));
+        var sitzung = await geoeffnet.Task.WaitAsync(TimeSpan.FromSeconds(10));
+
+        var stand = new Arbeitsstand(await sitzung.KontakteLesenAsync());
+        var verein = stand.GruppeAnlegen(Beispielkontakte.Google, "  Verein ");
+        var anna = stand.Rohkontakte.Single(r => r.Id == 1);
+        Gruppenzuordnung.Setzen(anna, verein, true);
+        stand.GruppeUmbenennen(stand.Gruppen.Single(g => g.Id == 2), "Verwandte");
+        stand.GruppeLoeschen(stand.Gruppen.Single(g => g.Id == 4));
+        var plan = Aenderungsplan.Erstellen(stand);
+
+        Assert.Equal(3, plan.Pakete.Count);
+        Assert.Equal([typeof(GruppeAnlegen), typeof(GruppeUmbenennen)], plan.Pakete[0].Select(a => a.GetType()));
+        Assert.Equal(new GruppeLoeschen(4), Assert.Single(plan.Pakete[^1]));
+        Assert.Contains(plan.Eintraege, e => e.Person == "Gruppe „Verein“" && e.Beschreibung == "anlegen");
+
+        var ergebnis = await Uebertragung.AusfuehrenAsync(sitzung, stand, plan, new Sicherungen(_ordner.Daten));
+
+        Assert.True(ergebnis.Vollstaendig);
+        var neu = Assert.Single(app.Gruppen, g => g.Titel == "Verein");
+        Assert.True(neu.Id > 0);
+        Assert.Contains(app.Bestand.Single(r => r.Id == 1).Daten, d => d.Mimetyp == Mimetypen.Gruppe && d.Werte["data1"] == neu.Id.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        Assert.Equal("Verwandte", app.Gruppen.Single(g => g.Id == 2).Titel);
+        Assert.DoesNotContain(app.Gruppen, g => g.Id == 4);
+        Assert.DoesNotContain(app.Bestand.Single(r => r.Id == 3).Daten, d => d.Mimetyp == Mimetypen.Gruppe);
+        await app.DisposeAsync();
+    }
+
+    [Fact(DisplayName = "Systemgruppen bleiben unverändert, Namen sind eindeutig, und eine verworfene neue Gruppe verliert ihre Mitglieder")]
+    [Trait("Category", "Funktion:kontakte")]
+    public void GruppenRegeln()
+    {
+        var stand = Stand();
+        var meine = stand.Gruppen.Single(g => g.Id == 1);
+        Assert.Throws<InvalidOperationException>(() => stand.GruppeUmbenennen(meine, "Alle"));
+        Assert.Throws<InvalidOperationException>(() => stand.GruppeLoeschen(meine));
+        Assert.Throws<InvalidOperationException>(() => stand.GruppeAnlegen(Beispielkontakte.Google, "familie"));
+        Assert.Throws<InvalidOperationException>(() => stand.GruppeAnlegen(Beispielkontakte.Google, "   "));
+        Assert.Throws<InvalidOperationException>(() => stand.GruppeAnlegen(Beispielkontakte.WhatsApp, "Chat"));
+
+        var neu = stand.GruppeAnlegen(Beispielkontakte.Google, "Sport");
+        var anna = stand.Rohkontakte.Single(r => r.Id == 1);
+        Gruppenzuordnung.Setzen(anna, neu, true);
+        stand.GruppeLoeschen(neu);
+
+        Assert.False(Gruppenzuordnung.IstMitglied(anna, neu));
+        Assert.True(Aenderungsplan.Erstellen(stand).Leer);
+    }
+
+    [Fact(DisplayName = "Die Favoritengruppe erscheint nicht zur Auswahl, auch ohne Systemkennung")]
+    [Trait("Category", "Funktion:kontakte")]
+    public void FavoritengruppeVerborgen()
+    {
+        var gruppen = Beispielkontakte.Gruppen().Append(new Gruppe(9, Beispielkontakte.Google.Typ, Beispielkontakte.Google.Name, Gruppenzuordnung.FavoritenTitel, null)).ToList();
+        var stand = new Arbeitsstand(new KontakteAntwort("1", Beispielkontakte.Konten(), gruppen, Beispielkontakte.Rohkontakte()));
+
+        var waehlbar = Gruppenzuordnung.Waehlbar(stand, Beispielkontakte.Google).Select(g => g.Id).ToList();
+
+        Assert.Equal([1, 2], waehlbar);
+    }
+
+    [Fact(DisplayName = "Die Kontaktliste zeigt Konten kurz und jede Nummer nur einmal")]
+    [Trait("Category", "Funktion:kontakte")]
+    public void ListenzeileKurz()
+    {
+        var stand = Stand();
+        var anna = stand.Personen().Single(p => p.Id == 1);
+        var zeile = new Kontaktkur.ViewModels.PersonZeile(anna, k => Kontobeschriftung.Text(stand, k), k => Kontobeschriftung.Kurz(stand, k), _nummern);
+
+        Assert.Equal("+49 30 1234567", zeile.Nummern);
+        Assert.Equal("Google · Gerät", zeile.Konten);
+        Assert.Contains("Google (erika@example.com)", zeile.KontenAusfuehrlich);
+        Assert.Contains("030 1234567", zeile.Suchtext);
+    }
+
+    [Fact(DisplayName = "Zwei Konten gleicher Art bleiben auch in der Kurzform unterscheidbar")]
+    [Trait("Category", "Funktion:kontakte")]
+    public void KurzformMehrdeutig()
+    {
+        var zweites = new KontoSchluessel("com.google", "max@example.com");
+        var konten = Beispielkontakte.Konten().Append(new Konto(zweites.Typ, zweites.Name, "Google", true)).ToList();
+        var stand = new Arbeitsstand(new KontakteAntwort("1", konten, Beispielkontakte.Gruppen(), Beispielkontakte.Rohkontakte()));
+
+        Assert.Equal("Google (max@example.com)", Kontobeschriftung.Kurz(stand, zweites));
+        Assert.Equal("Gerät", Kontobeschriftung.Kurz(stand, Beispielkontakte.Geraet));
+    }
 
     [Fact(DisplayName = "Der Umzug nach Google führt Kopien zusammen, übernimmt fehlende Angaben und lässt WhatsApp unberührt")]
     [Trait("Category", "Funktion:kontakte")]

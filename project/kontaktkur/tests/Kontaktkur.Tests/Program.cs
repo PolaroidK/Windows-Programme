@@ -18,7 +18,7 @@ internal static class Program
             case ["--vorschau-alle"]:
                 // Prüfbilder aller Bereiche in hell und dunkel, nur zur Sichtprüfung.
                 foreach (var dunkel in new[] { false, true })
-                    for (var bereich = 0; bereich < 4; bereich++)
+                    for (var bereich = 0; bereich < 5; bereich++)
                         await vorschau.Vorschau($"preview-{(dunkel ? "dunkel" : "hell")}-{bereich}", dunkel, bereich,
                             vorgemerkt: bereich == 0, dialoge: bereich == 0);
                 return 0;

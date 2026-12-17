@@ -3,8 +3,8 @@
   "$id": "https://solvex.de/kontaktkur/protokoll.json",
   "title": "Kontaktkur-Protokoll",
   "description": "Vertrag zwischen dem Windows-Programm Kontaktkur (Gegenstelle, Server) und der Android-App Kontaktkur (Client). Führende Fassung in Windows-Programme, bytegleiche Kopie in Apps-Normal (Baustein vertrag-kontaktkur). Jede Nachricht ist ein JSON-Objekt nach #/$defs/nachricht.",
-  "x-protokollversion": 1,
-  "x-aelteste-unterstuetzte-version": 1,
+  "x-protokollversion": 2,
+  "x-aelteste-unterstuetzte-version": 2,
   "x-transport": {
     "verbindung": "TCP mit TLS 1.3 im lokalen Netz. Das Windows-Programm lauscht, die App verbindet sich.",
     "serverzertifikat": "Selbst ausgestellt, je Installation einmal erzeugt. Die App vertraut ausschließlich dem SHA-256-Fingerabdruck des Zertifikats (DER) aus dem QR-Code beziehungsweise aus der gespeicherten Kopplung.",
@@ -26,7 +26,7 @@
   },
   "x-anfragen": {
     "kontakteLesen": "Server an App; Antwort kontakte.",
-    "aenderungenAnwenden": "Server an App; Antwort ergebnis. Ein Paket wird vollständig oder gar nicht angewendet; Konflikte verhindern das ganze Paket. Ein Paket enthält höchstens 100 Änderungen, und sein Gewicht – je Änderung 1 plus die Zahl ihrer Datenzeilen in daten, setzen, hinzufuegen und entfernen – beträgt höchstens 250, damit die App es in einem einzigen Batch des Android-Kontaktspeichers ohne Zwischenstände anwenden kann. Schwerere Pakete beantwortet die App mit fehler ungueltigeNachricht.",
+    "aenderungenAnwenden": "Server an App; Antwort ergebnis. Ein Paket wird vollständig oder gar nicht angewendet; Konflikte verhindern das ganze Paket. Ein Paket enthält höchstens 100 Änderungen, und sein Gewicht – je Änderung 1 plus die Zahl ihrer Datenzeilen in daten, setzen, hinzufuegen und entfernen – beträgt höchstens 250, damit die App es in einem einzigen Batch des Android-Kontaktspeichers ohne Zwischenstände anwenden kann. Schwerere Pakete beantwortet die App mit fehler ungueltigeNachricht. Gruppenänderungen wiegen je 1. Ab Protokollversion 2 kann ein Paket Gruppen anlegen, umbenennen und löschen.",
     "ping": "Jede Seite; Antwort pong."
   },
   "$defs": {
@@ -233,6 +233,15 @@
         },
         {
           "$ref": "#/$defs/rohkontaktLoeschen"
+        },
+        {
+          "$ref": "#/$defs/gruppeAnlegen"
+        },
+        {
+          "$ref": "#/$defs/gruppeUmbenennen"
+        },
+        {
+          "$ref": "#/$defs/gruppeLoeschen"
         }
       ]
     },
@@ -366,6 +375,84 @@
         "erwarteteVersion": {
           "type": "integer",
           "minimum": 0
+        }
+      }
+    },
+    "gruppeAnlegen": {
+      "description": "Legt eine Gruppe im angegebenen beschreibbaren Konto an. Mitgliedschaften in der neuen Gruppe schickt der Server erst in einem späteren Paket, mit der Kennung aus neueIds.",
+      "type": "object",
+      "required": [
+        "art",
+        "ref",
+        "kontoTyp",
+        "kontoName",
+        "titel"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "art": {
+          "const": "gruppeAnlegen"
+        },
+        "ref": {
+          "description": "Vom Server vergebener Verweis; das Ergebnis nennt dazu die neue Gruppen-ID.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "kontoTyp": {
+          "$ref": "#/$defs/kontoTyp"
+        },
+        "kontoName": {
+          "$ref": "#/$defs/kontoName"
+        },
+        "titel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "pattern": "\\S"
+        }
+      }
+    },
+    "gruppeUmbenennen": {
+      "description": "Benennt eine selbst angelegte Gruppe (systemId null) eines beschreibbaren Kontos um. Fehlt die Gruppe, ist das ein Konflikt; eine Systemgruppe lehnt die App mit fehler ungueltigeNachricht ab.",
+      "type": "object",
+      "required": [
+        "art",
+        "gruppeId",
+        "titel"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "art": {
+          "const": "gruppeUmbenennen"
+        },
+        "gruppeId": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "titel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "pattern": "\\S"
+        }
+      }
+    },
+    "gruppeLoeschen": {
+      "description": "Löscht eine selbst angelegte Gruppe (systemId null) eines beschreibbaren Kontos. Die Kontakte bleiben, ihre Mitgliedschaften entfallen. Fehlt die Gruppe, ist das ein Konflikt; eine Systemgruppe lehnt die App mit fehler ungueltigeNachricht ab.",
+      "type": "object",
+      "required": [
+        "art",
+        "gruppeId"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "art": {
+          "const": "gruppeLoeschen"
+        },
+        "gruppeId": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     },
@@ -608,14 +695,14 @@
           "$ref": "#/$defs/anfrageId"
         },
         "status": {
-          "description": "angewendet: alle Änderungen des Pakets sind gespeichert. konflikt: nichts gespeichert, weil die genannten Rohkontakte inzwischen geändert oder gelöscht wurden.",
+          "description": "angewendet: alle Änderungen des Pakets sind gespeichert. konflikt: nichts gespeichert, weil die genannten Rohkontakte inzwischen geändert oder gelöscht wurden oder die genannten Gruppen fehlen.",
           "enum": [
             "angewendet",
             "konflikt"
           ]
         },
         "neueIds": {
-          "description": "ref aus rohkontaktAnlegen auf die neue Rohkontakt-ID; nur bei angewendet.",
+          "description": "ref aus rohkontaktAnlegen auf die neue Rohkontakt-ID und ref aus gruppeAnlegen auf die neue Gruppen-ID; nur bei angewendet.",
           "type": "object",
           "additionalProperties": {
             "type": "integer",
@@ -624,6 +711,14 @@
         },
         "konflikte": {
           "description": "Rohkontakt-IDs mit abweichender Version oder ohne Eintrag; nur bei konflikt.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "gruppenKonflikte": {
+          "description": "Gruppen-IDs aus gruppeUmbenennen oder gruppeLoeschen, die es nicht mehr gibt; nur bei konflikt.",
           "type": "array",
           "items": {
             "type": "integer",

@@ -122,7 +122,7 @@ public sealed class VerbindungTests : IDisposable
     public void KopplungsLinkNachVertrag()
     {
         var link = KopplungsLink.Erzeugen(["192.168.1.20", "10.0.0.5"], 48623, "fp_-", "code", "Büro PC");
-        Assert.Equal("kontaktkur://koppeln?v=1&h=192.168.1.20,10.0.0.5&p=48623&fp=fp_-&c=code&n=B%C3%BCro%20PC", link);
+        Assert.Equal("kontaktkur://koppeln?v=2&h=192.168.1.20,10.0.0.5&p=48623&fp=fp_-&c=code&n=B%C3%BCro%20PC", link);
         Assert.True(KopplungsLink.IstPrivat(IPAddress.Parse("172.20.1.1")));
         Assert.False(KopplungsLink.IstPrivat(IPAddress.Parse("8.8.8.8")));
     }

@@ -14,6 +14,17 @@ public static class Gruppenzuordnung
     /// <summary>Systemkennung der Favoritengruppe; Favoriten pflegt Kontaktkur über das Favoritenkennzeichen.</summary>
     public const string Favoriten = "Starred";
 
+    /// <summary>Titel der Favoritengruppe bei Google, die auf manchen Geräten ohne Systemkennung ankommt.</summary>
+    public const string FavoritenTitel = "Starred in Android";
+
+    /// <summary>Höchste Länge eines Gruppennamens nach dem Vertrag.</summary>
+    public const int HoechsteTitellaenge = 1024;
+
+    public static bool IstFavoritengruppe(Gruppe gruppe) => gruppe.SystemId == Favoriten || gruppe.Titel == FavoritenTitel;
+
+    /// <summary>Gruppen, die das Konto selbst vorgibt; Kontaktkur benennt sie weder um noch löscht es sie.</summary>
+    public static bool IstSystemgruppe(Gruppe gruppe) => gruppe.SystemId is not null || IstFavoritengruppe(gruppe);
+
     public static ArbeitsDatenzeile Mitgliedschaft(Gruppe gruppe) =>
         new(0, Mimetypen.Gruppe, new Dictionary<string, string?> { ["data1"] = gruppe.Id.ToString(System.Globalization.CultureInfo.InvariantCulture) }, false);
 
@@ -34,7 +45,7 @@ public static class Gruppenzuordnung
 
     /// <summary>Gruppen, die der Editor zur Auswahl zeigt: alle des Kontos außer der Favoritengruppe.</summary>
     public static IEnumerable<Gruppe> Waehlbar(Arbeitsstand stand, KontoSchluessel konto) =>
-        stand.GruppenVon(konto).Where(g => g.SystemId != Favoriten).OrderBy(g => g.SystemId is null).ThenBy(Anzeigename, StringComparer.CurrentCultureIgnoreCase);
+        stand.GruppenVon(konto).Where(g => !IstFavoritengruppe(g)).OrderBy(g => g.SystemId is null).ThenBy(Anzeigename, StringComparer.CurrentCultureIgnoreCase);
 
     public static void Setzen(ArbeitsRohkontakt roh, Gruppe gruppe, bool mitglied)
     {

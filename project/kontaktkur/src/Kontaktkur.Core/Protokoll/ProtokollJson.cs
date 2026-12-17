@@ -7,10 +7,10 @@ namespace Kontaktkur.Core.Protokoll;
 public static class ProtokollJson
 {
     /// <summary>Protokollversion dieses Programms (x-protokollversion im Vertrag).</summary>
-    public const int Version = 1;
+    public const int Version = 2;
 
     /// <summary>Älteste Protokollversion der App, die dieses Programm unterstützt.</summary>
-    public const int AeltesteGegenversion = 1;
+    public const int AeltesteGegenversion = 2;
 
     public static JsonSerializerOptions Optionen { get; } = new(JsonSerializerDefaults.Web)
     {

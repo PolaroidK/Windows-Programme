@@ -34,6 +34,8 @@ public sealed class HauptViewModel : Beobachtbar
     private KontoAuswahl? _zielkonto;
     private int _anzahlAenderungen;
     private string _planHinweis = "";
+    private KontoAuswahl? _gruppenkonto;
+    private string _neueGruppe = "";
 
     public HauptViewModel(KontaktkurServer server, Kopplungen kopplungen, string fingerabdruck, Sicherungen sicherungen, Datenordner ordner)
     {
@@ -52,6 +54,8 @@ public sealed class HauptViewModel : Beobachtbar
         DubletteIgnorieren = Neu(p => { _ignorierteDubletten.Add(Schluessel(((DublettenZeile)p!).Dublette)); DublettenAktualisieren(); });
         Wiederherstellen = Neu(p => SicherungWiederherstellen((SicherungsZeile)p!), () => _stand is not null && !Beschaeftigt);
         SicherungsordnerOeffnen = Neu(() => Fenster?.OrdnerOeffnen(Directory.CreateDirectory(_ordner.Sicherungen).FullName));
+        GruppeAnlegen = Neu(NeueGruppeAnlegen, () => _stand is not null && Gruppenkonto?.Schluessel is not null && NeueGruppe.Trim().Length > 0 && !Beschaeftigt);
+        GruppeLoeschen = Neu(p => GruppeEntfernen((GruppenZeile)p!), () => !Beschaeftigt);
 
         _server.SitzungGeoeffnet += (sitzung, neu) => Ui(() => SitzungUebernehmen(sitzung, neu));
         _server.VerbindungAbgelehnt += grund => Ui(() => Status = grund);
@@ -91,6 +95,21 @@ public sealed class HauptViewModel : Beobachtbar
     public ObservableCollection<KontoZaehlung> KontoUebersicht { get; } = [];
 
     public ObservableCollection<SicherungsZeile> SicherungenListe { get; } = [];
+
+    public ObservableCollection<GruppenZeile> Gruppenliste { get; } = [];
+
+    /// <summary>Konto, in dem „Neue Gruppe“ anlegt; nur beschreibbare Konten.</summary>
+    public KontoAuswahl? Gruppenkonto
+    {
+        get => _gruppenkonto;
+        set { if (Setzen(ref _gruppenkonto, value)) BefehlePruefen(); }
+    }
+
+    public string NeueGruppe
+    {
+        get => _neueGruppe;
+        set { if (Setzen(ref _neueGruppe, value ?? "")) BefehlePruefen(); }
+    }
 
     public string Suche
     {
@@ -145,6 +164,8 @@ public sealed class HauptViewModel : Beobachtbar
     public ICommand DubletteIgnorieren { get; }
     public ICommand Wiederherstellen { get; }
     public ICommand SicherungsordnerOeffnen { get; }
+    public ICommand GruppeAnlegen { get; }
+    public ICommand GruppeLoeschen { get; }
 
     private Befehl Neu(Action aktion, Func<bool>? erlaubt = null) => Neu(_ => aktion(), erlaubt);
 
@@ -240,6 +261,7 @@ public sealed class HauptViewModel : Beobachtbar
         _filter = Filter[0];
         Melden(nameof(Filterkonto));
         Zielkonto = Zielkonten.FirstOrDefault(k => k.Schluessel?.Typ == "com.google") ?? Zielkonten.FirstOrDefault();
+        Gruppenkonto = Zielkonto;
         Melden(nameof(HatKontakte));
         Aktualisieren();
     }
@@ -250,7 +272,75 @@ public sealed class HauptViewModel : Beobachtbar
         ListeAktualisieren();
         DublettenAktualisieren();
         UebersichtAktualisieren();
+        GruppenAktualisieren();
         PlanAktualisieren();
+    }
+
+    private void GruppenAktualisieren()
+    {
+        Gruppenliste.Clear();
+        if (_stand is null) return;
+        var stand = _stand;
+        foreach (var gruppe in stand.Gruppen.Where(g => !Gruppenzuordnung.IstFavoritengruppe(g))
+                     .OrderBy(g => KontoText(new KontoSchluessel(g.KontoTyp, g.KontoName)), StringComparer.CurrentCultureIgnoreCase)
+                     .ThenBy(g => g.SystemId is null).ThenBy(Gruppenzuordnung.Anzeigename, StringComparer.CurrentCultureIgnoreCase))
+        {
+            var konto = new KontoSchluessel(gruppe.KontoTyp, gruppe.KontoName);
+            var beschreibbar = stand.IstBeschreibbar(konto);
+            var system = Gruppenzuordnung.IstSystemgruppe(gruppe);
+            var hinweis = !beschreibbar ? "Nur lesen" : system ? "Vorgegeben" : gruppe.Id < 0 ? "Neu" : "";
+            var mitglieder = stand.Rohkontakte.Count(r => Gruppenzuordnung.IstMitglied(r, gruppe));
+            Gruppenliste.Add(new GruppenZeile(gruppe, KontoText(konto), mitglieder, beschreibbar && !system, hinweis, GruppeUmbenennen, GruppeLoeschen));
+        }
+    }
+
+    private void NeueGruppeAnlegen()
+    {
+        if (_stand is null || Gruppenkonto?.Schluessel is not { } konto) return;
+        try
+        {
+            var gruppe = _stand.GruppeAnlegen(konto, NeueGruppe);
+            NeueGruppe = "";
+            Aktualisieren();
+            Status = $"Gruppe „{gruppe.Titel}“ vorgemerkt.";
+        }
+        catch (InvalidOperationException fehler)
+        {
+            Fenster?.Meldung(fehler.Message);
+        }
+    }
+
+    /// <summary>Umbenennen aus der Liste: ändert nur die Zeile, damit das Eingabefeld seinen Fokus behält.</summary>
+    private bool GruppeUmbenennen(GruppenZeile zeile, string titel)
+    {
+        if (_stand is null) return false;
+        try
+        {
+            zeile.Ersetzen(_stand.GruppeUmbenennen(zeile.Gruppe, titel));
+            EditorenAktualisieren();
+            PlanAktualisieren();
+            return true;
+        }
+        catch (InvalidOperationException fehler)
+        {
+            Fenster?.Meldung(fehler.Message);
+            return false;
+        }
+    }
+
+    private void GruppeEntfernen(GruppenZeile zeile)
+    {
+        if (_stand is null) return;
+        if (Fenster?.Frage($"Gruppe „{zeile.Name}“ löschen? Die Kontakte bleiben erhalten. Gelöscht wird erst beim Übertragen.") != true) return;
+        try
+        {
+            _stand.GruppeLoeschen(zeile.Gruppe);
+            Aktualisieren();
+        }
+        catch (InvalidOperationException fehler)
+        {
+            Fenster?.Meldung(fehler.Message);
+        }
     }
 
     private void PlanAktualisieren()
@@ -278,8 +368,8 @@ public sealed class HauptViewModel : Beobachtbar
         foreach (var person in _stand.Personen())
         {
             if (Filterkonto.Schluessel is { } konto && !person.Konten.Contains(konto)) continue;
-            var zeile = new PersonZeile(person, KontoText);
-            if (suche.Length > 0 && !$"{zeile.Name} {zeile.Nummern} {zeile.Emails}".Contains(suche, StringComparison.CurrentCultureIgnoreCase)) continue;
+            var zeile = new PersonZeile(person, KontoText, KontoKurz, _nummern);
+            if (suche.Length > 0 && !zeile.Suchtext.Contains(suche, StringComparison.CurrentCultureIgnoreCase)) continue;
             Personen.Add(zeile);
         }
         _auswahl = Personen.FirstOrDefault(p => p.Id == gewaehlt);
@@ -410,7 +500,9 @@ public sealed class HauptViewModel : Beobachtbar
             SicherungenAktualisieren();
             Fenster?.Meldung(ergebnis.Vollstaendig
                 ? $"Fertig: {Anzahl.Text(plan.Anzahl, "Änderung", "Änderungen")} übertragen. Sicherung vom Stand davor: {Path.GetFileName(ergebnis.Sicherung.Pfad)}."
-                : $"{ergebnis.AngewendetePakete} von {Anzahl.Text(ergebnis.Pakete, "Paket", "Paketen")} übertragen. {Anzahl.Text(ergebnis.Konflikte.Count, "Kontakt wurde", "Kontakte wurden")} inzwischen auf dem Handy geändert. Kontakte neu geladen.");
+                : ergebnis.GruppenKonflikte is { Count: > 0 } gruppen
+                    ? $"{ergebnis.AngewendetePakete} von {Anzahl.Text(ergebnis.Pakete, "Paket", "Paketen")} übertragen. {Anzahl.Text(gruppen.Count, "Gruppe gibt", "Gruppen gibt")} es auf dem Handy nicht mehr. Kontakte neu geladen."
+                    : $"{ergebnis.AngewendetePakete} von {Anzahl.Text(ergebnis.Pakete, "Paket", "Paketen")} übertragen. {Anzahl.Text(ergebnis.Konflikte.Count, "Kontakt wurde", "Kontakte wurden")} inzwischen auf dem Handy geändert. Kontakte neu geladen.");
         }
         catch (Exception fehler) when (fehler is IOException or TimeoutException or AppFehlerException or Core.Protokoll.UngueltigeNachrichtException or UnauthorizedAccessException)
         {
@@ -432,6 +524,9 @@ public sealed class HauptViewModel : Beobachtbar
 
     private string KontoText(KontoSchluessel schluessel) =>
         _stand is null ? schluessel.Typ : Kontobeschriftung.Text(_stand, schluessel);
+
+    private string KontoKurz(KontoSchluessel schluessel) =>
+        _stand is null ? schluessel.Typ : Kontobeschriftung.Kurz(_stand, schluessel);
 
     private static string KontoText(Core.Protokoll.Konto konto) => Kontobeschriftung.Text(konto);
 }

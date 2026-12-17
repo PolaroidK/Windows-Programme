@@ -24,3 +24,14 @@ public sealed class Sichtbarkeit : IValueConverter
 
     public object ConvertBack(object? wert, Type ziel, object? parameter, CultureInfo kultur) => throw new NotSupportedException();
 }
+
+/// <summary>Sichtbar, wenn der gewählte Index der Navigation dem Parameter entspricht.</summary>
+public sealed class GewaehlterBereich : IValueConverter
+{
+    public object Convert(object? wert, Type ziel, object? parameter, CultureInfo kultur) =>
+        wert is int index && int.TryParse(parameter as string, NumberStyles.Integer, CultureInfo.InvariantCulture, out var bereich) && index == bereich
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+
+    public object ConvertBack(object? wert, Type ziel, object? parameter, CultureInfo kultur) => throw new NotSupportedException();
+}
