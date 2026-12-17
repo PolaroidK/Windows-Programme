@@ -1,0 +1,38 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:fw="http://wixtoolset.org/schemas/v4/wxs/firewall">
+  <!-- Installation für alle Benutzer unter Programme\Solvex\Kontaktkur. Kopplungen, Serverzertifikat und Sicherungen
+       (%LOCALAPPDATA%\de.solvex.kontaktkur) liegen außerhalb und bleiben bei Update und Deinstallation erhalten. -->
+  <Package Name="$(var.ProductName)" Manufacturer="$(var.Manufacturer)" Version="$(var.ProductVersion)" UpgradeCode="5878062E-D6A1-4DA4-A1EA-60A8EFF2FF36" Language="1031" Codepage="1252" Scope="perMachine">
+    <MajorUpgrade DowngradeErrorMessage="Eine neuere Version von [ProductName] ist bereits installiert." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <Icon Id="AppIcon.ico" SourceFile="$(var.AreaDir)\src\Kontaktkur\Assets\kontaktkur.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="SOLVEXFOLDER" Name="Solvex">
+        <Directory Id="INSTALLFOLDER" Name="Kontaktkur">
+          <Directory Id="LICENSEFOLDER" Name="Lizenzen" />
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <ComponentGroup Id="ApplicationFiles" Directory="INSTALLFOLDER">
+      <Component>
+        <File Id="ApplicationExe" Source="$(var.PublishDir)Kontaktkur.exe" KeyPath="yes">
+          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="Kontaktkur"
+                    Description="Handykontakte prüfen, bereinigen und sauber zurückschreiben" WorkingDirectory="INSTALLFOLDER" Advertise="no" />
+          <!-- Die Begleit-App verbindet sich im WLAN mit Kontaktkur. Freigegeben wird nur dieses Programm, nur TCP-Port 48623
+               und nur im Profil „Privat“; in öffentlichen Netzen bleibt Kontaktkur von außen unerreichbar. -->
+          <fw:FirewallException Id="KontaktkurPrivat" Name="Kontaktkur (Begleit-App im privaten Netz)" Protocol="tcp" Port="48623"
+                                Profile="private" Scope="localSubnet" Description="Verbindung der Kontaktkur-App auf dem Handy im selben WLAN" />
+        </File>
+      </Component>
+      <Files Directory="LICENSEFOLDER" Include="$(var.AreaDir)\licenses\*.txt" />
+    </ComponentGroup>
+
+    <Feature Id="Main">
+      <ComponentGroupRef Id="ApplicationFiles" />
+    </Feature>
+  </Package>
+</Wix>

@@ -41,6 +41,7 @@ Push-Location project/md-readedit; dotnet build installer/MDReadEdit.Installer.w
 Push-Location project/sprecherai; dotnet build installer/SprecherAI.Installer.wixproj -c Release -o ../../build/sprecherai/delivery; Pop-Location
 Push-Location project/update-checker; dotnet build installer/UpdateChecker.Installer.wixproj -c Release -o ../../build/update-checker/delivery; Pop-Location
 Push-Location project/brieftaube; dotnet build installer/Brieftaube.Installer.wixproj -c Release -o ../../build/brieftaube/delivery; Pop-Location
+Push-Location project/kontaktkur; dotnet build installer/Kontaktkur.Installer.wixproj -c Release -o ../../build/kontaktkur/delivery; Pop-Location
 ```
 
 Jedes WiX-Projekt veröffentlicht die Anwendung eigenständig für win-x64 und erzeugt die unsignierte MSI
@@ -147,6 +148,7 @@ Kein Skript und kein Workflow dieses Repositorys legt dort etwas ab.
 | SprecherAI | `sprecherai-check.yml` | `sprecherai-release.yml` | `SprecherAI-<Version>.msi` |
 | UpdateChecker | `update-checker-check.yml` | `update-checker-release.yml` | `UpdateChecker-<Version>.msi` |
 | Brieftaube | `brieftaube-check.yml` | `brieftaube-release.yml` | `Brieftaube-<Version>.msi` |
+| Kontaktkur | `kontaktkur-check.yml` | `kontaktkur-release.yml` | `Kontaktkur-<Version>.msi` |
 
 Die Prüfwege laufen bei jedem Push auf einen Branch und bei Pull Requests mit den Pfaden ihres Bereichs, außerdem
 manuell und per `workflow_call`, und führen die Stufen 1 bis 3 aus. Für das ganze Repository:

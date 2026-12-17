@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0-windows7.0": {
+      "QRCoder": {
+        "type": "Direct",
+        "requested": "[1.9.0, )",
+        "resolved": "1.9.0",
+        "contentHash": "5hLj/PNkFnIcSk9VOJzhBgspByhSkBtF0tAJpWyLOXqZ0c2WE2H8YTWEEOArLkjwXZh5LHfpoqjDwomrJq0mGA=="
+      },
+      "libphonenumber-csharp": {
+        "type": "Transitive",
+        "resolved": "9.0.45",
+        "contentHash": "yN1v+qXJ414oJYnMgJZ3xrzPzj6FQ0Vbi8FxMZOrHhO8NJzH6nCc23miBkHN4QrX+ND6yADGkpLDWrLSmGZySg=="
+      },
+      "kontaktkur.core": {
+        "type": "Project",
+        "dependencies": {
+          "libphonenumber-csharp": "[9.0.45, )"
+        }
+      }
+    }
+  }
+}

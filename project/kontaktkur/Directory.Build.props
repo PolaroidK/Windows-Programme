@@ -1,0 +1,14 @@
+<Project>
+  <PropertyGroup>
+    <Version>1.0</Version>
+    <Product>Kontaktkur</Product>
+    <Company>Solvex</Company>
+    <ReleaseAsset>Kontaktkur-$(Version).msi</ReleaseAsset>
+    <InformationalVersion>$(Version)</InformationalVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)..\..\build\kontaktkur\bin\</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)..\..\build\kontaktkur\obj\$(MSBuildProjectName)\</BaseIntermediateOutputPath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);**\bin\**;**\obj\**;..\..\..\build\**\*</DefaultItemExcludes>
+  </PropertyGroup>
+</Project>

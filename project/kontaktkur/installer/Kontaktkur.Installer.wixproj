@@ -1,0 +1,27 @@
+<Project Sdk="WixToolset.Sdk/6.0.2">
+  <!-- Baut die vollständige, unsignierte MSI: veröffentlicht die Anwendung als eigenständige Einzeldatei (win-x64) und verpackt sie
+       (Baustein windows-release: dotnet build mit -p:Version=<Version> genügt). -->
+  <PropertyGroup>
+    <OutputName>Kontaktkur-$(Version)</OutputName>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <!-- Einziger Paketverweis ist die WiX-Firewall-Erweiterung mit fester Version; keine Sperrdatei neben den Quellen. -->
+    <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
+    <!-- Die Installation gilt immer für alle Benutzer (ALLUSERS=1): Die Startmenüverknüpfung liegt im gemeinsamen
+         Startmenü. ICE43/ICE57 setzen ein Benutzerprofil voraus. -->
+    <SuppressIces>ICE43;ICE57</SuppressIces>
+    <AppPublishDir>$(BaseIntermediateOutputPath)publish\</AppPublishDir>
+    <DefineConstants>ProductVersion=$(Version);ProductName=$(Product);Manufacturer=$(Company);PublishDir=$(AppPublishDir);AreaDir=$(MSBuildThisFileDirectory)..</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WixToolset.Firewall.wixext" Version="6.0.2" />
+  </ItemGroup>
+  <!-- Die Anwendung erhält dieselbe Version wie das Paket. -->
+  <Target Name="PublishApplication" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <DotnetHost>$(DOTNET_HOST_PATH)</DotnetHost>
+      <DotnetHost Condition="'$(DotnetHost)' == ''">dotnet</DotnetHost>
+    </PropertyGroup>
+    <RemoveDir Directories="$(AppPublishDir)" />
+    <Exec Command="&quot;$(DotnetHost)&quot; publish &quot;$(MSBuildThisFileDirectory)..\src\Kontaktkur\Kontaktkur.csproj&quot; -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeAllContentForSelfExtract=true -p:EnableCompressionInSingleFile=true -c Release -p:Version=$(Version) -p:DebugType=None -p:DebugSymbols=false -o &quot;$(AppPublishDir).&quot; --nologo" />
+  </Target>
+</Project>

@@ -7,6 +7,7 @@ on:
       - SprecherAI Release
       - UpdateChecker Release
       - Brieftaube Release
+      - Kontaktkur Release
     types: [completed]
   workflow_dispatch:
 permissions:

@@ -1475,7 +1475,8 @@
           "project/md-readedit: MD ReadEdit – Lesen und Bearbeiten von Markdown- und JSON-Dateien (C#, WPF, WebView2, .NET).",
           "project/sprecherai: SprecherAI – Spracherzeugung über die ElevenLabs-API (C#, WPF, .NET).",
           "project/brieftaube: Brieftaube – legt veröffentlichte Releases aller Repositories des angemeldeten GitHub-Kontos geprüft in der lokalen Releases-Ablage ab und stellt Knuddels-UserApps zur Freigabe bereit (C#, WPF, .NET).",
-          "project/update-checker: UpdateChecker – Abgleich installierter Windows-Programme und lokaler Android-Pakete mit dem Solvex-Katalog (C#, WPF, .NET)."
+          "project/update-checker: UpdateChecker – Abgleich installierter Windows-Programme und lokaler Android-Pakete mit dem Solvex-Katalog (C#, WPF, .NET).",
+          "project/kontaktkur: Kontaktkur – „Die Wäsche für dein Adressbuch“: liest die Kontakte eines Android-Handys über die Begleit-App im WLAN, prüft, bereinigt, führt zusammen und schreibt sie gesichert zurück (C#, WPF, .NET); Gegenstück ist der Bereich project/kontaktkur in Apps-Normal."
         ],
         "sections": []
       },
@@ -1483,12 +1484,13 @@
         "title": "Gemeinsame Quellen",
         "content": [
           "project/tools/check_repository.py mit project/tools/test_check_repository.py: Stammprüfung (Baustein stammpruefung aus Apps-Normal); läuft über Stufe 1 in .github/workflows/repository-check.yml. project/tools/bausteine.json führt die übernommenen Bausteine mit SHA-256.",
-          "project/tools/cleanup-artifacts.cjs mit project/tools/cleanup-artifacts.test.cjs und .github/workflows/repository-artifact-cleanup.yml: bereichsbezogene Actions-Artefaktbereinigung für alle fünf Bereiche; der Test läuft in Stufe 1.",
-          "project/tools/release_state.py mit project/tools/test_release_state.py (Baustein release-stand): Zuordnung von Bereichstag, Versionsstelle und Release-Notes in den Release-Workflows aller fünf Bereiche; Version, Produktname und Name der Auslieferungsdatei stehen je Bereich in Directory.Build.props (<Version>, <Product>, <ReleaseAsset>). Releases werden nur auf GitHub gebaut und veröffentlicht. Releases-Ablage: Brieftaube ruft den veröffentlichten GitHub-Release nach <Dokumente>\\Releases\\Windows\\<Product>\\ ab; lokale Builds bleiben unter build/<bereich>/. Die Installerabnahme aller fünf Bereiche läuft über project/tools/windows-release/Test-WindowsInstaller.ps1 (Stufe 4 über project/tools/dotnet-tests/Test-Stufen.ps1).",
-          "project/tools/release_assets.py mit project/tools/test_release_assets.py (Baustein release-abgleich): gleicht im Job publish der Release-Workflows aller fünf Bereiche nach gh release create die veröffentlichte MSI mit der gebauten Datei ab; Abweichungen, fehlende oder zusätzliche Assets lassen den Lauf fehlschlagen.",
-          "project/tools/select_tests.py mit project/tools/test_select_tests.py: pfadbezogene Testauswahl (Baustein testauswahl) für alle fünf Bereiche; jeder Bereich führt seine Einheiten in project/<bereich>/testplan.json; die Prüfworkflows der Bereiche nehmen die Datei in ihre Pfadfilter auf.",
-          "project/tools/dotnet-tests/Test-Stufen.ps1 und Test-DotnetStufen.ps1 (Baustein dotnet-tests) mit project/tools/windows-release/Test-WindowsInstaller.ps1 und Test-WindowsInstallerProbe.ps1 (Baustein windows-release): Teststufen 1 bis 4 nach Kategorien und testplan.json sowie MSI-Installerprüfung für alle fünf Bereiche; die Prüf- und Release-Workflows der Bereiche rufen ihn auf; geprüft im Job windows_werkzeuge von .github/workflows/repository-check.yml.",
-          "project/docs/ENTWICKLUNG.md: gemeinsame Entwicklungsanleitung mit Voraussetzungen, Stammprüfung, Teststufen und Bausteinen, Workflows, Secrets und Release-Ablauf. project/tools/render-header.mjs (Baustein kopfbild) erzeugt project/assets/header.png, das Kopfbild der README, aus project/assets/header.html; die Quelle bindet die Produktlogos aus den fünf Bereichen ein. SECURITY.md im Stamm: Geltung und privater Meldeweg für UpdateChecker (Solvex-Anmeldung) und Brieftaube (GitHub-Anmeldung)."
+          "project/tools/cleanup-artifacts.cjs mit project/tools/cleanup-artifacts.test.cjs und .github/workflows/repository-artifact-cleanup.yml: bereichsbezogene Actions-Artefaktbereinigung für alle sechs Bereiche; der Test läuft in Stufe 1.",
+          "project/tools/release_state.py mit project/tools/test_release_state.py (Baustein release-stand): Zuordnung von Bereichstag, Versionsstelle und Release-Notes in den Release-Workflows aller sechs Bereiche; Version, Produktname und Name der Auslieferungsdatei stehen je Bereich in Directory.Build.props (<Version>, <Product>, <ReleaseAsset>). Releases werden nur auf GitHub gebaut und veröffentlicht. Releases-Ablage: Brieftaube ruft den veröffentlichten GitHub-Release nach <Dokumente>\\Releases\\Windows\\<Product>\\ ab; lokale Builds bleiben unter build/<bereich>/. Die Installerabnahme aller sechs Bereiche läuft über project/tools/windows-release/Test-WindowsInstaller.ps1 (Stufe 4 über project/tools/dotnet-tests/Test-Stufen.ps1).",
+          "project/tools/release_assets.py mit project/tools/test_release_assets.py (Baustein release-abgleich): gleicht im Job publish der Release-Workflows aller sechs Bereiche nach gh release create die veröffentlichte MSI mit der gebauten Datei ab; Abweichungen, fehlende oder zusätzliche Assets lassen den Lauf fehlschlagen.",
+          "project/tools/select_tests.py mit project/tools/test_select_tests.py: pfadbezogene Testauswahl (Baustein testauswahl) für alle sechs Bereiche; jeder Bereich führt seine Einheiten in project/<bereich>/testplan.json; die Prüfworkflows der Bereiche nehmen die Datei in ihre Pfadfilter auf.",
+          "project/tools/dotnet-tests/Test-Stufen.ps1 und Test-DotnetStufen.ps1 (Baustein dotnet-tests) mit project/tools/windows-release/Test-WindowsInstaller.ps1 und Test-WindowsInstallerProbe.ps1 (Baustein windows-release): Teststufen 1 bis 4 nach Kategorien und testplan.json sowie MSI-Installerprüfung für alle sechs Bereiche; die Prüf- und Release-Workflows der Bereiche rufen ihn auf; geprüft im Job windows_werkzeuge von .github/workflows/repository-check.yml.",
+          "project/docs/ENTWICKLUNG.md: gemeinsame Entwicklungsanleitung mit Voraussetzungen, Stammprüfung, Teststufen und Bausteinen, Workflows, Secrets und Release-Ablauf. project/tools/render-header.mjs (Baustein kopfbild) erzeugt project/assets/header.png, das Kopfbild der README, aus project/assets/header.html; die Quelle bindet die Produktlogos aus den sechs Bereichen ein. SECURITY.md im Stamm: Geltung und privater Meldeweg für UpdateChecker (Solvex-Anmeldung), Brieftaube (GitHub-Anmeldung) und Kontaktkur (Kontaktdaten und Kopplung mit dem Handy).",
+          "project/kontaktkur/contracts/protokoll.json (Baustein vertrag-kontaktkur, führend Windows-Programme): Protokollvertrag zwischen Kontaktkur für Windows und der Kontaktkur-App; die Kopie in Apps-Normal unter demselben Pfad bleibt byte-gleich und wird hier zuerst geändert."
         ],
         "sections": []
       }
@@ -1812,6 +1814,49 @@
             "Anmeldung per GitHub-Gerätecode mit der öffentlichen Client-ID aus der Build-Eigenschaft GitHubClientId oder mit Fine-grained Token; die Anmeldung liegt im Windows-Anmeldeinformationsspeicher des Benutzers, Abmelden entfernt sie. Tokens erscheinen nie im Protokoll.",
             "Einstellungen, Zustand, Zwischenspeicher und Protokoll liegen je Benutzer unter %LOCALAPPDATA%\\de.solvex.brieftaube. Autostart ist nach der Einrichtung eingeschaltet; die Deinstallation entfernt den Autostart-Wert.",
             "Tests laufen ausschließlich gegen die simulierte GitHub-API mit Zielordnern unter build/; kein echtes Token, keine echte Releases-Ablage."
+          ],
+          "sections": []
+        }
+      ]
+    },
+    {
+      "scope": "project/kontaktkur",
+      "includes_descendants": true,
+      "sections": [
+        {
+          "title": "Bereich und Auslieferung",
+          "content": [
+            "Produkt: Kontaktkur, Untertitel „Die Wäsche für dein Adressbuch“. Bereichswurzel: project/kontaktkur/.",
+            "Komponenten: project/kontaktkur/Kontaktkur.slnx mit src/Kontaktkur.Core/ (Protokoll, Server, Kopplung, Arbeitsstand, Änderungsplan, Sicherung; ohne Oberfläche), src/Kontaktkur/ (WPF-Anwendung), tests/Kontaktkur.Tests/ (xUnit, Stufen 1 bis 3, mit TestApp als ausführbarer Nachbildung der Android-App), contracts/protokoll.json (Protokollvertrag), installer/Kontaktkur.Installer.wixproj mit installer/Package.wxs, THIRD_PARTY_NOTICES.md mit licenses/ sowie tools/test.ps1.",
+            "Versionsstelle: project/kontaktkur/Directory.Build.props, <Version>.",
+            "Release-Titel: „Kontaktkur <Version>“. Auslieferung: unsignierte MSI Kontaktkur-<Version>.msi aus installer/Kontaktkur.Installer.wixproj (WiX mit Firewall-Erweiterung), Installation für alle Benutzer nach C:\\Program Files\\Solvex\\Kontaktkur, Hersteller Solvex.",
+            "Fester UpgradeCode der MSI: {5878062E-D6A1-4DA4-A1EA-60A8EFF2FF36}; er bleibt für alle Versionen gleich.",
+            "Kennung und Hersteller: Kennung de.solvex.kontaktkur für den Datenordner %LOCALAPPDATA%\\de.solvex.kontaktkur (DPAPI-geschütztes Serverzertifikat, Kopplungen mit Token-Hashes, Sicherungen); Hersteller Solvex.",
+            "Releases-Ablage: Brieftaube ruft den veröffentlichten GitHub-Release nach <Dokumente>\\Releases\\Windows\\Kontaktkur\\ ab; lokale Builds bleiben unter build/kontaktkur/.",
+            "Kopplungen: repositoryübergreifend an den Bereich project/kontaktkur in Apps-Normal (Kontaktkur-App) über contracts/protokoll.json als Baustein vertrag-kontaktkur; dieses Repository ist führend. Keine Kopplung an andere Bereiche dieses Repositorys; nutzt die gemeinsamen Quellen nach repository_rules."
+          ],
+          "sections": []
+        },
+        {
+          "title": "Kontaktkur – Produktverträge",
+          "content": [
+            "Windows-Anwendung, die mit der Kontaktkur-App auf einem Android-Handy im selben WLAN Kontakte liest, prüft, bearbeitet, zusammenführt, in ein Zielkonto umzieht, sichert, wiederherstellt und zurückschreibt.",
+            "Verbindung nur nach contracts/protokoll.json: TLS 1.3 mit selbst erzeugtem Serverzertifikat, dessen SHA-256-Fingerabdruck der QR-Code überträgt; Kopplung mit einmaligem Code (fünf Minuten gültig); gespeichert werden nur Hashes der Gerätetoken. Protokolländerungen erhöhen die Protokollversion nach dem gemeinsamen Standard und werden zuerst hier im Vertrag, in der TestApp und in den Tests umgesetzt.",
+            "Jede Änderung am Handy entsteht aus dem Vergleich von gelesenem Ausgangsstand und Arbeitsstand, wird vorher vollständig angezeigt und erst nach einer vollständigen Sicherung (vCard und eigenes Format) in Paketen zu höchstens 100 Änderungen übertragen; jedes Paket gilt ganz oder gar nicht, geänderte Versionen auf dem Handy brechen als Konflikt ab. Einträge nicht beschreibbarer Konten (etwa WhatsApp) bleiben unverändert.",
+            "Firewall: Die MSI gibt nur Kontaktkur.exe, nur TCP-Port 48623, nur im Profil „Privat“ und nur für das lokale Subnetz frei.",
+            "Prüfungen verwenden ausschließlich synthetische Kontakte, eigene Datenordner unter build/kontaktkur/tests/ und die TestApp auf 127.0.0.1. Echte Kontaktdaten, Sicherungen, Kopplungen oder Zertifikate gehören weder ins Repository noch in Vorschaubilder oder Protokolle.",
+            "Ausdrückliche Freigabe des Nutzers: Für die Abnahme von Kontaktkur dürfen die Kontaktkur-App auf dem Galaxy S25 Ultra des Nutzers installiert und mit Kontaktkur getestet werden. Änderungen an seinen Kontakten nur nach angezeigter Vorschau, vorheriger Sicherung und Bestätigung durch den Nutzer; Entwicklungstests laufen auf dem Emulator.",
+            "Vor Abschluss betroffener Änderungen den verfügbaren Funktions- und Paketprüfweg ausführen.",
+            "Bei Auslieferungen sind die betroffenen Release-, Installations- und Wiederherstellungswege erneut angemessen zu prüfen."
+          ],
+          "sections": []
+        },
+        {
+          "title": "Ergänzende Auslieferungsverträge",
+          "content": [
+            "Das Logo unter project/kontaktkur/src/Kontaktkur/Assets/ bleibt für Anwendung und Installer erhalten.",
+            "Die Auslieferung ist ausschließlich die unsignierte MSI <ReleaseAsset>; keine portable Ausgabe oder PDB-, ZIP-, JSON- oder Prüfsummenbeilagen. Erforderliche Laufzeit- und Paketlizenzen werden mitinstalliert.",
+            "Vor Abschluss betroffener Änderungen project/kontaktkur/tools/test.ps1 und den lokalen Installer-Build prüfen."
           ],
           "sections": []
         }

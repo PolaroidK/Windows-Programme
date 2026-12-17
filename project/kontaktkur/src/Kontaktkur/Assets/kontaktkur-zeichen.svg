@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Zeichen ohne Hintergrund: Lavendel-Rückkarte, weiße Kontaktkarte, Reinigungsstern. -->
+  <rect x="259" y="400" width="593" height="430" rx="74" fill="#8E88FF"/>
+  <rect x="159" y="316" width="596" height="430" rx="74" fill="#FFFFFF"/>
+  <circle cx="331" cy="471" r="68" fill="#20234A"/>
+  <path d="M219 636 C219 584 268 547 329 547 C390 547 439 584 439 636 L439 640 C439 648 433 654 425 654 L233 654 C225 654 219 648 219 640 Z" fill="#20234A"/>
+  <rect x="465" y="456" width="246" height="41" rx="20.5" fill="#20234A"/>
+  <rect x="465" y="550" width="194" height="41" rx="20.5" fill="#20234A"/>
+  <path d="M780 150 Q790 227 868 237 Q790 247 780 324 Q770 247 692 237 Q770 227 780 150 Z" fill="#8E88FF"/>
+</svg>

@@ -1,0 +1,585 @@
+<Window x:Class="Kontaktkur.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:s="clr-namespace:Kontaktkur.Styles"
+        Style="{StaticResource Fenster}"
+        Title="{Binding Titel}" Width="1280" Height="820" MinWidth="1000" MinHeight="600"
+        Icon="Assets/kontaktkur.ico" WindowStartupLocation="CenterScreen">
+  <Window.Resources>
+    <s:Sichtbarkeit x:Key="SichtbarWenn" />
+    <s:Sichtbarkeit x:Key="VerborgenWenn" Umkehren="True" />
+
+    <!-- Inhalt der Bereiche: nur die gewählte Seite; die Navigation steht links als eigene Liste. -->
+    <Style x:Key="Seiten" TargetType="TabControl">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TabControl">
+            <Grid>
+              <TabPanel IsItemsHost="True" Visibility="Collapsed" />
+              <ContentPresenter ContentSource="SelectedContent" />
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Eine Seite: ihr Inhalt erbt die Textfarbe vom TabItem, dessen Standardstil sonst Schwarz setzt. -->
+    <Style x:Key="Seite" TargetType="TabItem">
+      <Setter Property="Foreground" Value="{DynamicResource Text}" />
+    </Style>
+
+    <!-- Verbindungsanzeige im Kopf: grün, solange ein Handy verbunden ist. -->
+    <Style x:Key="Verbindungsanzeige" TargetType="Border" BasedOn="{StaticResource Abzeichen}">
+      <Setter Property="Padding" Value="12,6" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="Background" Value="{DynamicResource Oberflaeche}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Linie}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding Verbunden}" Value="True">
+          <Setter Property="Background" Value="{DynamicResource ErfolgFlaeche}" />
+          <Setter Property="BorderBrush" Value="{DynamicResource ErfolgFlaeche}" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="Verbindungspunkt" TargetType="Ellipse">
+      <Setter Property="Fill" Value="{DynamicResource TextSekundaer}" />
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding Verbunden}" Value="True">
+          <Setter Property="Fill" Value="{DynamicResource Erfolg}" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+
+    <!-- Änderungsleiste: hervorgehoben, sobald etwas vorgemerkt ist. -->
+    <Style x:Key="Aenderungsleiste" TargetType="Border" BasedOn="{StaticResource Karte}">
+      <Setter Property="Margin" Value="32,16,32,24" />
+      <Setter Property="Padding" Value="16,12" />
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding HatAenderungen}" Value="True">
+          <Setter Property="Background" Value="{DynamicResource Auswahl}" />
+          <Setter Property="BorderBrush" Value="{DynamicResource Akzent}" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="Leistensymbol" TargetType="TextBlock" BasedOn="{StaticResource Symbol}">
+      <Setter Property="Text" Value="&#xE73E;" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSekundaer}" />
+      <Setter Property="Margin" Value="0,0,12,0" />
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding HatAenderungen}" Value="True">
+          <Setter Property="Text" Value="&#xE70F;" />
+          <Setter Property="Foreground" Value="{DynamicResource Primaer}" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+
+    <!-- Leerer Zustand: Symbol, Titel, Satz und optional eine Aktion. -->
+    <Style x:Key="LeerTitel" TargetType="TextBlock" BasedOn="{StaticResource Abschnitt}">
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="0,16,0,4" />
+    </Style>
+    <Style x:Key="LeerSymbol" TargetType="TextBlock" BasedOn="{StaticResource Symbol}">
+      <Setter Property="FontSize" Value="40" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{DynamicResource Akzent}" />
+    </Style>
+
+    <!-- Eingabe eines Teilfelds: mehrzeilig für Notizen, Fehler als Tooltip. -->
+    <Style x:Key="Teilfeld" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+      <Setter Property="Text" Value="{Binding Wert, UpdateSourceTrigger=LostFocus, ValidatesOnNotifyDataErrors=True}" />
+      <Setter Property="Tag" Value="{Binding Platzhalter}" />
+      <Setter Property="IsEnabled" Value="{Binding Bearbeitbar}" />
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding Mehrzeilig}" Value="True">
+          <Setter Property="AcceptsReturn" Value="True" />
+          <Setter Property="TextWrapping" Value="Wrap" />
+          <Setter Property="MinHeight" Value="72" />
+        </DataTrigger>
+        <Trigger Property="Validation.HasError" Value="True">
+          <Setter Property="ToolTip" Value="{Binding (Validation.Errors)[0].ErrorContent, RelativeSource={RelativeSource Self}}" />
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+  </Window.Resources>
+
+  <Window.InputBindings>
+    <KeyBinding Key="F5" Command="{Binding NeuLaden}" />
+  </Window.InputBindings>
+
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="232" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+
+    <!-- Navigation -->
+    <Border Background="{DynamicResource Navigation}">
+      <DockPanel Margin="16,24,16,16">
+        <DockPanel DockPanel.Dock="Top" Margin="4,0,0,32">
+          <Image Source="pack://application:,,,/Kontaktkur;component/Assets/kontaktkur-zeichen.png" Width="40" Height="40"
+                 VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Kontaktkur" />
+          <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+            <TextBlock Text="Kontaktkur" FontFamily="{StaticResource SchriftTitel}" FontSize="18" FontWeight="SemiBold"
+                       Foreground="{DynamicResource NavigationText}" />
+            <TextBlock Text="Die Wäsche für dein Adressbuch" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource NavigationTextSekundaer}" />
+          </StackPanel>
+        </DockPanel>
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Version}" FontSize="11" Margin="12,0,0,0"
+                   Foreground="{DynamicResource NavigationTextSekundaer}" />
+        <ListBox x:Name="Navigation" Style="{StaticResource Navigationsliste}" SelectedIndex="0" AutomationProperties.Name="Bereiche">
+          <ListBoxItem Tag="&#xE77B;" Content="Kontakte" AutomationProperties.Name="Kontakte" />
+          <ListBoxItem Tag="&#xE8C8;" Content="{Binding DublettenTitel}" AutomationProperties.Name="Dubletten" />
+          <ListBoxItem Tag="&#xE8AB;" Content="Umzug" AutomationProperties.Name="Umzug" />
+          <ListBoxItem Tag="&#xE777;" Content="Sicherungen" AutomationProperties.Name="Sicherungen" />
+        </ListBox>
+      </DockPanel>
+    </Border>
+
+    <Grid Grid.Column="1">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+
+      <!-- Kopf: Titel der Ansicht, Status, Verbindung und Aktionen -->
+      <DockPanel Margin="32,24,32,16">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+          <Border Style="{StaticResource Verbindungsanzeige}" Margin="0,0,12,0" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal">
+              <Ellipse Style="{StaticResource Verbindungspunkt}" Width="8" Height="8" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding VerbindungText}" Margin="8,0,0,0" FontSize="13" FontWeight="SemiBold" />
+            </StackPanel>
+          </Border>
+          <Button Command="{Binding Koppeln}" ToolTip="QR-Code für die Kontaktkur-App anzeigen" AutomationProperties.Name="Handy koppeln">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Style="{StaticResource Symbol}" Text="&#xE8EA;" Margin="0,0,8,0" />
+              <TextBlock Text="Handy koppeln" />
+            </StackPanel>
+          </Button>
+          <Button Command="{Binding NeuLaden}" ToolTip="Kontakte neu vom Handy lesen (F5)" Margin="4,0,0,0" AutomationProperties.Name="Neu laden">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Style="{StaticResource Symbol}" Text="&#xE72C;" Margin="0,0,8,0" />
+              <TextBlock Text="Neu laden" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Style="{StaticResource Titel}" Text="{Binding SelectedItem.(AutomationProperties.Name), ElementName=Navigation}" />
+          <TextBlock Style="{StaticResource Hinweis}" Text="{Binding Status}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+      </DockPanel>
+
+      <ProgressBar Grid.Row="1" IsIndeterminate="{Binding Beschaeftigt}" Margin="32,0"
+                   Visibility="{Binding Beschaeftigt, Converter={StaticResource SichtbarWenn}}" />
+
+      <TabControl x:Name="Bereiche" Grid.Row="2" Margin="32,8,32,0" Style="{StaticResource Seiten}"
+                  SelectedIndex="{Binding SelectedIndex, ElementName=Navigation, Mode=OneWay}">
+
+        <!-- Kontakte -->
+        <TabItem Style="{StaticResource Seite}" AutomationProperties.Name="Kontakte">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="5*" MinWidth="320" />
+              <ColumnDefinition Width="24" />
+              <ColumnDefinition Width="6*" MinWidth="420" />
+            </Grid.ColumnDefinitions>
+
+            <DockPanel>
+              <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="12" />
+                  <ColumnDefinition Width="200" />
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="Suchfeld" Style="{StaticResource Suchfeld}" Tag="Suchen (Strg+F)"
+                         Text="{Binding Suche, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Kontakte durchsuchen" />
+                <ComboBox Grid.Column="2" ItemsSource="{Binding Filter}" SelectedItem="{Binding Filterkonto}" AutomationProperties.Name="Konto filtern" />
+              </Grid>
+              <Grid>
+                <ListBox x:Name="Kontaktliste" ItemsSource="{Binding Personen}" SelectedItem="{Binding Auswahl}" AutomationProperties.Name="Kontaktliste">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate>
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" />
+                          <ColumnDefinition Width="*" />
+                          <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource Avatar}">
+                          <TextBlock Style="{StaticResource AvatarText}" Text="{Binding Initialen}" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding Untertitel}" Style="{StaticResource Hinweis}" FontSize="12" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
+                          <TextBlock Text="{Binding Konten}" Style="{StaticResource Hinweis}" FontSize="12" TextWrapping="NoWrap" HorizontalAlignment="Right" />
+                          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,2,0,0">
+                            <TextBlock Style="{StaticResource Symbol}" Text="&#xE735;" FontSize="12" Foreground="{DynamicResource PrimaerText}" Margin="0,0,6,0"
+                                       Visibility="{Binding Favorit, Converter={StaticResource SichtbarWenn}}" ToolTip="Favorit" />
+                            <Border Style="{StaticResource Abzeichen}" Margin="0" Padding="6,0" ToolTip="Einträge dieser Person"
+                                    Visibility="{Binding MehrereEintraege, Converter={StaticResource SichtbarWenn}}">
+                              <TextBlock FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource PrimaerText}">
+                                <Run Text="{Binding Kopien, Mode=OneWay}" /><Run Text=" Eintr." />
+                              </TextBlock>
+                            </Border>
+                          </StackPanel>
+                        </StackPanel>
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding HatKontakte, Converter={StaticResource VerborgenWenn}}">
+                  <TextBlock Style="{StaticResource LeerSymbol}" Text="&#xE8EA;" />
+                  <TextBlock Style="{StaticResource LeerTitel}" Text="Kein Handy verbunden" />
+                  <TextBlock Style="{StaticResource Hinweis}" HorizontalAlignment="Center" Text="Koppeln, um die Kontakte zu laden." />
+                  <Button Style="{StaticResource Hauptaktion}" Content="Handy koppeln" Command="{Binding Koppeln}" HorizontalAlignment="Center" Margin="0,16,0,0" />
+                </StackPanel>
+              </Grid>
+            </DockPanel>
+
+            <!-- Detailbereich -->
+            <Grid Grid.Column="2">
+              <TextBlock Style="{StaticResource Hinweis}" Text="Kontakt auswählen" HorizontalAlignment="Center" VerticalAlignment="Center"
+                         Visibility="{Binding Auswahl, Converter={StaticResource VerborgenWenn}}" />
+              <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding Auswahl, Converter={StaticResource SichtbarWenn}}">
+                <StackPanel Margin="0,0,8,0">
+                  <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                    <Border Style="{StaticResource Avatar}" Width="56" Height="56" CornerRadius="28">
+                      <TextBlock Style="{StaticResource AvatarText}" FontSize="20" Text="{Binding Auswahl.Initialen}" />
+                    </Border>
+                    <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Auswahl.Name}" FontFamily="{StaticResource SchriftTitel}" FontSize="20" FontWeight="SemiBold" />
+                      <TextBlock Text="{Binding Auswahl.Konten}" Style="{StaticResource Hinweis}" />
+                    </StackPanel>
+                  </StackPanel>
+
+                  <ItemsControl ItemsSource="{Binding Editoren}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Border Style="{StaticResource Karte}">
+                          <StackPanel>
+                            <!-- Kopf des Eintrags -->
+                            <DockPanel Margin="0,0,0,12">
+                              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <ToggleButton Style="{StaticResource Sternschalter}" IsChecked="{Binding Favorit}" IsEnabled="{Binding Beschreibbar}"
+                                              ToolTip="Favorit" AutomationProperties.Name="Favorit" />
+                                <Button Style="{StaticResource Gefahraktion}" Command="{Binding Loeschen}" ToolTip="Diesen Eintrag löschen"
+                                        Visibility="{Binding Beschreibbar, Converter={StaticResource SichtbarWenn}}" AutomationProperties.Name="Löschen">
+                                  <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource Symbol}" Text="&#xE74D;" FontSize="14" Margin="0,0,8,0" />
+                                    <TextBlock Text="Löschen" />
+                                  </StackPanel>
+                                </Button>
+                              </StackPanel>
+                              <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding KontoText}" Style="{StaticResource Abschnitt}" />
+                                <Border Style="{StaticResource Abzeichen}" Margin="8,0,0,0" Visibility="{Binding HatStatus, Converter={StaticResource SichtbarWenn}}">
+                                  <TextBlock Text="{Binding Status}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource PrimaerText}" />
+                                </Border>
+                              </StackPanel>
+                            </DockPanel>
+
+                            <!-- Name -->
+                            <Grid>
+                              <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                              </Grid.ColumnDefinitions>
+                              <StackPanel>
+                                <TextBlock Style="{StaticResource Beschriftung}" Text="Vorname" Margin="0,0,0,4" />
+                                <TextBox Text="{Binding Vorname.Wert, UpdateSourceTrigger=LostFocus}" IsEnabled="{Binding Beschreibbar}" AutomationProperties.Name="Vorname" />
+                              </StackPanel>
+                              <StackPanel Grid.Column="2">
+                                <TextBlock Style="{StaticResource Beschriftung}" Text="Nachname" Margin="0,0,0,4" />
+                                <TextBox Text="{Binding Nachname.Wert, UpdateSourceTrigger=LostFocus}" IsEnabled="{Binding Beschreibbar}" AutomationProperties.Name="Nachname" />
+                              </StackPanel>
+                            </Grid>
+                            <ToggleButton Style="{StaticResource Aufklapper}" Content="Weitere Namensteile" IsChecked="{Binding WeitereNamensteile}" />
+                            <ItemsControl ItemsSource="{Binding WeitereNamensteilListe}" Focusable="False"
+                                          Visibility="{Binding WeitereNamensteile, Converter={StaticResource SichtbarWenn}}">
+                              <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                  <UniformGrid Columns="3" />
+                                </ItemsPanelTemplate>
+                              </ItemsControl.ItemsPanel>
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                  <StackPanel Margin="0,0,12,0">
+                                    <TextBlock Style="{StaticResource Beschriftung}" Text="{Binding Beschriftung}" Margin="0,0,0,4" />
+                                    <TextBox Text="{Binding Wert, UpdateSourceTrigger=LostFocus}" IsEnabled="{Binding Bearbeitbar}"
+                                             AutomationProperties.Name="{Binding Beschriftung}" />
+                                  </StackPanel>
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <!-- Angaben -->
+                            <ItemsControl ItemsSource="{Binding Angaben}" Focusable="False" Margin="0,8,0,0">
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                  <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                      <ColumnDefinition Width="32" />
+                                      <ColumnDefinition Width="*" />
+                                      <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource Symbol}" Text="{Binding Symbol}" VerticalAlignment="Top" Margin="0,30,0,0"
+                                               Foreground="{DynamicResource TextSekundaer}" ToolTip="{Binding Bezeichnung}" />
+                                    <StackPanel Grid.Column="1">
+                                      <TextBlock Style="{StaticResource Beschriftung}" Text="{Binding Bezeichnung}" Margin="0,0,0,4" />
+                                      <Grid>
+                                        <Grid.ColumnDefinitions>
+                                          <ColumnDefinition Width="Auto" />
+                                          <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <ComboBox Width="168" Margin="0,0,8,8" VerticalAlignment="Top" ItemsSource="{Binding Typen}" SelectedItem="{Binding Typ}"
+                                                  DisplayMemberPath="Anzeige" IsEnabled="{Binding Bearbeitbar}" AutomationProperties.Name="Art der Angabe"
+                                                  Visibility="{Binding HatTypen, Converter={StaticResource SichtbarWenn}}" />
+                                        <ItemsControl Grid.Column="1" ItemsSource="{Binding Teilfelder}" Focusable="False">
+                                          <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                              <TextBox Style="{StaticResource Teilfeld}" AutomationProperties.Name="{Binding Platzhalter}" />
+                                            </DataTemplate>
+                                          </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                      </Grid>
+                                    </StackPanel>
+                                    <Button Grid.Column="2" Style="{StaticResource Symbolaktion}" Content="&#xE711;" VerticalAlignment="Top" Margin="4,24,0,0"
+                                            ToolTip="Angabe entfernen" AutomationProperties.Name="Angabe entfernen"
+                                            Visibility="{Binding Entfernbar, Converter={StaticResource SichtbarWenn}}"
+                                            Command="{Binding DataContext.AngabeEntfernen, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}" />
+                                  </Grid>
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <Grid HorizontalAlignment="Left" Width="240" Margin="32,0,0,0" Visibility="{Binding Beschreibbar, Converter={StaticResource SichtbarWenn}}">
+                              <ComboBox ItemsSource="{Binding Hinzufuegbar}" SelectedItem="{Binding Hinzufuegen}" DisplayMemberPath="Anzeige"
+                                        AutomationProperties.Name="Angabe hinzufügen" />
+                              <TextBlock Text="+ Angabe hinzufügen" Margin="12,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                                         Foreground="{DynamicResource PrimaerText}" FontWeight="SemiBold" />
+                            </Grid>
+
+                            <!-- Gruppen -->
+                            <StackPanel Margin="0,16,0,0" Visibility="{Binding HatGruppen, Converter={StaticResource SichtbarWenn}}">
+                              <TextBlock Style="{StaticResource Beschriftung}" Text="Gruppen" Margin="0,0,0,8" />
+                              <ItemsControl ItemsSource="{Binding Gruppen}" Focusable="False">
+                                <ItemsControl.ItemsPanel>
+                                  <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                  </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                  <DataTemplate>
+                                    <CheckBox Content="{Binding Name}" IsChecked="{Binding Mitglied}" IsEnabled="{Binding Bearbeitbar}" />
+                                  </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                              </ItemsControl>
+                            </StackPanel>
+                          </StackPanel>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </ScrollViewer>
+            </Grid>
+          </Grid>
+        </TabItem>
+
+        <!-- Dubletten -->
+        <TabItem Style="{StaticResource Seite}" AutomationProperties.Name="Dubletten">
+          <Grid>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding Dubletten.Count, Converter={StaticResource SichtbarWenn}}">
+              <ItemsControl ItemsSource="{Binding Dubletten}" Focusable="False" MaxWidth="{StaticResource Inhaltsbreite}" HorizontalAlignment="Left">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border Style="{StaticResource Karte}">
+                      <StackPanel>
+                        <TextBlock Text="{Binding Namen}" Style="{StaticResource Abschnitt}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Gruende}" Style="{StaticResource Hinweis}" Margin="0,4,0,12" />
+
+                        <ItemsControl ItemsSource="{Binding Eintraege}" Focusable="False" Grid.IsSharedSizeScope="True">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                              <Grid Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions>
+                                  <ColumnDefinition Width="Auto" SharedSizeGroup="Konto" />
+                                  <ColumnDefinition Width="2*" />
+                                  <ColumnDefinition Width="3*" />
+                                  <ColumnDefinition Width="3*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource Abzeichen}" Margin="0,0,12,0" VerticalAlignment="Top" HorizontalAlignment="Left">
+                                  <TextBlock Text="{Binding Konto}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource PrimaerText}" />
+                                </Border>
+                                <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
+                                <TextBlock Grid.Column="2" Text="{Binding Nummern}" Style="{StaticResource Hinweis}" Margin="0,0,12,0" />
+                                <TextBlock Grid.Column="3" Text="{Binding Emails}" Style="{StaticResource Hinweis}" />
+                              </Grid>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Border Background="{DynamicResource Auswahl}" CornerRadius="{StaticResource Radius.Feld}" Padding="12,8" Margin="0,8,0,12">
+                          <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Symbol}" Text="&#xE73E;" Foreground="{DynamicResource PrimaerText}" Margin="0,0,8,0" />
+                            <TextBlock Text="Ergebnis: " FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding Ergebnis}" TextWrapping="Wrap" />
+                          </StackPanel>
+                        </Border>
+
+                        <StackPanel Orientation="Horizontal">
+                          <TextBlock Text="In" VerticalAlignment="Center" Margin="0,0,8,0" />
+                          <ComboBox Width="240" ItemsSource="{Binding Zielkonten}" SelectedItem="{Binding Ziel}" AutomationProperties.Name="Zielkonto" />
+                          <Button Content="Zusammenführen" Style="{StaticResource Hauptaktion}" Command="{Binding Zusammenfuehren}" CommandParameter="{Binding}" Margin="12,0,0,0" />
+                          <Button Content="Keine Dublette" Style="{StaticResource Textaktion}"
+                                  Command="{Binding DataContext.DubletteIgnorieren, RelativeSource={RelativeSource AncestorType=Window}}"
+                                  CommandParameter="{Binding}" />
+                        </StackPanel>
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding Dubletten.Count, Converter={StaticResource VerborgenWenn}}">
+              <TextBlock Style="{StaticResource LeerSymbol}" Text="&#xE73E;" />
+              <TextBlock Style="{StaticResource LeerTitel}" Text="Keine Dubletten" />
+              <TextBlock Style="{StaticResource Hinweis}" HorizontalAlignment="Center" Text="{Binding DublettenHinweis}" />
+            </StackPanel>
+          </Grid>
+        </TabItem>
+
+        <!-- Umzug -->
+        <TabItem Style="{StaticResource Seite}" AutomationProperties.Name="Umzug">
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel MaxWidth="{StaticResource Inhaltsbreite}" HorizontalAlignment="Left">
+              <Border Style="{StaticResource Karte}">
+                <StackPanel>
+                  <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                    <Border Style="{StaticResource Avatar}" Width="28" Height="28" CornerRadius="14"><TextBlock Style="{StaticResource AvatarText}" Text="1" /></Border>
+                    <TextBlock Style="{StaticResource Abschnitt}" Text="Quellen" Margin="12,0,0,0" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <ItemsControl ItemsSource="{Binding KontoUebersicht}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Grid Margin="40,0,0,8">
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="80" />
+                          </Grid.ColumnDefinitions>
+                          <TextBlock Text="{Binding Konto}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,0,16,0" />
+                          <TextBlock Grid.Column="1" Text="{Binding EintraegeText}" Style="{StaticResource Hinweis}" />
+                          <TextBlock Grid.Column="2" Text="{Binding Hinweis}" Style="{StaticResource Hinweis}" HorizontalAlignment="Right" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Style="{StaticResource Hinweis}" Margin="40,0,0,0" Text="Noch keine Kontakte geladen."
+                             Visibility="{Binding HatKontakte, Converter={StaticResource VerborgenWenn}}" />
+                </StackPanel>
+              </Border>
+
+              <Border Style="{StaticResource Karte}">
+                <StackPanel>
+                  <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                    <Border Style="{StaticResource Avatar}" Width="28" Height="28" CornerRadius="14"><TextBlock Style="{StaticResource AvatarText}" Text="2" /></Border>
+                    <TextBlock Style="{StaticResource Abschnitt}" Text="Ziel" Margin="12,0,0,0" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <ComboBox Width="320" HorizontalAlignment="Left" Margin="40,0,0,0" ItemsSource="{Binding Zielkonten}" SelectedItem="{Binding Zielkonto}"
+                            AutomationProperties.Name="Zielkonto" />
+                </StackPanel>
+              </Border>
+
+              <Border Style="{StaticResource Karte}">
+                <StackPanel>
+                  <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                    <Border Style="{StaticResource Avatar}" Width="28" Height="28" CornerRadius="14"><TextBlock Style="{StaticResource AvatarText}" Text="3" /></Border>
+                    <TextBlock Style="{StaticResource Abschnitt}" Text="Vormerken" Margin="12,0,0,0" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Margin="36,0,0,0">
+                    <Button Content="Alle umziehen" Style="{StaticResource Hauptaktion}" Command="{Binding AlleUmziehen}" />
+                    <Button Content="Nummern vereinheitlichen" Command="{Binding NummernVereinheitlichen}" Margin="8,0,0,0"
+                            ToolTip="Schreibt Nummern international, etwa +49 170 1234567" />
+                  </StackPanel>
+                  <TextBlock Style="{StaticResource Hinweis}" Margin="40,12,0,0" Text="Danach unten prüfen und übertragen." />
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+
+        <!-- Sicherungen -->
+        <TabItem Style="{StaticResource Seite}" AutomationProperties.Name="Sicherungen">
+          <DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+              <Button DockPanel.Dock="Right" Command="{Binding SicherungsordnerOeffnen}" AutomationProperties.Name="Ordner öffnen">
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock Style="{StaticResource Symbol}" Text="&#xE838;" Margin="0,0,8,0" />
+                  <TextBlock Text="Ordner öffnen" />
+                </StackPanel>
+              </Button>
+              <TextBlock Style="{StaticResource Hinweis}" VerticalAlignment="Center" Text="Vor jeder Übertragung entsteht eine Sicherung." />
+            </DockPanel>
+            <Border Style="{StaticResource Karte}" Padding="8" Margin="0">
+              <Grid>
+                <DataGrid x:Name="SicherungsListe" ItemsSource="{Binding SicherungenListe}" AutomationProperties.Name="Sicherungen">
+                  <DataGrid.Columns>
+                    <DataGridTextColumn Header="Zeitpunkt" Binding="{Binding Zeitpunkt}" Width="200" />
+                    <DataGridTextColumn Header="Gerät" Binding="{Binding Geraet}" Width="*" />
+                    <DataGridTextColumn Header="Einträge" Binding="{Binding Rohkontakte}" Width="Auto" />
+                    <DataGridTemplateColumn Width="Auto">
+                      <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                          <Button Content="Wiederherstellen" Style="{StaticResource Textaktion}" Padding="8,4"
+                                  Command="{Binding DataContext.Wiederherstellen, RelativeSource={RelativeSource AncestorType=Window}}"
+                                  CommandParameter="{Binding}" />
+                        </DataTemplate>
+                      </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                  </DataGrid.Columns>
+                </DataGrid>
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,48"
+                            Visibility="{Binding SicherungenListe.Count, Converter={StaticResource VerborgenWenn}}">
+                  <TextBlock Style="{StaticResource LeerSymbol}" Text="&#xE777;" />
+                  <TextBlock Style="{StaticResource LeerTitel}" Text="Noch keine Sicherungen" />
+                </StackPanel>
+              </Grid>
+            </Border>
+          </DockPanel>
+        </TabItem>
+      </TabControl>
+
+      <!-- Änderungsleiste: vorgemerkt ist noch nicht auf dem Handy. -->
+      <Border Grid.Row="3" Style="{StaticResource Aenderungsleiste}">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+            <Button Content="Änderungen verwerfen" Style="{StaticResource Textaktion}" Command="{Binding Verwerfen}" />
+            <Button Style="{StaticResource Hauptaktion}" Command="{Binding Uebertragen}" Margin="8,0,0,0" AutomationProperties.Name="Prüfen und übertragen">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Style="{StaticResource Symbol}" Text="&#xE898;" Margin="0,0,8,0" />
+                <TextBlock Text="Prüfen und übertragen" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <TextBlock Style="{StaticResource Leistensymbol}" />
+            <TextBlock Text="{Binding PlanHinweis}" VerticalAlignment="Center" TextWrapping="Wrap" />
+          </StackPanel>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>

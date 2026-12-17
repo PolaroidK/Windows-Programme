@@ -2,7 +2,7 @@
 
 ## Geltung
 
-Diese Richtlinie gilt für die Programme dieses Repositorys, die sich an Nutzerkonten anmelden:
+Diese Richtlinie gilt für die Programme dieses Repositorys, die sich an Nutzerkonten anmelden oder fremde persönliche Daten verarbeiten:
 
 - **UpdateChecker** (`project/update-checker`): meldet sich am Solvex-Konto an, um den Solvex-Katalog und den
   Solvex Appstore abzufragen. Eine gemerkte Anmeldung liegt als an das Windows-Konto gebundenes, mit DPAPI
@@ -11,6 +11,11 @@ Diese Richtlinie gilt für die Programme dieses Repositorys, die sich an Nutzerk
 - **Brieftaube** (`project/brieftaube`): meldet sich über die GitHub-App „Brieftaube (Solvex)“ per Gerätecode
   oder mit einem Fine-grained Token am GitHub-Konto an. Die Anmeldung liegt in der
   Windows-Anmeldeinformationsverwaltung des Benutzers; Tokens erscheinen nie im Protokoll.
+- **Kontaktkur** (`project/kontaktkur`): verarbeitet die Kontakte eines Handys, also Daten anderer Menschen, und
+  nimmt im lokalen Netz Verbindungen der gekoppelten Kontaktkur-App an (TLS 1.3, Zertifikat per QR-Code
+  festgelegt, Einmalcode zum Koppeln). Gespeichert werden nur Hashes der Gerätetoken; das Serverzertifikat liegt
+  DPAPI-geschützt und die Sicherungen im Klartext unter `%LOCALAPPDATA%\de.solvex.kontaktkur`. Die Firewall-Freigabe
+  gilt nur in privaten Netzen. Meldungen bitte ohne echte Kontaktdaten, Sicherungen oder Kopplungsdateien.
 
 AblageLotse, MD ReadEdit und SprecherAI betreiben kein eigenes Backend und melden sich an keinem eigenen Dienst
 an. Fehler dieser Programme werden über den normalen Weg in den Bereichsüberblicken gemeldet; Sicherheitslücken

@@ -1,8 +1,8 @@
-<p align="center"><img src="project/assets/header.png" alt="Windows-Programme: AblageLotse, MD ReadEdit, SprecherAI, UpdateChecker und Brieftaube" width="100%"></p>
+<p align="center"><img src="project/assets/header.png" alt="Windows-Programme: AblageLotse, MD ReadEdit, SprecherAI, UpdateChecker, Brieftaube und Kontaktkur" width="100%"></p>
 
 # Windows-Programme
 
-Fünf unabhängig versionierte Windows-Werkzeuge für Menschen, die Dateien organisieren, Markdown und JSON bearbeiten, Sprache erzeugen, Softwareversionen vergleichen oder veröffentlichte Releases automatisch sammeln möchten. Alle Programme erscheinen unter dem Hersteller Solvex. Die Bereiche enthalten jeweils Quellcode, Anleitung und lokale Build- und Prüfwege.
+Sechs unabhängig versionierte Windows-Werkzeuge für Menschen, die Dateien organisieren, Markdown und JSON bearbeiten, Sprache erzeugen, Softwareversionen vergleichen, veröffentlichte Releases automatisch sammeln oder die Kontakte ihres Handys aufräumen möchten. Alle Programme erscheinen unter dem Hersteller Solvex. Die Bereiche enthalten jeweils Quellcode, Anleitung und lokale Build- und Prüfwege.
 
 ![Windows x64](https://img.shields.io/badge/Plattform-Windows_x64-0078D6?logo=windows&logoColor=white) ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white) ![C#](https://img.shields.io/badge/Sprache-C%23-512BD4) ![MSI](https://img.shields.io/badge/Installer-MSI_(WiX)-0078D6)
 
@@ -15,6 +15,7 @@ Fünf unabhängig versionierte Windows-Werkzeuge für Menschen, die Dateien orga
 | [SprecherAI](project/sprecherai/UEBERBLICK.md) | Sprache mit ElevenLabs erzeugen und Beiträge zusammenstellen | [1.1](https://github.com/PolaroidK/Windows-Programme/releases/tag/sprecherai/v1.1) |
 | [UpdateChecker](project/update-checker/UEBERBLICK.md) | Installierte Windows-Programme und lokale Android-Pakete mit Solvex vergleichen | [1.1](https://github.com/PolaroidK/Windows-Programme/releases/tag/update-checker/v1.1) |
 | [Brieftaube](project/brieftaube/UEBERBLICK.md) | Veröffentlichte Releases aller eigenen GitHub-Repositories geprüft in der Releases-Ablage sammeln und Knuddels-UserApps freigeben | [1.4](https://github.com/PolaroidK/Windows-Programme/releases/tag/brieftaube/v1.4) |
+| [Kontaktkur](project/kontaktkur/UEBERBLICK.md) | Die Wäsche für dein Adressbuch: Handykontakte über die Begleit-App im WLAN prüfen, zusammenführen, in ein Konto umziehen und gesichert zurückschreiben | noch nicht veröffentlicht |
 
 Alle Programme werden als MSI installiert. Die MSI sind nicht signiert; Windows kann deshalb vor dem Start warnen. Die Releases liegen im privaten Repository und sind nur mit berechtigter GitHub-Anmeldung erreichbar; Brieftaube holt sie automatisch in die Releases-Ablage. Alle Bilder zeigen echte Oberflächen mit synthetischen Beispieldaten.
 
@@ -48,9 +49,15 @@ UpdateChecker vergleicht installierte Windows-Programme und lokale Android-Paket
 
 Brieftaube sammelt die veröffentlichten Releases aller eigenen GitHub-Repositories geprüft in der Releases-Ablage und gibt Knuddels-UserApps frei. Mehr im [Überblick](project/brieftaube/UEBERBLICK.md).
 
+### Kontaktkur
+
+<p align="center"><img src="project/kontaktkur/docs/screenshots/kontaktkur.png" alt="Kontaktkur mit synthetischen Beispielkontakten" width="640"></p>
+
+Kontaktkur holt die Kontakte eines Android-Handys über die Kontaktkur-App im WLAN auf den PC, führt Dubletten zusammen, zieht alles in ein Konto wie Google um und schreibt die Änderungen nach einer Sicherung zurück. Mehr im [Überblick](project/kontaktkur/UEBERBLICK.md).
+
 ## Zusammenspiel
 
-Die Programme werden unabhängig gebaut und versioniert. UpdateChecker greift zum Versionsvergleich auf den Solvex-Katalog und den Solvex Appstore zu; Solvex liegt in einem anderen Monorepository. AblageLotse verwendet ein eigenständiges Datenarchiv und keinen Programmordner als Datenablage. MD ReadEdit und SprecherAI benötigen keine der anderen Anwendungen. Brieftaube liest die Releases aller Repositories des angemeldeten GitHub-Kontos und legt sie als einziges Programm in der Releases-Ablage unter `Dokumente/Releases/` ab.
+Die Programme werden unabhängig gebaut und versioniert. UpdateChecker greift zum Versionsvergleich auf den Solvex-Katalog und den Solvex Appstore zu; Solvex liegt in einem anderen Monorepository. AblageLotse verwendet ein eigenständiges Datenarchiv und keinen Programmordner als Datenablage. MD ReadEdit und SprecherAI benötigen keine der anderen Anwendungen. Brieftaube liest die Releases aller Repositories des angemeldeten GitHub-Kontos und legt sie als einziges Programm in der Releases-Ablage unter `Dokumente/Releases/` ab. Kontaktkur arbeitet mit der Kontaktkur-App für Android aus dem Repository Apps-Normal zusammen; beide sprechen das gemeinsame Protokoll aus `project/kontaktkur/contracts/protokoll.json`.
 
 ## Entwickeln und prüfen
 

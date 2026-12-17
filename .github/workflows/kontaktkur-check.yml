@@ -1,0 +1,21 @@
+name: Kontaktkur prüfen
+# Prüfweg des Bereichs kontaktkur: Stufen 1 bis 3 über den Baustein dotnet-tests.
+# Stufe 3 wählt die Funktionseinheiten aus testplan.json gegen den vorherigen Stand; ohne Vergleichsstand laufen alle.
+on:
+  push:
+    branches: ['**']
+    paths: ['project/kontaktkur/**', 'project/tools/dotnet-tests/**', 'project/tools/select_tests.py', 'project/tools/windows-release/Test-WindowsInstaller.ps1', '.github/workflows/kontaktkur-check.yml', '.github/workflows/repository-dotnet-check.yml']
+  pull_request:
+    paths: ['project/kontaktkur/**', 'project/tools/dotnet-tests/**', 'project/tools/select_tests.py', 'project/tools/windows-release/Test-WindowsInstaller.ps1', '.github/workflows/kontaktkur-check.yml', '.github/workflows/repository-dotnet-check.yml']
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: kontaktkur-check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  checks:
+    uses: ./.github/workflows/repository-dotnet-check.yml
+    with:
+      area: kontaktkur

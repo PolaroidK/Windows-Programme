@@ -1,0 +1,6 @@
+# Kontaktdaten, Sicherungen, Kopplungen und Zertifikate aus lokalen Läufen gehören nie ins Repository
+*.vcf
+kopplungen.json
+*.pfx
+*.dpapi
+*.log

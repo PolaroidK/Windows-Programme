@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "einheiten": {
+    "verbindung": [
+      "contracts/protokoll.json",
+      "src/Kontaktkur.Core/Protokoll/**",
+      "src/Kontaktkur.Core/Verbindung/**",
+      "tests/Kontaktkur.Tests/VerbindungTests.cs",
+      "tests/Kontaktkur.Tests/Hilfen/**"
+    ],
+    "kontakte": [
+      "src/Kontaktkur.Core/Kontakte/**",
+      "tests/Kontaktkur.Tests/KontakteTests.cs",
+      "tests/Kontaktkur.Tests/Hilfen/**"
+    ],
+    "oberflaeche": [
+      "src/Kontaktkur/**",
+      "tests/Kontaktkur.Tests/OberflaecheTests.cs",
+      "tests/Kontaktkur.Tests/Hilfen/**"
+    ],
+    "sicherung": [
+      "src/Kontaktkur.Core/Sicherung/**",
+      "tests/Kontaktkur.Tests/SicherungTests.cs",
+      "tests/Kontaktkur.Tests/Hilfen/**"
+    ]
+  },
+  "ignoriert": [
+    "docs/**",
+    "UEBERBLICK.md",
+    "CHANGELOG.md",
+    "licenses/**",
+    "THIRD_PARTY_NOTICES.md"
+  ]
+}

@@ -113,6 +113,16 @@
       ]
     },
     {
+      "name": "vertrag-kontaktkur",
+      "leading": "Windows-Programme",
+      "files": [
+        {
+          "path": "project/kontaktkur/contracts/protokoll.json",
+          "sha256": "d662d9f727df4b3220be971301928ad010b8da99dd927099a124d67992b7bdb8"
+        }
+      ]
+    },
+    {
       "name": "windows-release",
       "leading": "Apps-Normal",
       "files": [
