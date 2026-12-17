@@ -2,13 +2,13 @@
   "schema_version": 1,
   "standard_source": {
     "file_name": "Standards für Github.json",
-    "version": 21,
-    "sha256": "855ea6d6d58b1e0cbf94eefc5cb931003b0b713f549092cb83b03237b38de8e0",
-    "common_standard_sha256": "c5b456e4f887729a3bf87ae0881594e157fb034ac467fa7aff4fb4e6f485bdeb"
+    "version": 22,
+    "sha256": "6576aedb904486a328c0e8dbcf380cc944813786040450ebec8b59f3f2984fb3",
+    "common_standard_sha256": "f2d1426e718ec5938decbfa45a1b5d77fdbedb531b7d4ba75a3746ac585357b2"
   },
   "common_standard": {
     "name": "Verbindlicher vollständiger Repository-, Projekt-, Qualitäts-, Pflege- und Auslieferungsstandard",
-    "version": 21,
+    "version": 22,
     "binding_framework": "Dieser Standard definiert den verbindlichen vollständigen Grundaufbau und die Arbeitsweise für alle beauftragten Repository-Arten, bestehende wie künftige Technologien und deren Kombinationen. Bei jeder Repository-Neuerstellung wird er einmalig vollständig in die lokale agent-rules.json übernommen; die einzige AGENTS.md im Stamm weist ausdrücklich deren Lesen im festgelegten Umfang und Befolgen an. Danach sind alle Regeln lokal verfügbar und werden bei jeder Planung, Prüfung, Änderung und jedem Abschluss angewandt. Die zentrale Quelldatei wird nicht bei jeder Arbeit erneut benötigt oder automatisch synchronisiert. Spätere Standardübernahmen in bestehende Repositories erfolgen auf entsprechenden Auftrag. Ausdrückliche Nutzerentscheidungen, Auftragsgrenzen, bestätigte Projekt-, Sicherheits-, Versions- und Auslieferungsverträge sowie begründete Abweichungen bleiben maßgeblich. Vereinbare projektspezifische Regeln werden in der lokalen JSON erhalten. Bei einem reinen Prüfauftrag wird die Einhaltung geprüft, ohne Dateien zu ändern. Der Standard allein beauftragt keine Commits, Pushes, Veröffentlichungen oder produktiven Bereitstellungen.",
     "prompt": {
       "task": "Erstelle, prüfe oder pflege das Repository im beauftragten Umfang nach diesem vollständigen Standard. Er dient nicht nur einer README-Überarbeitung, sondern bestimmt Repository-Aufbau, Agentenanweisungen, Dokumentation, Ressourcen, Codequalität, Konfiguration, Abhängigkeiten, Sicherheit, Daten, CI, Auslieferung und lokale sowie versionierte Ordnung. Wende die gemeinsamen Pflichten immer und die Technologie- und Fähigkeitsprofile nach tatsächlicher Relevanz an. Stimme alle Dateien, Verweise, Build-, Start-, Prüf- und Auslieferungswege aufeinander und auf den tatsächlichen Code ab. Bei einem reinen Prüfauftrag liefere Befunde und passende Korrekturen, ohne Dateien zu ändern. Neue Produktfunktionen oder Veröffentlichungen benötigen einen entsprechenden Auftrag.",
@@ -473,7 +473,7 @@
             "testplan.json: Pflicht, sobald die Produkteinheit Funktionstests besitzt; Format nach testing_standard.technique_contracts.",
             "Komponentenordner nach module_rules mit festen Namen je Technik: Android app/, wear/, core/ beziehungsweise core-<name>/ und build-logic/; .NET src/<Projekt>/ und tests/<Projekt>.Tests/ beziehungsweise tests/<Projekt>.UiTests/; npm src/ und tests/; Python src/<paket>/ und tests/. Technikübergreifend web/ (Weboberfläche), firebase/ (Regeln, Indizes, Functions, Hosting) und installer/ (Installer-Skripte und Installer-Beilagen). Eine weitere eigenständige Komponente erhält einen Ordner mit ihrem kebab-case-Komponentennamen.",
             "assets/: Markenressourcen der Produkteinheit (Logo, Icon-Quellen); plattformtypische Ressourcenordner bleiben im Modul.",
-            "contracts/: Verträge und Daten der Produkteinheit, die Code, Tests oder Backend gemeinsam lesen.",
+            "contracts/: Verträge und Daten der Produkteinheit, die Code, Tests oder Backend gemeinsam lesen, einschließlich repositoryübergreifender Produktverträge nach shared_building_blocks.",
             "signing/release.json: nur die Daten der Produkteinheit für den Baustein android-release; keine Werkzeuge, Schlüssel oder Sicherungen.",
             "tools/: nur Werkzeuge mit fachlichem Unterschied zu den gemeinsamen Werkzeugen; Gleichartiges liegt in project/tools/.",
             "dist/: nur mit bestätigtem versioniertem Ausgabevertrag, der im area_rules-Eintrag steht.",
@@ -562,6 +562,7 @@
         "rules": [
           "Jeder Baustein hat genau ein führendes Repository. Nur dort wird er geändert und mit seinen eigenen Tests geprüft. Nutzende Repositories halten eine bytegleiche Kopie am selben Pfad.",
           "Führendes Repository aller Bausteine ist Apps-Normal. Es enthält jeden Baustein mit seinen Tests, auch für Produktarten ohne eigenes Produkt dort (Windows-Programme, Knuddels-UserApps); solche Bausteine prüft es an synthetischen Prüfständen. Nutzende Repositories ändern keinen Baustein, sondern melden Bedarf; er wird in Apps-Normal umgesetzt und von dort übernommen.",
+          "Ausnahme sind Produktverträge zwischen Produkteinheiten verschiedener Repositories, etwa das Protokoll zwischen einem Windows-Programm und seiner Begleit-App. Beide Produkteinheiten tragen denselben Bereichsnamen; der Vertrag liegt in beiden Repositories bytegleich am selben Pfad project/<bereich>/contracts/<datei> und steht in beiden project/tools/bausteine.json als Baustein vertrag-<bereich>. Führend ist das Repository der Produkteinheit, die die Gegenstelle bereitstellt, etwa den Server; nur dort wird er geändert und im selben Auftrag in das andere Repository übernommen. Er wird ausschließlich in den beteiligten Repositories geführt.",
           "project/tools/bausteine.json führt je Baustein Name, führendes Repository und je Datei den Pfad mit SHA-256 des übernommenen Stands. Die Stammprüfung schlägt fehl, wenn eine Kopie davon abweicht; im führenden Repository wird der Eintrag mit jeder Änderung nachgeführt.",
           "Unterschiede je Repository oder Bereich entstehen nur über Parameter und Daten (Bereichsname, area_rules, signing/release.json, testplan.json), nie durch Bearbeiten der Kopie. Braucht ein Repository ein anderes Verhalten, wird der Baustein im führenden Repository erweitert.",
           "Eine Änderung wird bei der nächsten beauftragten Standardübernahme oder auf eigenen Auftrag in alle nutzenden Repositories übertragen. Bis dahin gilt die ältere Kopie weiter und wird im Ergebnis als offen genannt.",
@@ -908,6 +909,7 @@
           "Berücksichtige ältere installierte Clients, gespeicherte Daten und zeitversetzte Deployments. Kennzeichne inkompatible Änderungen, erforderliche Mindestversionen, Migrations- und Einführungsreihenfolge. Versionsnummern allein belegen keine Kompatibilität.",
           "Erhalte stabile Produkt-, Paket-, App-, Protokoll- und Ressourcenkennungen, sofern keine Änderung beauftragt ist. Bei Umbenennungen auch Dateizuordnungen, Deep Links, Updatepfade, Signaturidentität und externe Aufrufer berücksichtigen.",
           "Prüfe bei Netzwerkschnittstellen ungültige oder veraltete Antworten, fehlende Felder, Timeouts, Wiederverbindung, doppelte oder verspätete Nachrichten und Versionsunterschiede, soweit relevant. Lege fest, wie Aktualität, Reihenfolge und wiederholte Verarbeitung fachlich behandelt werden.",
+          "Ein Protokoll zwischen getrennt ausgelieferten Produkteinheiten trägt eine ganzzahlige Protokollversion, die beide Seiten beim Verbindungsaufbau austauschen. Jede Seite kennt die älteste von ihr unterstützte Gegenversion und meldet eine nicht unterstützte Version verständlich mit dem nötigen Update, statt still zu scheitern oder unvollständig zu arbeiten.",
           "Verändere externe Referenz- oder Gegenstellen-Repositories nur im ausdrücklich beauftragten Umfang. Halte notwendige Gegenstellenänderungen als konkrete Übergabe mit Vertrag und Abnahmekriterien fest; behaupte keine Ende-zu-Ende-Abnahme einer ungeprüften Gegenseite.",
           "Eigene Programme und Scripts, die eine Produkt-, Paket- oder Scriptkennung in umgekehrter Domänenform oder als Namensraum benötigen, verwenden einheitlich de.solvex.<name> in Kleinbuchstaben, etwa de.solvex.radiomischwerk. Als Hersteller (Company, Manufacturer, Publisher, Copyright-Inhaber) tragen eigene Programme einheitlich Solvex; Windows-Programme installieren nach C:\\Program Files\\Solvex\\<Produkt>. Keine Konto-, Repository- oder fremden Firmennamen als Kennung. Zufallskennungen wie GUIDs und von einer Plattform vergebene Kennungen bleiben unverändert. Beim Wechsel einer bereits ausgelieferten Kennung werden Update-, Deinstallations- und Datenbezug erhalten, etwa durch Festschreiben der bisherigen Installations-GUID, oder der Umstieg wird dokumentiert; ein Wechsel benötigt die Entscheidung des Nutzers."
         ]
@@ -1448,6 +1450,14 @@
         "date": "2026-12-14",
         "changes": [
           "testing_standard CI, release_workflow und Profil monorepo: Der Release-Weg darf eine im Prüfweg gelaufene Abnahme ohne Gerät aus dem Push-Lauf desselben Commits übernehmen, wenn er den Lauf über die GitHub-API nachweist (Prüfweg-Datei, push, Tag-Commit, Lauf und Abnahme-Job erfolgreich); sonst läuft sie im Release. Stufe 1 bis 3 führt der Release-Weg immer vollständig aus."
+        ]
+      },
+      {
+        "version": 22,
+        "date": "2026-12-17",
+        "changes": [
+          "shared_building_blocks: Produktverträge zwischen Produkteinheiten verschiedener Repositories liegen bytegleich am selben Pfad project/<bereich>/contracts/ und stehen in beiden bausteine.json als Baustein vertrag-<bereich>; führend ist das Repository der Gegenstelle. file_catalog.product_root.contracts nennt sie.",
+          "interfaces_and_compatibility: Protokolle zwischen getrennt ausgelieferten Produkteinheiten tauschen eine ganzzahlige Protokollversion aus und melden nicht unterstützte Gegenversionen verständlich."
         ]
       }
     ],
