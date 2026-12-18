@@ -137,6 +137,9 @@ public sealed class GruppenZeile(Gruppe gruppe, string konto, int mitglieder, bo
 
     public string MitgliederText { get; } = Core.Anzahl.Text(mitglieder, "Kontakt", "Kontakte");
 
+    /// <summary>Eine veränderbare, schon auf dem Handy vorhandene Gruppe ohne Mitglieder; sie lässt sich gesammelt löschen.</summary>
+    public bool LeerUndLoeschbar { get; } = mitglieder == 0 && veraenderbar && gruppe.Id > 0;
+
     public bool Veraenderbar { get; } = veraenderbar;
 
     public string Hinweis { get; } = hinweis;

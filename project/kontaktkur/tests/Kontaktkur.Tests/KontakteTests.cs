@@ -293,6 +293,30 @@ public sealed class KontakteTests : IDisposable
         Assert.Equal(3, aendern.ErwarteteVersion);
     }
 
+    [Fact(DisplayName = "Leere Angaben, die das Handy selbst anlegt, bleiben unberührt; nur geleerte Angaben werden entfernt")]
+    [Trait("Category", "Funktion:kontakte")]
+    public void LeereAngabenVomHandyBleiben()
+    {
+        Datenzeile Zeile(long id, string mimetyp, params (string Spalte, string? Wert)[] werte) =>
+            new(id, mimetyp, werte.ToDictionary(w => w.Spalte, w => w.Wert), false);
+        var g = Beispielkontakte.Google;
+        var kontakt = new Rohkontakt(1, 1, g.Typ, g.Name, 4, false, true,
+        [
+            Zeile(10, Core.Kontakte.Mimetypen.Name, ("data1", "Erika Muster"), ("data2", "Erika"), ("data3", "Muster")),
+            Zeile(11, Core.Kontakte.Mimetypen.Notiz, ("data1", null)),
+            Zeile(12, Core.Kontakte.Mimetypen.Spitzname, ("data1", ""), ("data2", "1")),
+            Zeile(13, Core.Kontakte.Mimetypen.Organisation, ("data2", "1")),
+            Zeile(14, Core.Kontakte.Mimetypen.Notiz, ("data1", "Nachbarin")),
+        ]);
+        var stand = new Arbeitsstand(new KontakteAntwort("1", Beispielkontakte.Konten(), Beispielkontakte.Gruppen(), [kontakt]));
+        Assert.True(Aenderungsplan.Erstellen(stand).Leer);
+
+        stand.Rohkontakte.Single().Daten.Single(d => d.Id == 14).Werte["data1"] = "";
+        var aendern = Assert.IsType<RohkontaktAendern>(Assert.Single(Assert.Single(Aenderungsplan.Erstellen(stand).Pakete)));
+        Assert.Equal([14L], aendern.Entfernen);
+        Assert.Null(aendern.Setzen);
+    }
+
     [Fact(DisplayName = "Kontakte nicht beschreibbarer Konten lassen sich nicht löschen")]
     [Trait("Category", "Funktion:kontakte")]
     public void WhatsAppBleibtUnberuehrt()

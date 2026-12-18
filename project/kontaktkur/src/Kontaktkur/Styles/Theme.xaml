@@ -167,7 +167,7 @@
     <Setter Property="Foreground" Value="{DynamicResource Text}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Linie}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="Padding" Value="10,7" />
+    <Setter Property="Padding" Value="10,8" />
     <Setter Property="Margin" Value="0,0,0,8" />
     <Setter Property="CaretBrush" Value="{DynamicResource Text}" />
     <Setter Property="SelectionBrush" Value="{DynamicResource Akzent}" />
@@ -180,7 +180,7 @@
             <Grid>
               <TextBlock x:Name="Platzhalter" Text="{TemplateBinding Tag}" Margin="{TemplateBinding Padding}" Padding="2,0"
                          Foreground="{DynamicResource TextSekundaer}" IsHitTestVisible="False" Visibility="Collapsed" VerticalAlignment="Top" />
-              <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Stretch" />
+              <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Stretch" />
             </Grid>
           </Border>
           <ControlTemplate.Triggers>
@@ -232,7 +232,7 @@
                          Foreground="{DynamicResource TextSekundaer}" IsHitTestVisible="False" />
               <TextBlock x:Name="Platzhalter" Text="{TemplateBinding Tag}" Margin="{TemplateBinding Padding}" Padding="2,0"
                          Foreground="{DynamicResource TextSekundaer}" IsHitTestVisible="False" Visibility="Collapsed" VerticalAlignment="Center" />
-              <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
+              <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" />
             </Grid>
           </Border>
           <ControlTemplate.Triggers>

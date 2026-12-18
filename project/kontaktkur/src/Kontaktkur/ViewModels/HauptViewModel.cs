@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Input;
 using Kontaktkur.Core;
 using Kontaktkur.Core.Kontakte;
+using Kontaktkur.Core.Protokoll;
 using Kontaktkur.Core.Sicherung;
 using Kontaktkur.Core.Verbindung;
 
@@ -35,6 +36,7 @@ public sealed class HauptViewModel : Beobachtbar
     private int _anzahlAenderungen;
     private string _planHinweis = "";
     private KontoAuswahl? _gruppenkonto;
+    private KontoAuswahl _gruppenfilter = new(null, "Alle Konten");
     private string _neueGruppe = "";
 
     public HauptViewModel(KontaktkurServer server, Kopplungen kopplungen, string fingerabdruck, Sicherungen sicherungen, Datenordner ordner)
@@ -56,6 +58,7 @@ public sealed class HauptViewModel : Beobachtbar
         SicherungsordnerOeffnen = Neu(() => Fenster?.OrdnerOeffnen(Directory.CreateDirectory(_ordner.Sicherungen).FullName));
         GruppeAnlegen = Neu(NeueGruppeAnlegen, () => _stand is not null && Gruppenkonto?.Schluessel is not null && NeueGruppe.Trim().Length > 0 && !Beschaeftigt);
         GruppeLoeschen = Neu(p => GruppeEntfernen((GruppenZeile)p!), () => !Beschaeftigt);
+        LeereGruppenLoeschen = Neu(LeereGruppenEntfernen, () => AnzahlLeereGruppen > 0 && !Beschaeftigt);
 
         _server.SitzungGeoeffnet += (sitzung, neu) => Ui(() => SitzungUebernehmen(sitzung, neu));
         _server.VerbindungAbgelehnt += grund => Ui(() => Status = grund);
@@ -99,6 +102,24 @@ public sealed class HauptViewModel : Beobachtbar
     public ObservableCollection<GruppenZeile> Gruppenliste { get; } = [];
 
     /// <summary>Konto, in dem „Neue Gruppe“ anlegt; nur beschreibbare Konten.</summary>
+    /// <summary>Konto, dessen Gruppen die Liste zeigt; ein beschreibbares Konto wird zugleich Konto neuer Gruppen.</summary>
+    public KontoAuswahl Gruppenfilter
+    {
+        get => _gruppenfilter;
+        set
+        {
+            if (value is null || !Setzen(ref _gruppenfilter, value)) return;
+            if (Zielkonten.Contains(value)) Gruppenkonto = value;
+            GruppenAktualisieren();
+        }
+    }
+
+    public int AnzahlLeereGruppen => Gruppenliste.Count(g => g.LeerUndLoeschbar);
+
+    public string LeereGruppenText => $"Leere Gruppen löschen ({AnzahlLeereGruppen})";
+
+    public ICommand LeereGruppenLoeschen { get; }
+
     public KontoAuswahl? Gruppenkonto
     {
         get => _gruppenkonto;
@@ -262,6 +283,9 @@ public sealed class HauptViewModel : Beobachtbar
         Melden(nameof(Filterkonto));
         Zielkonto = Zielkonten.FirstOrDefault(k => k.Schluessel?.Typ == "com.google") ?? Zielkonten.FirstOrDefault();
         Gruppenkonto = Zielkonto;
+        // Die Gruppen erscheinen zuerst für das Zielkonto; gleichnamige Gruppen anderer Konten zeigt „Alle Konten“.
+        _gruppenfilter = Zielkonto ?? Filter[0];
+        Melden(nameof(Gruppenfilter));
         Melden(nameof(HatKontakte));
         Aktualisieren();
     }
@@ -281,7 +305,9 @@ public sealed class HauptViewModel : Beobachtbar
         Gruppenliste.Clear();
         if (_stand is null) return;
         var stand = _stand;
+        var filter = Gruppenfilter.Schluessel;
         foreach (var gruppe in stand.Gruppen.Where(g => !Gruppenzuordnung.IstFavoritengruppe(g))
+                     .Where(g => filter is null || new KontoSchluessel(g.KontoTyp, g.KontoName) == filter)
                      .OrderBy(g => KontoText(new KontoSchluessel(g.KontoTyp, g.KontoName)), StringComparer.CurrentCultureIgnoreCase)
                      .ThenBy(g => g.SystemId is null).ThenBy(Gruppenzuordnung.Anzeigename, StringComparer.CurrentCultureIgnoreCase))
         {
@@ -292,6 +318,21 @@ public sealed class HauptViewModel : Beobachtbar
             var mitglieder = stand.Rohkontakte.Count(r => Gruppenzuordnung.IstMitglied(r, gruppe));
             Gruppenliste.Add(new GruppenZeile(gruppe, KontoText(konto), mitglieder, beschreibbar && !system, hinweis, GruppeUmbenennen, GruppeLoeschen));
         }
+        Melden(nameof(AnzahlLeereGruppen));
+        Melden(nameof(LeereGruppenText));
+        BefehlePruefen();
+    }
+
+    private void LeereGruppenEntfernen()
+    {
+        if (_stand is null) return;
+        var leer = Gruppenliste.Where(g => g.LeerUndLoeschbar).ToList();
+        if (leer.Count == 0) return;
+        var namen = string.Join(", ", leer.Select(g => $"„{g.Name}“"));
+        if (Fenster?.Frage($"{Anzahl.Text(leer.Count, "leere Gruppe", "leere Gruppen")} löschen: {namen}? Gelöscht wird erst beim Übertragen.") != true) return;
+        foreach (var zeile in leer) _stand.GruppeLoeschen(zeile.Gruppe);
+        Aktualisieren();
+        Status = $"{Anzahl.Text(leer.Count, "leere Gruppe", "leere Gruppen")} zum Löschen vorgemerkt.";
     }
 
     private void NeueGruppeAnlegen()
@@ -301,6 +342,9 @@ public sealed class HauptViewModel : Beobachtbar
         {
             var gruppe = _stand.GruppeAnlegen(konto, NeueGruppe);
             NeueGruppe = "";
+            // Die neue Gruppe soll sichtbar sein, auch wenn die Liste gerade ein anderes Konto zeigt.
+            if (Gruppenfilter.Schluessel is { } gefiltert && gefiltert != konto) _gruppenfilter = Filter.FirstOrDefault(f => f.Schluessel == konto) ?? Filter[0];
+            Melden(nameof(Gruppenfilter));
             Aktualisieren();
             Status = $"Gruppe „{gruppe.Titel}“ vorgemerkt.";
         }
@@ -383,7 +427,26 @@ public sealed class HauptViewModel : Beobachtbar
         if (_stand is null || Auswahl is null) return;
         foreach (var roh in Auswahl.Person.Rohkontakte.OrderBy(r => _stand.IstBeschreibbar(r) ? 0 : 1))
             Editoren.Add(new RohkontaktEditor(roh, KontoText(roh.Konto), _stand.IstBeschreibbar(roh), Gruppenzuordnung.Waehlbar(_stand, roh.Konto),
-                Bearbeitet, RohkontaktLoeschen));
+                Bearbeitet, RohkontaktLoeschen, titel => GruppeImEditorAnlegen(roh.Konto, titel)));
+    }
+
+    /// <summary>Neue Gruppe aus dem Editor heraus; die Editoren bleiben stehen, damit der Fokus nicht springt.</summary>
+    private Gruppe? GruppeImEditorAnlegen(KontoSchluessel konto, string titel)
+    {
+        if (_stand is null) return null;
+        try
+        {
+            var gruppe = _stand.GruppeAnlegen(konto, titel);
+            GruppenAktualisieren();
+            PlanAktualisieren();
+            Status = $"Gruppe „{gruppe.Titel}“ vorgemerkt.";
+            return gruppe;
+        }
+        catch (InvalidOperationException fehler)
+        {
+            Fenster?.Meldung(fehler.Message);
+            return null;
+        }
     }
 
     /// <summary>Bearbeitungen im Editor ändern nur Werte; die Liste wird beim Verlassen nicht neu aufgebaut, um den Fokus zu halten.</summary>

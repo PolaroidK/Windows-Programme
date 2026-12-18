@@ -346,7 +346,7 @@
                             </ItemsControl>
 
                             <Grid HorizontalAlignment="Left" Width="240" Margin="32,0,0,0" Visibility="{Binding Beschreibbar, Converter={StaticResource SichtbarWenn}}">
-                              <ComboBox ItemsSource="{Binding Hinzufuegbar}" SelectedItem="{Binding Hinzufuegen}" DisplayMemberPath="Anzeige"
+                              <ComboBox ItemsSource="{Binding Hinzufuegbar}" s:Auswahlbefehl.Befehl="{Binding AngabeHinzufuegen}" DisplayMemberPath="Anzeige"
                                         AutomationProperties.Name="Angabe hinzufügen" />
                               <TextBlock Text="+ Angabe hinzufügen" Margin="12,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
                                          Foreground="{DynamicResource PrimaerText}" FontWeight="SemiBold" />
@@ -367,6 +367,16 @@
                                   </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                               </ItemsControl>
+                              <StackPanel Orientation="Horizontal" Margin="0,4,0,0" Visibility="{Binding KannGruppenAnlegen, Converter={StaticResource SichtbarWenn}}">
+                                <TextBox Style="{StaticResource Eingabefeld}" Width="240" Tag="Neue Gruppe"
+                                         Text="{Binding NeueGruppe, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Neue Gruppe">
+                                  <TextBox.InputBindings>
+                                    <KeyBinding Key="Enter" Command="{Binding GruppeAnlegen}" />
+                                  </TextBox.InputBindings>
+                                </TextBox>
+                                <Button Style="{StaticResource Textaktion}" Content="Anlegen" Command="{Binding GruppeAnlegen}" Margin="8,0,0,0"
+                                        VerticalAlignment="Center" AutomationProperties.Name="Gruppe anlegen und zuordnen" />
+                              </StackPanel>
                             </StackPanel>
                           </StackPanel>
                         </Border>
@@ -409,7 +419,18 @@
             </Border>
             <Border Style="{StaticResource Karte}" Padding="8" Margin="0">
               <Grid>
-                <ListBox ItemsSource="{Binding Gruppenliste}" AutomationProperties.Name="Gruppenliste" HorizontalContentAlignment="Stretch">
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <DockPanel Margin="4,4,4,8">
+                  <Button DockPanel.Dock="Right" Style="{StaticResource Textaktion}" Content="{Binding LeereGruppenText}" Command="{Binding LeereGruppenLoeschen}"
+                          VerticalAlignment="Center" AutomationProperties.Name="Leere Gruppen löschen"
+                          Visibility="{Binding AnzahlLeereGruppen, Converter={StaticResource SichtbarWenn}}" />
+                  <ComboBox Width="260" HorizontalAlignment="Left" ItemsSource="{Binding Filter}" SelectedItem="{Binding Gruppenfilter}"
+                            AutomationProperties.Name="Gruppen nach Konto filtern" />
+                </DockPanel>
+                <ListBox Grid.Row="1" ItemsSource="{Binding Gruppenliste}" AutomationProperties.Name="Gruppenliste" HorizontalContentAlignment="Stretch">
                   <ListBox.ItemTemplate>
                     <DataTemplate>
                       <Grid Margin="4,2">
@@ -448,7 +469,7 @@
                     </DataTemplate>
                   </ListBox.ItemTemplate>
                 </ListBox>
-                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,48"
+                <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,48"
                             Visibility="{Binding Gruppenliste.Count, Converter={StaticResource VerborgenWenn}}">
                   <TextBlock Style="{StaticResource LeerSymbol}" Text="&#xE902;" />
                   <TextBlock Style="{StaticResource LeerTitel}" Text="Keine Gruppen" />

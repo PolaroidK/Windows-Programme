@@ -159,12 +159,20 @@ public sealed class RohkontaktEditor : Beobachtbar
     private const string NachnameSpalte = "data3";
     private readonly ArbeitsRohkontakt _roh;
     private readonly Action _geaendert;
+    private readonly Func<string, Gruppe?>? _gruppeAnlegen;
     private bool _weitereNamensteile;
+    private string _neueGruppe = "";
 
-    public RohkontaktEditor(ArbeitsRohkontakt roh, string kontoText, bool beschreibbar, IEnumerable<Gruppe> gruppen, Action geaendert, Action<ArbeitsRohkontakt> loeschen)
+    /// <remarks>
+    /// <paramref name="gruppeAnlegen"/> merkt eine neue Gruppe im Konto dieses Eintrags vor; null, wenn das nicht gelang
+    /// (die Meldung zeigt der Aufrufer).
+    /// </remarks>
+    public RohkontaktEditor(ArbeitsRohkontakt roh, string kontoText, bool beschreibbar, IEnumerable<Gruppe> gruppen, Action geaendert,
+        Action<ArbeitsRohkontakt> loeschen, Func<string, Gruppe?>? gruppeAnlegen = null)
     {
         _roh = roh;
         _geaendert = geaendert;
+        _gruppeAnlegen = beschreibbar ? gruppeAnlegen : null;
         KontoText = kontoText;
         Beschreibbar = beschreibbar;
         Namensteile = [.. Felder.Namensteile.Select(t => new NamensteilEditor(Namenszeile, t, beschreibbar, geaendert))];
@@ -179,6 +187,8 @@ public sealed class RohkontaktEditor : Beobachtbar
         Gruppen = [.. gruppen.Select(g => new GruppenAuswahl(roh, g, beschreibbar, geaendert))];
         AngabeEntfernen = new Befehl(p => Entfernen((FeldEditor)p!), () => Beschreibbar);
         Loeschen = new Befehl(() => loeschen(_roh), () => Beschreibbar);
+        GruppeAnlegen = new Befehl(NeueGruppeAnlegen, () => _gruppeAnlegen is not null);
+        AngabeHinzufuegen = new Befehl(p => Hinzufuegen((Feldart)p!), () => Beschreibbar);
     }
 
     public string KontoText { get; }
@@ -201,26 +211,22 @@ public sealed class RohkontaktEditor : Beobachtbar
 
     public ObservableCollection<FeldEditor> Angaben { get; }
 
-    public IReadOnlyList<GruppenAuswahl> Gruppen { get; }
+    public ObservableCollection<GruppenAuswahl> Gruppen { get; }
 
-    public bool HatGruppen => Gruppen.Count > 0;
+    /// <summary>Der Gruppenbereich erscheint, wenn es Gruppen gibt oder sich hier eine anlegen lässt.</summary>
+    public bool HatGruppen => Gruppen.Count > 0 || KannGruppenAnlegen;
+
+    public bool KannGruppenAnlegen => _gruppeAnlegen is not null;
+
+    public string NeueGruppe { get => _neueGruppe; set => Setzen(ref _neueGruppe, value); }
+
+    public ICommand GruppeAnlegen { get; }
 
     /// <summary>Angaben, die sich hinzufügen lassen; die Auswahl legt sofort eine leere Angabe an.</summary>
     public IReadOnlyList<Feldart> Hinzufuegbar => Beschreibbar ? Feldarten.Alle : [];
 
-    public Feldart? Hinzufuegen
-    {
-        get => null;
-        set
-        {
-            if (value is null || !Beschreibbar) return;
-            var zeile = Feldarten.NeueZeile(value);
-            _roh.Daten.Add(zeile);
-            Angaben.Add(NeuerFeldEditor(zeile));
-            // Erst ein eingetragener Wert erzeugt eine Änderung; leere Angaben werden nicht übertragen.
-            Melden();
-        }
-    }
+    /// <summary>Legt eine leere Angabe der gewählten Art an; erst ein eingetragener Wert erzeugt eine Änderung.</summary>
+    public ICommand AngabeHinzufuegen { get; }
 
     public bool Favorit
     {
@@ -247,6 +253,22 @@ public sealed class RohkontaktEditor : Beobachtbar
             _roh.Daten.Add(zeile);
         }
         return zeile;
+    }
+
+    private void Hinzufuegen(Feldart art)
+    {
+        var zeile = Feldarten.NeueZeile(art);
+        _roh.Daten.Add(zeile);
+        Angaben.Add(NeuerFeldEditor(zeile));
+    }
+
+    private void NeueGruppeAnlegen()
+    {
+        if (_gruppeAnlegen?.Invoke(NeueGruppe) is not { } gruppe) return;
+        var auswahl = new GruppenAuswahl(_roh, gruppe, Beschreibbar, _geaendert);
+        Gruppen.Add(auswahl);
+        auswahl.Mitglied = true;
+        NeueGruppe = "";
     }
 
     private FeldEditor NeuerFeldEditor(ArbeitsDatenzeile zeile) => new(zeile, Beschreibbar, _geaendert);

@@ -181,20 +181,26 @@ public sealed class Aenderungsplan
                     hinzufuegen.Add(new NeueDatenzeile(zeile.Mimetyp, Bereinigt(zeile.Werte), zeile.Primaer));
                 continue;
             }
-            // Eine geleerte Angabe wird entfernt statt mit leerem Wert gespeichert.
-            if (IstLeerbar(zeile.Mimetyp) && !HatInhalt(zeile.Mimetyp, zeile.Werte)) continue;
             var vorher = alteZeilen[zeile.Id];
+            if (Geleert(vorher, zeile)) continue;
             var werteGleich = Bereinigt(vorher.Werte).OrderBy(w => w.Key).SequenceEqual(Bereinigt(zeile.Werte).OrderBy(w => w.Key));
             if (!werteGleich || vorher.Primaer != zeile.Primaer)
                 setzen.Add(new GesetzteDatenzeile(zeile.Id, AlleSpalten(vorher.Werte, zeile.Werte), vorher.Primaer != zeile.Primaer ? zeile.Primaer : null));
         }
-        var behalten = jetzt.Daten.Where(d => d.Id > 0 && (!IstLeerbar(d.Mimetyp) || HatInhalt(d.Mimetyp, d.Werte))).Select(d => d.Id).ToHashSet();
+        var behalten = jetzt.Daten.Where(d => d.Id > 0 && !Geleert(alteZeilen[d.Id], d)).Select(d => d.Id).ToHashSet();
         var entfernen = alt.Daten.Where(d => !behalten.Contains(d.Id)).Select(d => d.Id).ToList();
         bool? favorit = alt.Favorit != jetzt.Favorit ? jetzt.Favorit : null;
         if (setzen.Count == 0 && hinzufuegen.Count == 0 && entfernen.Count == 0 && favorit is null && jetzt.FotoVon is null) return null;
         return new RohkontaktAendern(alt.Id, alt.Version, favorit,
             setzen.Count > 0 ? setzen : null, hinzufuegen.Count > 0 ? hinzufuegen : null, entfernen.Count > 0 ? entfernen : null, jetzt.FotoVon);
     }
+
+    /// <summary>
+    /// Eine Angabe, die in Kontaktkur geleert wurde, wird entfernt statt mit leerem Wert gespeichert. Leere Angaben, die
+    /// das Handy selbst anlegt (Samsung etwa leere Notizen und Spitznamen), waren nie belegt und bleiben unberührt.
+    /// </summary>
+    private static bool Geleert(Datenzeile vorher, ArbeitsDatenzeile jetzt) =>
+        IstLeerbar(jetzt.Mimetyp) && !HatInhalt(jetzt.Mimetyp, jetzt.Werte) && HatInhalt(vorher.Mimetyp, vorher.Werte);
 
     /// <summary>Arten, die sich in Kontaktkur leeren lassen; andere (etwa Fotos mit nur Binärdaten) gelten nie als leer.</summary>
     private static bool IstLeerbar(string mimetyp) => mimetyp is Mimetypen.Name or Mimetypen.Organisation or Mimetypen.Telefon

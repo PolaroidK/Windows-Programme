@@ -116,6 +116,7 @@ public sealed class OberflaecheTests : IDisposable
         var modell = aufbau.Modell;
         Assert.False(modell.Gruppenliste.Single(g => g.Name == "Meine Kontakte").Veraenderbar);
         Assert.DoesNotContain(modell.Gruppenliste, g => g.Gruppe.SystemId == "Starred");
+        modell.Gruppenfilter = modell.Filter[0];
 
         modell.Gruppenkonto = modell.Zielkonten.Single(k => k.Schluessel?.Typ == "com.google");
         modell.NeueGruppe = "Verein";
@@ -132,6 +133,104 @@ public sealed class OberflaecheTests : IDisposable
             aufbau.App.Gruppen.Select(g => g.SystemId == "Contacts" ? "Meine Kontakte" : g.Titel).Order());
         Assert.Equal(0, modell.AnzahlAenderungen);
     });
+
+    [Fact(DisplayName = "Die Gruppenliste zeigt zuerst das Zielkonto und bietet leere Gruppen gesammelt zum Löschen an")]
+    [Trait("Category", "Funktion:oberflaeche")]
+    public Task GruppenFilternUndLeereLoeschen() => WpfHost.RunAsync(async () =>
+    {
+        await using var aufbau = await Aufbau.StartenAsync(_ordner, new TestApp(Beispielkontakte.Konten(), Beispielkontakte.Rohkontakte()));
+        var modell = aufbau.Modell;
+        Assert.Equal(modell.Zielkonto, modell.Gruppenfilter);
+        Assert.All(modell.Gruppenliste, g => Assert.Equal(Beispielkontakte.Google, new Core.Kontakte.KontoSchluessel(g.Gruppe.KontoTyp, g.Gruppe.KontoName)));
+
+        modell.Gruppenfilter = modell.Filter.Single(f => f.Schluessel == Beispielkontakte.Geraet);
+        Assert.Equal(modell.Gruppenfilter, modell.Gruppenkonto);
+        Assert.Equal(0, modell.AnzahlLeereGruppen);
+
+        // Nach dem Umzug nach Google sind die Gruppen des Geräts leer.
+        modell.AlleUmziehen.Execute(null);
+        var familie = Assert.Single(modell.Gruppenliste);
+        Assert.True(familie.LeerUndLoeschbar);
+        Assert.Equal("Leere Gruppen löschen (1)", modell.LeereGruppenText);
+        var vorher = modell.AnzahlAenderungen;
+        modell.LeereGruppenLoeschen.Execute(null);
+
+        Assert.Empty(modell.Gruppenliste);
+        Assert.Equal(vorher + 1, modell.AnzahlAenderungen);
+        modell.Uebertragen.Execute(null);
+        await WpfHost.Bis(() => aufbau.Fenster.Meldungen.Any(m => m.StartsWith("Fertig")) && !modell.Beschaeftigt, "Leere Gruppe auf dem Handy gelöscht");
+        Assert.DoesNotContain(aufbau.App.Gruppen, g => g.Id == 4);
+        Assert.Contains(aufbau.App.Gruppen, g => g.Id == 2);
+    });
+
+    [Fact(DisplayName = "Eine im Kontakt angelegte Gruppe landet im Konto des Eintrags und ist gleich angehakt")]
+    [Trait("Category", "Funktion:oberflaeche")]
+    public Task GruppeImKontaktAnlegen() => WpfHost.RunAsync(async () =>
+    {
+        await using var aufbau = await Aufbau.StartenAsync(_ordner, new TestApp(Beispielkontakte.Konten(), Beispielkontakte.Rohkontakte()));
+        var modell = aufbau.Modell;
+        modell.Auswahl = modell.Personen.Single(p => p.Name == "Bernd Muster");
+        var editor = Assert.Single(modell.Editoren);
+        Assert.True(editor.KannGruppenAnlegen);
+        editor.NeueGruppe = "Verein";
+        editor.GruppeAnlegen.Execute(null);
+
+        var verein = Assert.Single(editor.Gruppen, g => g.Name == "Verein");
+        Assert.True(verein.Mitglied);
+        Assert.Equal("", editor.NeueGruppe);
+        modell.Gruppenfilter = modell.Filter.Single(f => f.Schluessel == Beispielkontakte.Geraet);
+        Assert.Equal("Neu", modell.Gruppenliste.Single(g => g.Name == "Verein").Hinweis);
+        Assert.Equal(2, modell.AnzahlAenderungen);
+
+        modell.Uebertragen.Execute(null);
+        await WpfHost.Bis(() => aufbau.Fenster.Meldungen.Any(m => m.StartsWith("Fertig")) && !modell.Beschaeftigt, "Gruppe auf dem Handy");
+        var neu = Assert.Single(aufbau.App.Gruppen, g => g.Titel == "Verein");
+        Assert.Equal(Beispielkontakte.Geraet.Typ, neu.KontoTyp);
+    });
+
+    [Fact(DisplayName = "Nach „Angabe hinzufügen“ zeigt die Auswahl wieder nur ihre Beschriftung")]
+    [Trait("Category", "Funktion:oberflaeche")]
+    public Task AngabeHinzufuegenSetztZurueck() => WpfHost.RunAsync(async () =>
+    {
+        await using var aufbau = await Aufbau.StartenAsync(_ordner, new TestApp(Beispielkontakte.Konten(), Beispielkontakte.Rohkontakte()));
+        var modell = aufbau.Modell;
+        modell.Auswahl = modell.Personen.Single(p => p.Name == "Bernd Muster");
+        var fenster = new MainWindow { DataContext = modell, Left = -20000, Top = -20000, ShowActivated = false, ShowInTaskbar = false,
+            WindowStartupLocation = WindowStartupLocation.Manual };
+        try
+        {
+            fenster.Show();
+            fenster.UpdateLayout();
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            var auswahl = Nachfahren<System.Windows.Controls.ComboBox>(fenster)
+                .Single(c => System.Windows.Automation.AutomationProperties.GetName(c) == "Angabe hinzufügen");
+            var vorher = modell.Editoren.Single().Angaben.Count;
+            // Wie ein Klick in der aufgeklappten Liste; nur dieser Weg ließ die Auswahl früher stehen.
+            auswahl.IsDropDownOpen = true;
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            var eintrag = (System.Windows.Controls.ComboBoxItem)auswahl.ItemContainerGenerator.ContainerFromIndex(0);
+            eintrag.RaiseEvent(new System.Windows.Input.MouseButtonEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0, System.Windows.Input.MouseButton.Left)
+                { RoutedEvent = UIElement.MouseLeftButtonUpEvent });
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            Assert.Equal(vorher + 1, modell.Editoren.Single().Angaben.Count);
+            Assert.Null(auswahl.SelectedItem);
+            Assert.True(auswahl.SelectionBoxItem is null or "", $"Angezeigt: {auswahl.SelectionBoxItem}");
+        }
+        finally
+        {
+            fenster.Close();
+        }
+    });
+
+    private static IEnumerable<T> Nachfahren<T>(DependencyObject wurzel) where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(wurzel); i++)
+        {
+            var kind = VisualTreeHelper.GetChild(wurzel, i);
+            if (kind is T treffer) yield return treffer;
+            foreach (var tiefer in Nachfahren<T>(kind)) yield return tiefer;
+        }
+    }
 
     [Fact(DisplayName = "Der Inhalt der gewählten Seite ist für Bedienungshilfen erreichbar, andere Seiten nicht")]
     [Trait("Category", "Funktion:oberflaeche")]
@@ -168,6 +267,42 @@ public sealed class OberflaecheTests : IDisposable
             Sammeln(System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(fenster));
             Assert.Contains("Anna Beispiel", namen);
             Assert.DoesNotContain(namen, n => n.StartsWith("Kontaktkur.", StringComparison.Ordinal));
+        }
+        finally
+        {
+            fenster.Close();
+        }
+    });
+
+    [Fact(DisplayName = "Getippter Text beginnt in jedem Eingabefeld dort, wo der Platzhalter steht")]
+    [Trait("Category", "Funktion:oberflaeche")]
+    public Task TextBeimPlatzhalter() => WpfHost.RunAsync(async () =>
+    {
+        var felder = new[] { "", "Eingabefeld", "Suchfeld" }.Select(stil =>
+        {
+            var feld = new System.Windows.Controls.TextBox { Tag = "Platzhalter", Width = 240 };
+            if (stil.Length > 0) feld.Style = (Style)Application.Current.FindResource(stil);
+            return (Stil: stil, Feld: feld);
+        }).ToList();
+        var liste = new System.Windows.Controls.StackPanel();
+        foreach (var (_, feld) in felder) liste.Children.Add(feld);
+        var fenster = new Window { Content = liste, Width = 300, SizeToContent = SizeToContent.Height, Left = -20000, Top = -20000,
+            ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual };
+        try
+        {
+            fenster.Show();
+            fenster.UpdateLayout();
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            foreach (var (stil, feld) in felder)
+            {
+                var platzhalter = (System.Windows.Controls.TextBlock)feld.Template.FindName("Platzhalter", feld);
+                var erwartet = platzhalter.TranslatePoint(new Point(platzhalter.Padding.Left, 0), feld).X;
+                feld.Text = "Kon";
+                feld.UpdateLayout();
+                await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                var tatsaechlich = feld.GetRectFromCharacterIndex(0).Left;
+                Assert.True(Math.Abs(tatsaechlich - erwartet) <= 1.5, $"{(stil.Length > 0 ? stil : "Standardfeld")}: Text bei {tatsaechlich:0.#}, Platzhalter bei {erwartet:0.#}");
+            }
         }
         finally
         {
